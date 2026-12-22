@@ -2,16 +2,20 @@
 
 import {
   Activity,
-  Bot,
   Briefcase,
+  ChevronLeft,
+  ChevronRight,
   FileSearch,
   Globe,
   MessageSquare,
   Network,
-  Shield,
   ScrollText,
+  Shield,
+  X,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAppState } from "@/lib/store";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export type NavTab =
   | "overview"
@@ -25,9 +29,17 @@ export type NavTab =
 export function Sidebar({
   activeTab,
   onSelectTab,
+  collapsed,
+  onToggleCollapsed,
+  mobileOpen,
+  onCloseMobile,
 }: {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }) {
   const { conversations, correlations, profiles, auditLog, activeOfficer } = useAppState();
   const activeConvs = conversations.filter((c) => c.status === "Active").length;
@@ -38,107 +50,102 @@ export function Sidebar({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     badge?: string | number;
+    group: string;
   }[] = [
-    { id: "overview", label: "Command Desk", icon: Activity },
-    {
-      id: "conversations",
-      label: "Live Honeypot Chats",
-      icon: MessageSquare,
-      badge: activeConvs,
-    },
-    { id: "ecommerce", label: "E-Commerce Agent 2", icon: Globe },
-    {
-      id: "correlation",
-      label: "Correlation Graph",
-      icon: Network,
-      badge: pendingCorrs > 0 ? `${pendingCorrs} new` : undefined,
-    },
-    {
-      id: "profiles",
-      label: "Suspect Dossiers",
-      icon: FileSearch,
-      badge: profiles.length,
-    },
-    { id: "cases", label: "Cases & Connectors", icon: Briefcase },
-    {
-      id: "audit",
-      label: "Audit Chain",
-      icon: ScrollText,
-      badge: auditLog.length,
-    },
+    { id: "overview", label: "Command Desk", icon: Activity, group: "Operations" },
+    { id: "conversations", label: "Live Honeypot Chats", icon: MessageSquare, badge: activeConvs, group: "Operations" },
+    { id: "ecommerce", label: "E-Commerce Agent", icon: Globe, group: "Operations" },
+    { id: "correlation", label: "Correlation Graph", icon: Network, badge: pendingCorrs > 0 ? `${pendingCorrs} new` : undefined, group: "Intelligence" },
+    { id: "profiles", label: "Suspect Dossiers", icon: FileSearch, badge: profiles.length, group: "Intelligence" },
+    { id: "cases", label: "Cases & Connectors", icon: Briefcase, group: "Governance" },
+    { id: "audit", label: "Audit Chain", icon: ScrollText, badge: auditLog.length, group: "Governance" },
   ];
 
+  const groups = ["Operations", "Intelligence", "Governance"];
+
   return (
-    <aside className="w-64 shrink-0 border-r border-slate-800/90 bg-[#070d1b] flex flex-col justify-between min-h-[calc(100vh-41px)]">
-      <div>
-        <div className="p-5 border-b border-slate-800/80">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500/25 to-amber-700/10 border border-amber-500/50 flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 text-amber-400" />
-            </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-white">
-                Kaval AI Honeypot
-              </div>
-              <div className="text-[11px] text-amber-400/90 font-medium">
-                TN Police · Cyber Crime Wing
-              </div>
-            </div>
+    <>
+      {mobileOpen && (
+        <button aria-label="Close menu" className="fixed inset-0 z-40 bg-[var(--overlay)] lg:hidden" onClick={onCloseMobile} />
+      )}
+      <aside className={`sidebar ${collapsed ? "collapsed" : ""} ${mobileOpen ? "mobile-open" : ""} min-h-[calc(100vh-33px)] lg:sticky lg:top-[33px] lg:h-[calc(100vh-33px)]`}>
+        <div className="sidebar-head flex items-center gap-3 border-b border-[var(--border)] px-3 py-3.5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Shield className="h-4 w-4" />
           </div>
-          <div className="mt-3 rounded-md bg-slate-900/90 border border-slate-800 px-2.5 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Track 3 · 4-Agent Mesh</span>
-            <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
-              <Bot className="w-3 h-3" /> Online
-            </span>
+          <div className="brand-copy min-w-0 flex-1">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">TN Police · CCW</p>
+            <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">Kaval AI Honeypot</h1>
           </div>
+          <button type="button" className="hidden rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:inline-flex" onClick={onToggleCollapsed} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}>
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+          <button type="button" className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:hidden" onClick={onCloseMobile} aria-label="Close navigation">
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
-        <nav className="p-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectTab(item.id)}
-                className={`w-full flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "bg-amber-500/15 text-amber-200 border border-amber-500/40"
-                    : "text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon
-                    className={`w-4 h-4 ${active ? "text-amber-400" : "text-slate-400"}`}
-                  />
-                  {item.label}
-                </span>
-                {item.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      active
-                        ? "bg-amber-500/25 text-amber-200"
-                        : "bg-slate-800 text-slate-300"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+          {groups.map((group) => (
+            <div key={group}>
+              <p className="nav-group-label px-2 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">{group}</p>
+              <div className="space-y-0.5">
+                {navItems.filter((item) => item.group === group).map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-tip={item.label}
+                      onClick={() => { onSelectTab(item.id); onCloseMobile(); }}
+                      className={`nav-item ${active ? "active" : ""}`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className="nav-label truncate text-[13px] font-semibold">{item.label}</span>
+                      </span>
+                      {item.badge !== undefined && (
+                        <span className="nav-badge rounded-full bg-[var(--surface-hover)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
-      </div>
 
-      <div className="p-4 border-t border-slate-800/80 space-y-2">
-        <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
-          Logged-in Investigator
+        <div className="space-y-3 border-t border-[var(--border)] p-3">
+          <div className="footer-copy">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Investigator</p>
+            <p className="mt-1 text-xs font-medium text-[var(--text-primary)]">{activeOfficer}</p>
+            <p className="mt-1 text-[11px] text-[var(--ok)]">Human-in-the-loop gate enforced</p>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <ThemeToggle compact={collapsed} />
+            <span className="footer-copy rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] text-[var(--text-muted)]">Demo mode</span>
+          </div>
         </div>
-        <div className="text-xs font-medium text-slate-200">{activeOfficer}</div>
-        <div className="text-[11px] text-emerald-400/90">
-          Human-in-the-Loop Gate: Enforced
-        </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
+}
+
+export function useSidebarState() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    try { setCollapsed(localStorage.getItem("kaval-nav-collapsed") === "1"); } catch { /* ignore */ }
+  }, []);
+  const toggleCollapsed = () => {
+    setCollapsed((v) => {
+      const next = !v;
+      try { localStorage.setItem("kaval-nav-collapsed", next ? "1" : "0"); } catch { /* ignore */ }
+      return next;
+    });
+  };
+  return { collapsed, mobileOpen, setMobileOpen, toggleCollapsed };
 }

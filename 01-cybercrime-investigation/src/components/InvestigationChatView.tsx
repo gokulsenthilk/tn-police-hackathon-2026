@@ -82,16 +82,16 @@ export default function InvestigationChatView({
   };
 
   return (
-    <div className="flex h-[calc(100vh-11.5rem)] flex-col rounded-xl border border-navy-700 bg-navy-900/90">
+    <div className="flex h-[calc(100vh-11.5rem)] flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)]">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy-700 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brass-400">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
             <Languages className="h-4 w-4" />
             Bilingual Grounded Investigation Chat · தமிழ் / English (FR-7.1 – FR-7.5)
           </div>
-          <div className="mt-0.5 text-xs text-slate-400">
-            Active Case Isolation: <span className="font-semibold text-white">{activeCase.crimeNumber}</span>{" "}
+          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Active Case Isolation: <span className="font-semibold text-[var(--text-primary)]">{activeCase.crimeNumber}</span>{" "}
             · Every factual claim carries a clickable source citation · Memory isolated per case (FR-11.3)
           </div>
         </div>
@@ -114,20 +114,20 @@ export default function InvestigationChatView({
       )}
 
       {/* Quick Prompt Chips */}
-      <div className="flex flex-wrap gap-1.5 border-b border-navy-800 bg-navy-950/50 px-4 py-2.5">
+      <div className="flex flex-wrap gap-1.5 border-b border-[var(--border)] bg-[var(--surface-inset)] px-4 py-2.5">
         {QUICK_PROMPTS.map((p) => (
           <button
             key={p.label}
             type="button"
             disabled={isSending}
             onClick={() => onSendMessage(p.label)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-navy-700 bg-navy-900 px-2.5 py-1 text-[11px] text-slate-200 transition hover:border-brass-400/70 hover:text-brass-300 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
           >
             <span
               className={
                 p.lang === "TA"
-                  ? "rounded bg-brass-500/20 px-1 text-[9px] font-bold text-brass-300"
-                  : "rounded bg-cyber-500/20 px-1 text-[9px] font-bold text-cyber-400"
+                  ? "rounded bg-[var(--accent-soft)] px-1 text-[9px] font-bold text-[var(--accent)]"
+                  : "rounded bg-[var(--info-soft)] px-1 text-[9px] font-bold text-[var(--info)]"
               }
             >
               {p.lang}
@@ -140,12 +140,12 @@ export default function InvestigationChatView({
       {/* Messages Feed */}
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-xl border border-navy-700/80 bg-navy-950/60 p-6 text-center">
-            <Sparkles className="mx-auto h-8 w-8 text-brass-400" />
-            <h3 className="mt-2 text-sm font-semibold text-white">
+          <div className="mx-auto max-w-xl rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-6 text-center">
+            <Sparkles className="mx-auto h-8 w-8 text-[var(--accent)]" />
+            <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
               Kaval AI Investigator Ready for {activeCase.crimeNumber}
             </h3>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Ask any question in <strong>English</strong>, <strong>தமிழ் (Tamil)</strong>, or mixed
               Tanglish. Click any prompt chip above to inspect top suspects, mule bank flows,
               night-time call correlations, cross-case links, or legal provisions on request.
@@ -158,16 +158,16 @@ export default function InvestigationChatView({
               className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[85%] rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                className={`max-w-[85%] rounded-lg border px-4 py-3 text-xs leading-relaxed ${
                   m.role === "user"
-                    ? "border-brass-500/40 bg-brass-500/15 text-slate-100"
+                    ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]"
                     : m.isLegalAdvisory
-                    ? "border-amber-500/50 bg-amber-950/25 text-slate-100"
-                    : "border-navy-700 bg-navy-950/85 text-slate-100"
+                    ? "border-amber-500/50 bg-amber-950/25 text-[var(--text-primary)]"
+                    : "border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-primary)]"
                 }`}
               >
-                <div className="mb-1.5 flex items-center justify-between gap-4 text-[10px] text-slate-400">
-                  <span className="font-semibold uppercase tracking-wider text-brass-400">
+                <div className="mb-1.5 flex items-center justify-between gap-4 text-[10px] text-[var(--text-secondary)]">
+                  <span className="font-semibold uppercase tracking-wider text-[var(--accent)]">
                     {m.role === "user" ? "Investigating Officer" : "Kaval AI Investigator"}
                   </span>
                   <span className="font-mono">{m.timestamp}</span>
@@ -177,8 +177,8 @@ export default function InvestigationChatView({
 
                 {/* Clickable Citations */}
                 {m.citations.length > 0 && (
-                  <div className="mt-3 border-t border-navy-800 pt-2.5">
-                    <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-cyber-400">
+                  <div className="mt-3 border-t border-[var(--border)] pt-2.5">
+                    <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--info)]">
                       <BookOpen className="h-3 w-3" />
                       Verified Source Citations (Click to Inspect Raw Record)
                     </div>
@@ -190,8 +190,8 @@ export default function InvestigationChatView({
                           onClick={() => onSelectCitation(c)}
                           className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] transition ${
                             c.isCrossCase
-                              ? "border-brass-400/60 bg-brass-500/15 text-brass-300 hover:bg-brass-500/25"
-                              : "border-cyber-500/50 bg-cyber-500/10 text-cyber-300 hover:bg-cyber-500/25"
+                              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                              : "border-[var(--info)] bg-[var(--info-soft)] text-[var(--info)] hover:bg-[var(--info-soft)]"
                           }`}
                         >
                           {c.isCrossCase ? `[Cross-Case: ${c.crimeNumber} · ` : "["}
@@ -207,7 +207,7 @@ export default function InvestigationChatView({
                     <button
                       type="button"
                       onClick={() => onOpenDocDraft(m.suggestedDocType!)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-brass-500 px-3 py-1.5 text-xs font-semibold text-navy-950 hover:bg-brass-400"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       Open DRAFT Document Generator / ஆவண வரைவு திறக்க
@@ -216,7 +216,7 @@ export default function InvestigationChatView({
                 )}
 
                 {m.role === "assistant" && (
-                  <div className="mt-2 font-mono text-[10px] text-slate-500">
+                  <div className="mt-2 font-mono text-[10px] text-[var(--text-muted)]">
                     Model: {m.modelVersion} · Lang: {m.language.toUpperCase()}
                   </div>
                 )}
@@ -229,19 +229,19 @@ export default function InvestigationChatView({
       {/* Input Bar */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-navy-700 bg-navy-950/80 p-3"
+        className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3"
       >
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'இந்த வழக்கின் வங்கி பரிமாற்றங்களைக் காட்டு', 'and the same number?')..."
-          className="flex-1 rounded-lg border border-navy-700 bg-navy-900 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-brass-400 focus:outline-none"
+          className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
         />
         <button
           type="submit"
           disabled={isSending || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-brass-500 px-4 py-2.5 text-xs font-semibold text-navy-950 transition hover:bg-brass-400 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
         >
           <Send className="h-3.5 w-3.5" />
           {isSending ? "Analyzing..." : "Ask"}

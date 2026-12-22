@@ -18,23 +18,21 @@ export default function CommandPage() {
   useEffect(() => { void Promise.all([fetch("/api/state").then((r) => r.json()), fetch("/api/queue").then((r) => r.json())]).then(([s, q]) => { setSummary(s); setRecords(q.records.slice(0, 6)); }); }, []);
   const started = (summary?.recordCount ?? 0) > 0 || !!summary?.batch;
   const stats = [
-    { label: "Complaints in batch", value: summary?.batch?.acceptedCount ?? 0, sub: summary?.batch ? summary.batch.filename : "No batch loaded", accent: "#3fd2ea" },
-    { label: "Indicators extracted", value: summary?.indicatorCount ?? 0, sub: "URLs · UPI · handles · phones", accent: "#e8b34b" },
-    { label: "Websites scored", value: summary?.recordCount ?? 0, sub: summary?.patrolCompletedAt ? "Patrol complete" : "Awaiting patrol", accent: "#a78bfa" },
-    { label: "Pending verification", value: summary?.pendingVerification ?? 0, sub: "Officer action required", accent: "#fb923c" },
-    { label: "Critical / High", value: `${summary?.criticalCount ?? 0} / ${summary?.highCount ?? 0}`, sub: "Prioritise these first", accent: "#fb4d5e" },
-    { label: "Draft notices", value: summary?.notices ?? 0, sub: `${summary?.alerts ?? 0} monitoring alerts`, accent: "#34d399" },
+    { label: "Complaints in batch", value: summary?.batch?.acceptedCount ?? 0, sub: summary?.batch ? summary.batch.filename : "No batch loaded", accent: "var(--cyan)" },
+    { label: "Indicators extracted", value: summary?.indicatorCount ?? 0, sub: "URLs · UPI · handles · phones", accent: "var(--accent)" },
+    { label: "Websites scored", value: summary?.recordCount ?? 0, sub: summary?.patrolCompletedAt ? "Patrol complete" : "Awaiting patrol", accent: "var(--high)" },
+    { label: "Pending verification", value: summary?.pendingVerification ?? 0, sub: "Officer action required", accent: "var(--high)" },
+    { label: "Critical / High", value: `${summary?.criticalCount ?? 0} / ${summary?.highCount ?? 0}`, sub: "Prioritise these first", accent: "var(--crit)" },
+    { label: "Draft notices", value: summary?.notices ?? 0, sub: `${summary?.alerts ?? 0} monitoring alerts`, accent: "var(--ok)" },
   ];
   return (
     <div className="space-y-6">
       {/* Hero */}
       <section className="card relative overflow-hidden p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[rgba(63,210,234,.12)] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-[rgba(232,179,75,.10)] blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-2xl">
             <p className="eyebrow">TN Police Hackathon 2026 · Track 2 · Cyber Crime Wing</p>
-            <h2 className="mt-3 text-[36px] font-extrabold leading-[1.04] tracking-tight sm:text-[44px]">Cyber patrolling,<br /><span className="bg-[linear-gradient(90deg,#ffd479,#e8b34b_45%,#3fd2ea)] bg-clip-text text-transparent">run by agents. Decided by officers.</span></h2>
+            <h2 className="mt-3 text-[32px] font-semibold leading-[1.08] tracking-tight sm:text-[38px]">Cyber patrolling,<br /><span className="text-[var(--accent)]">run by agents. Decided by officers.</span></h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--muted)]">Ingest the daily NCRP export, let specialist agents extract, correlate, inspect, enrich and score every suspect website — then keep each classification behind a mandatory officer verification gate.</p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link href="/intake" className="btn-primary">Start with NCRP intake →</Link>
@@ -44,7 +42,7 @@ export default function CommandPage() {
           </div>
           <div className="grid shrink-0 grid-cols-2 gap-2.5">
             {[["6", "Specialist agents"], ["16", "Payment red flags"], ["79(3)(b)", "Draft notices"], ["100%", "Human-gated"]].map(([v, l]) => (
-              <div key={l} className="rounded-2xl border border-[var(--line)] bg-[#071426]/80 px-4 py-3.5 text-center"><p className="mono text-lg font-extrabold text-[var(--brass2)]">{v}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--faint)]">{l}</p></div>
+              <div key={l} className="rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] px-4 py-3.5 text-center"><p className="mono text-lg font-extrabold text-[var(--brass2)]">{v}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--faint)]">{l}</p></div>
             ))}
           </div>
         </div>
@@ -65,8 +63,8 @@ export default function CommandPage() {
         <Panel title="Judge demo — three steps" subtitle="The full story in under three minutes.">
           <ol className="space-y-3">
             {STEPS.map((s, i) => (
-              <li key={s.n} className="flex gap-4 rounded-2xl border border-[var(--line)] bg-[#08182e]/70 p-4">
-                <span className={`mono grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${started && i === 0 ? "bg-[rgba(52,211,153,.15)] text-[#7ce7bd]" : "bg-[#122a4a] text-[var(--brass2)]"}`}>{started && i === 0 ? "✓" : s.n}</span>
+              <li key={s.n} className="flex gap-4 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4">
+                <span className={`mono grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${started && i === 0 ? "bg-[rgba(52,211,153,.15)] text-[var(--ok)]" : "bg-[var(--surface-hover)] text-[var(--brass2)]"}`}>{started && i === 0 ? "✓" : s.n}</span>
                 <div className="min-w-0 flex-1"><p className="font-bold">{s.t}</p><p className="mt-0.5 text-sm leading-relaxed text-[var(--muted)]">{s.d}</p></div>
                 <Link href={s.href} className="btn-ghost shrink-0 self-center !px-3 !py-1.5 !text-xs">{s.cta} →</Link>
               </li>
@@ -81,7 +79,7 @@ export default function CommandPage() {
               {records.map((r, i) => (
                 <li key={r.id}><Link href={`/queue/${encodeURIComponent(r.id)}`} className="group flex items-center gap-3 py-3">
                   <span className="mono w-6 text-center text-xs font-extrabold text-[var(--faint)]">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-[#bfeaf5] group-hover:underline">{r.domain}</span><span className="block truncate text-[11px] text-[var(--faint)]">{r.risk.fraudType} · {r.review.verification}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-[var(--cyan)] group-hover:underline">{r.domain}</span><span className="block truncate text-[11px] text-[var(--faint)]">{r.risk.fraudType} · {r.review.verification}</span></span>
                   <span className="w-28 shrink-0"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} /></span>
                   <RiskBadge level={r.risk.riskLevel} />
                 </Link></li>

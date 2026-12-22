@@ -127,11 +127,11 @@ export default function CoWorkDocsView({
     <div className="space-y-5">
       <div className="grid gap-5 lg:grid-cols-2">
         {/* 1. INVESTIGATIVE NEXT STEPS (FR-9.1 & FR-9.2) */}
-        <div className="rounded-xl border border-navy-700 bg-navy-900/90 p-5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brass-400">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
             Agentic CoWork · Suggested Investigative Next Steps (FR-9.1 & FR-9.2)
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Every recommendation is grounded in a detected case gap or lead and requires explicit IO
             approval.
           </p>
@@ -142,7 +142,7 @@ export default function CoWorkDocsView({
                 className={`rounded-lg border p-3 text-xs transition ${
                   s.approved
                     ? "border-emerald-500/40 bg-emerald-950/20"
-                    : "border-navy-800 bg-navy-950/80"
+                    : "border-[var(--border)] bg-[var(--surface-inset)]"
                 }`}
               >
                 <div className="flex items-start gap-2.5">
@@ -150,7 +150,7 @@ export default function CoWorkDocsView({
                     type="button"
                     disabled={role !== "IO"}
                     onClick={() => onToggleStepApproval(s.id)}
-                    className="mt-0.5 text-brass-400 hover:text-brass-300 disabled:opacity-40"
+                    className="mt-0.5 text-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
                     title="Approve / Unapprove Step"
                   >
                     {s.approved ? (
@@ -170,15 +170,15 @@ export default function CoWorkDocsView({
                       >
                         {s.priority}
                       </span>
-                      <span className="font-semibold text-white">{s.title}</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{s.title}</span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-brass-300/90">{s.titleTa}</div>
-                    <p className="mt-1 text-slate-300">{s.finding}</p>
+                    <div className="mt-0.5 text-[11px] text-[var(--accent)]/90">{s.titleTa}</div>
+                    <p className="mt-1 text-[var(--text-secondary)]">{s.finding}</p>
                     <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => onSelectCitation(s.citation)}
-                        className="font-mono text-[10px] text-cyber-400 hover:underline"
+                        className="font-mono text-[10px] text-[var(--info)] hover:underline"
                       >
                         Source: [File: {s.citation.fileName}, Row {s.citation.rowNumber}]
                       </button>
@@ -198,7 +198,7 @@ export default function CoWorkDocsView({
         {/* 2. ON-DEMAND INDIAN CYBER-LAW REFERENCE (FR-10.1 & FR-10.2) + CASE MEMORY (FR-11.3) */}
         <div className="space-y-5">
           {/* On-Demand Legal Guidance */}
-          <div className="rounded-xl border border-navy-700 bg-navy-900/90 p-5">
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
                 <Scale className="h-4 w-4" />
@@ -216,7 +216,7 @@ export default function CoWorkDocsView({
             </div>
 
             {!legalPanelUnlocked ? (
-              <p className="mt-2.5 text-xs text-slate-400">
+              <p className="mt-2.5 text-xs text-[var(--text-secondary)]">
                 Per <strong>FR-10.1</strong>, applicable legal provisions (BNS 2023, IT Act 2000,
                 BNSS 2023, BSA 2023) are <strong>never raised unprompted</strong>. Click{" "}
                 <em>Request Legal Provisions</em> above (or ask in Investigation Chat) to view
@@ -231,13 +231,13 @@ export default function CoWorkDocsView({
                 {legalProvisions.map((p) => (
                   <div
                     key={p.section}
-                    className="rounded-lg border border-navy-800 bg-navy-950/80 p-3 text-xs"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-xs"
                   >
-                    <div className="font-semibold text-white">
-                      {p.act} — <span className="text-brass-400">{p.section}</span>
+                    <div className="font-semibold text-[var(--text-primary)]">
+                      {p.act} — <span className="text-[var(--accent)]">{p.section}</span>
                     </div>
-                    <div className="text-[11px] text-cyber-300">{p.title}</div>
-                    <p className="mt-1 text-slate-300">{p.supportingFacts}</p>
+                    <div className="text-[11px] text-[var(--info)]">{p.title}</div>
+                    <p className="mt-1 text-[var(--text-secondary)]">{p.supportingFacts}</p>
                   </div>
                 ))}
               </div>
@@ -245,8 +245,8 @@ export default function CoWorkDocsView({
           </div>
 
           {/* Case Memory Notes (Isolated Per Case — FR-11.3) */}
-          <div className="rounded-xl border border-navy-700 bg-navy-900/90 p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyber-400">
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--info)]">
               <StickyNote className="h-4 w-4" />
               Case Memory Notes · Isolated to {activeCase.crimeNumber} (FR-11.3)
             </div>
@@ -254,7 +254,7 @@ export default function CoWorkDocsView({
               <select
                 value={noteTag}
                 onChange={(e) => setNoteTag(e.target.value as CaseMemoryNote["tag"])}
-                className="rounded-lg border border-navy-700 bg-navy-950 px-2 py-1.5 text-xs text-slate-200"
+                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
               >
                 <option value="LEAD">LEAD</option>
                 <option value="VERIFIED">VERIFIED</option>
@@ -266,7 +266,7 @@ export default function CoWorkDocsView({
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Add case-specific investigative note..."
-                className="flex-1 rounded-lg border border-navy-700 bg-navy-950 px-3 py-1.5 text-xs text-white placeholder-slate-500"
+                className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               <button
                 type="button"
@@ -275,29 +275,29 @@ export default function CoWorkDocsView({
                   onAddMemoryNote(noteText.trim(), noteTag);
                   setNoteText("");
                 }}
-                className="rounded-lg bg-cyber-500 px-3 py-1.5 text-xs font-semibold text-navy-950 hover:bg-cyber-400 disabled:opacity-40"
+                className="rounded-lg bg-[var(--info)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-40"
               >
                 Save
               </button>
             </div>
             <div className="mt-3 max-h-44 space-y-2 overflow-y-auto">
               {memoryNotes.length === 0 ? (
-                <p className="text-xs text-slate-500">No case memory notes recorded yet.</p>
+                <p className="text-xs text-[var(--text-muted)]">No case memory notes recorded yet.</p>
               ) : (
                 memoryNotes.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-lg border border-navy-800 bg-navy-950/70 p-2.5 text-xs"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-2.5 text-xs"
                   >
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
-                      <span className="rounded bg-navy-800 px-1.5 py-0.5 font-semibold text-brass-300">
+                    <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
+                      <span className="rounded bg-[var(--surface-hover)] px-1.5 py-0.5 font-semibold text-[var(--accent)]">
                         {n.tag}
                       </span>
                       <span>
                         {n.author} · {n.createdAt}
                       </span>
                     </div>
-                    <p className="mt-1 text-slate-200">{n.text}</p>
+                    <p className="mt-1 text-[var(--text-primary)]">{n.text}</p>
                   </div>
                 ))
               )}
@@ -307,20 +307,20 @@ export default function CoWorkDocsView({
       </div>
 
       {/* 3. DRAFT DOCUMENT & REQUISITION GENERATOR (FR-4.3, FR-4.4, FR-12.1–12.6) */}
-      <div className="rounded-xl border border-navy-700 bg-navy-900/90 p-5">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brass-400">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               <FileText className="h-4 w-4" />
               DRAFT Report, Section 94 BNSS Requisition & Email Generator (FR-4.3, FR-12.1 – FR-12.6)
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Every generated document is watermarked <strong>DRAFT</strong>, SHA-256 hashed,
               versioned (never overwritten), and saved to the separate Output folder. Emails are
               plain-text drafts only (never auto-sent).
             </p>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
             Templates Saved: {templates.length}
           </span>
         </div>
@@ -336,11 +336,11 @@ export default function CoWorkDocsView({
 
         <form onSubmit={handleGenerate} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="block text-[11px] font-medium text-slate-400">Document Type</label>
+            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Document Type</label>
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value as DocTemplateType)}
-              className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             >
               <option value="INVESTIGATION_REPORT">Investigation Summary Report (FR-4.3)</option>
               <option value="TELECOM_NOTICE_94_BNSS">Section 94 BNSS Telecom Notice</option>
@@ -349,34 +349,34 @@ export default function CoWorkDocsView({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-slate-400">
+            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
               Recipient Nodal Officer / Org
             </label>
             <input
               type="text"
               value={recipientOrg}
               onChange={(e) => setRecipientOrg(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-slate-400">
+            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
               Target Mobile / Account / UPI
             </label>
             <input
               type="text"
               value={targetEntity}
               onChange={(e) => setTargetEntity(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-slate-400">Date Range</label>
+            <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Date Range</label>
             <input
               type="text"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white"
+              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>
 
@@ -384,7 +384,7 @@ export default function CoWorkDocsView({
             <button
               type="submit"
               disabled={role !== "IO"}
-              className="inline-flex items-center gap-2 rounded-lg bg-brass-500 px-4 py-2 text-xs font-semibold text-navy-950 hover:bg-brass-400 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-40"
             >
               <FileText className="h-4 w-4" />
               Generate Versioned DRAFT Document
@@ -396,7 +396,7 @@ export default function CoWorkDocsView({
                 value={customTplName}
                 onChange={(e) => setCustomTplName(e.target.value)}
                 placeholder="Save current format as reusable template (FR-12.2)..."
-                className="w-64 rounded-lg border border-navy-700 bg-navy-950 px-3 py-1.5 text-xs text-white placeholder-slate-500"
+                className="w-64 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               <button
                 type="button"
@@ -405,7 +405,7 @@ export default function CoWorkDocsView({
                   onSaveTemplate(customTplName.trim(), docType, `Custom ${docType} template`);
                   setCustomTplName("");
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-navy-600 bg-navy-850 px-3 py-1.5 text-xs text-slate-200 hover:border-brass-400/60 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40"
               >
                 <BookMarked className="h-3.5 w-3.5" /> Save Template
               </button>
@@ -422,23 +422,23 @@ export default function CoWorkDocsView({
         {/* Versioned Generated Documents List */}
         {generatedDocs.length > 0 && (
           <div className="mt-5 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Generated Output Folder ({activeCase.outputFolder}) — Versioned Registry (FR-4.4 &
               FR-12.6)
             </div>
             {generatedDocs.map((d) => (
               <div
                 key={d.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-navy-800 bg-navy-950/80 p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-xs"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                       DRAFT v{d.version}
                     </span>
-                    <span className="font-semibold text-white">{d.title}</span>
+                    <span className="font-semibold text-[var(--text-primary)]">{d.title}</span>
                   </div>
-                  <div className="mt-1 font-mono text-[10px] text-slate-400">
+                  <div className="mt-1 font-mono text-[10px] text-[var(--text-secondary)]">
                     SHA-256: {shortHash(d.sha256)} · By: {d.author} · {d.createdAt}
                   </div>
                 </div>
@@ -446,7 +446,7 @@ export default function CoWorkDocsView({
                   <button
                     type="button"
                     onClick={() => setPreviewDoc(previewDoc?.id === d.id ? null : d)}
-                    className="rounded border border-navy-600 bg-navy-900 px-2.5 py-1 text-[11px] text-slate-200 hover:border-brass-400/60"
+                    className="rounded border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)]"
                   >
                     {previewDoc?.id === d.id ? "Hide Preview" : "Preview"}
                   </button>
@@ -454,7 +454,7 @@ export default function CoWorkDocsView({
                     <button
                       type="button"
                       onClick={() => downloadDoc(d, "txt")}
-                      className="inline-flex items-center gap-1 rounded border border-cyber-500/50 bg-cyber-500/15 px-2.5 py-1 text-[11px] text-cyber-300 hover:bg-cyber-500/25"
+                      className="inline-flex items-center gap-1 rounded border border-[var(--info)] bg-[var(--info-soft)] px-2.5 py-1 text-[11px] text-[var(--info)] hover:bg-[var(--info-soft)]"
                     >
                       <Download className="h-3 w-3" /> .TXT
                     </button>
@@ -463,14 +463,14 @@ export default function CoWorkDocsView({
                       <button
                         type="button"
                         onClick={() => downloadDoc(d, "doc")}
-                        className="inline-flex items-center gap-1 rounded border border-cyber-500/50 bg-cyber-500/15 px-2.5 py-1 text-[11px] text-cyber-300 hover:bg-cyber-500/25"
+                        className="inline-flex items-center gap-1 rounded border border-[var(--info)] bg-[var(--info-soft)] px-2.5 py-1 text-[11px] text-[var(--info)] hover:bg-[var(--info-soft)]"
                       >
                         <Download className="h-3 w-3" /> .DOC
                       </button>
                       <button
                         type="button"
                         onClick={() => openPrintView(d)}
-                        className="inline-flex items-center gap-1 rounded border border-brass-500/50 bg-brass-500/15 px-2.5 py-1 text-[11px] text-brass-300 hover:bg-brass-500/25"
+                        className="inline-flex items-center gap-1 rounded border border-brass-500/50 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                       >
                         <Printer className="h-3 w-3" /> Print / PDF
                       </button>
@@ -483,14 +483,14 @@ export default function CoWorkDocsView({
         )}
 
         {previewDoc && (
-          <div className="mt-4 rounded-xl border border-brass-500/40 bg-navy-950 p-4">
-            <div className="mb-2 flex items-center justify-between text-xs text-brass-300">
+          <div className="mt-4 rounded-lg border border-[var(--accent)]/40 bg-[var(--bg)] p-4">
+            <div className="mb-2 flex items-center justify-between text-xs text-[var(--accent)]">
               <span className="font-semibold">DRAFT Preview — {previewDoc.title}</span>
-              <span className="font-mono text-[10px] text-slate-400">
+              <span className="font-mono text-[10px] text-[var(--text-secondary)]">
                 SHA-256: {previewDoc.sha256}
               </span>
             </div>
-            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-navy-800 bg-navy-900/90 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
+            <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-[11px] leading-relaxed text-[var(--text-primary)]">
               {previewDoc.content}
             </pre>
           </div>

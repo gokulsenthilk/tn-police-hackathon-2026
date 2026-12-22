@@ -13,12 +13,12 @@ interface GraphNode {
 }
 
 const PLATFORM_COLORS: Record<string, string> = {
-  Telegram: "#38bdf8",
-  WhatsApp: "#34d399",
-  Instagram: "#f472b6",
-  "E-Commerce": "#fbbf24",
-  "Facebook Messenger": "#818cf8",
-  X: "#cbd5e1",
+  Telegram: "var(--plat-telegram)",
+  WhatsApp: "var(--plat-whatsapp)",
+  Instagram: "var(--plat-instagram)",
+  "E-Commerce": "var(--plat-ecom)",
+  "Facebook Messenger": "var(--plat-messenger)",
+  X: "var(--plat-x)",
 };
 
 export function CorrelationView() {
@@ -54,11 +54,11 @@ export function CorrelationView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-white flex items-center gap-2">
+        <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
           <Network className="w-5 h-5 text-amber-400" />
           Agent 3 — Cross-Platform Correlation Graph &amp; Association Review
         </h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-[var(--text-secondary)] mt-1">
           Links accounts across Telegram, WhatsApp, Instagram, and authorised E-Commerce test
           storefronts via shared UPI IDs, phones, bank accounts, and domains. Shared indicators are
           investigative leads only until verified by an officer.
@@ -66,9 +66,9 @@ export function CorrelationView() {
       </div>
 
       {/* Visual SVG Correlation Graph */}
-      <section className="rounded-xl border border-slate-800 bg-[#080f1e] p-4 overflow-x-auto">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
-          <span className="font-semibold text-slate-300">
+          <span className="font-semibold text-[var(--text-secondary)]">
             Identity &amp; Infrastructure Correlation Map ({nodes.length} Accounts ·{" "}
             {correlations.length} Shared-Indicator Edges)
           </span>
@@ -76,7 +76,7 @@ export function CorrelationView() {
             {Object.entries(PLATFORM_COLORS)
               .slice(0, 4)
               .map(([plat, col]) => (
-                <span key={plat} className="inline-flex items-center gap-1.5 text-slate-300">
+                <span key={plat} className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
                   <span
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: col }}
@@ -89,7 +89,7 @@ export function CorrelationView() {
 
         <svg
           viewBox="0 0 840 380"
-          className="w-full min-w-[680px] h-[360px] rounded-lg bg-[#050914] border border-slate-800/80"
+          className="w-full min-w-[680px] h-[360px] rounded-lg bg-[var(--graph-bg)] border border-[var(--border)]"
         >
           {/* Edges */}
           {correlations.map((edge, idx) => {
@@ -122,7 +122,7 @@ export function CorrelationView() {
                   width={176}
                   height={22}
                   rx={5}
-                  fill="#0f172a"
+                  fill="var(--graph-node)"
                   stroke={strokeColor}
                   strokeWidth={1}
                 />
@@ -130,7 +130,7 @@ export function CorrelationView() {
                   x={mx}
                   y={my + 4}
                   textAnchor="middle"
-                  fill="#f8fafc"
+                  fill="var(--graph-label)"
                   fontSize="10"
                   fontFamily="monospace"
                 >
@@ -151,7 +151,7 @@ export function CorrelationView() {
                 width={190}
                 height={48}
                 rx={10}
-                fill="#0f1a30"
+                fill="var(--graph-node)"
                 stroke={node.color}
                 strokeWidth={2}
               />
@@ -169,7 +169,7 @@ export function CorrelationView() {
                 x={node.x}
                 y={node.y + 12}
                 textAnchor="middle"
-                fill="#f1f5f9"
+                fill="var(--graph-label)"
                 fontSize="11"
                 fontFamily="monospace"
               >
@@ -181,7 +181,7 @@ export function CorrelationView() {
       </section>
 
       {/* Officer Approval / Rejection Table */}
-      <section className="rounded-xl border border-slate-800 bg-[#0c1425] p-5 space-y-3">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
           Suggested Account Associations (Mandatory Officer Review)
         </h2>
@@ -189,22 +189,22 @@ export function CorrelationView() {
           {correlations.map((corr) => (
             <div
               key={corr.id}
-              className="rounded-lg border border-slate-800 bg-slate-900/80 p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
             >
               <div className="space-y-1 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-cyan-300">
                     {corr.sourcePlatform}: {corr.sourceAccount}
                   </span>
-                  <span className="text-slate-500">↔</span>
+                  <span className="text-[var(--text-muted)]">↔</span>
                   <span className="font-semibold text-emerald-300">
                     {corr.targetPlatform}: {corr.targetAccount}
                   </span>
-                  <span className="rounded bg-amber-500/15 border border-amber-500/40 px-2 py-0.5 font-mono-code text-[11px] text-amber-200">
+                  <span className="rounded bg-[var(--accent)]/15 border border-amber-500/40 px-2 py-0.5 font-mono-code text-[11px] text-amber-200">
                     {corr.sharedIndicatorType.toUpperCase()}: {corr.sharedIndicatorValue}
                   </span>
                 </div>
-                <p className="text-slate-400 leading-relaxed">{corr.rationale}</p>
+                <p className="text-[var(--text-secondary)] leading-relaxed">{corr.rationale}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -214,7 +214,7 @@ export function CorrelationView() {
                       ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
                       : corr.verification === "Rejected"
                         ? "bg-rose-500/15 text-rose-300 border-rose-500/40"
-                        : "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                        : "bg-[var(--accent)]/15 text-amber-300 border-amber-500/40"
                   }`}
                 >
                   {corr.verification}

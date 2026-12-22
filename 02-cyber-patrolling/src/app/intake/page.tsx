@@ -25,7 +25,7 @@ export default function IntakePage() {
 
         <Panel title="Upload CSV / XLSX" subtitle="Download the demo file to exercise hashing, a duplicate Complaint ID, a rejected empty row, and one extra uploaded complaint. Max 2 MB.">
           <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files?.[0]; if (f) void upload(f); }}
-            className={`grid place-items-center rounded-2xl border-2 border-dashed px-5 py-7 text-center transition ${drag ? "border-[var(--cyan)] bg-[rgba(63,210,234,.08)]" : "border-[var(--line2)] bg-[#071426]/60"}`}>
+            className={`grid place-items-center rounded-xl border-2 border-dashed px-5 py-7 text-center transition ${drag ? "border-[var(--cyan)] bg-[rgba(63,210,234,.08)]" : "border-[var(--line2)] bg-[var(--surface-inset)]"}`}>
             <p className="text-2xl text-[var(--cyan)]">⇪</p>
             <p className="mt-2 text-sm font-bold">Drop your NCRP export here</p>
             <p className="mt-1 text-xs text-[var(--muted)]">or</p>
@@ -35,7 +35,7 @@ export default function IntakePage() {
             </div>
             <input ref={fileRef} type="file" accept=".csv,.xlsx,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
           </div>
-          {error && <p className="mt-3 rounded-xl border border-[rgba(251,77,94,.45)] bg-[rgba(251,77,94,.1)] px-3.5 py-2.5 text-sm text-[#ffb3ba]">{error}</p>}
+          {error && <p className="mt-3 rounded-xl border border-[rgba(251,77,94,.45)] bg-[rgba(251,77,94,.1)] px-3.5 py-2.5 text-sm text-[var(--crit)]">{error}</p>}
         </Panel>
       </div>
 
@@ -44,12 +44,12 @@ export default function IntakePage() {
           <Panel title="Intake integrity" subtitle="Every file is hashed before a single row is trusted." action={<HashChip value={batch.fileSha256} />}>
             <div className="grid gap-3 sm:grid-cols-3">
               {[["File", batch.filename], ["Ingested", new Date(batch.ingestedAt).toLocaleString("en-IN")], ["Source", batch.source === "sample" ? "Synthetic demo batch" : "Uploaded file"]].map(([k, v]) => (
-                <div key={k} className="rounded-2xl border border-[var(--line)] bg-[#08182e]/70 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--faint)]">{k}</p><p className="mono mt-1.5 truncate text-sm font-bold" title={v}>{v}</p></div>
+                <div key={k} className="rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--faint)]">{k}</p><p className="mono mt-1.5 truncate text-sm font-bold" title={v}>{v}</p></div>
               ))}
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {[["Accepted rows", batch.accepted.length, "#34d399"], ["Rejected rows", batch.rejected.length, "#fb4d5e"], ["Duplicate rows", batch.duplicates.length, "#f5c542"]].map(([k, v, c]) => (
-                <div key={String(k)} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4"><span className="mono text-3xl font-extrabold" style={{ color: String(c) }}>{v}</span><span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{k}</span></div>
+              {[["Accepted rows", batch.accepted.length, "var(--ok)"], ["Rejected rows", batch.rejected.length, "var(--crit)"], ["Duplicate rows", batch.duplicates.length, "var(--med)"]].map(([k, v, c]) => (
+                <div key={String(k)} className="flex items-center gap-3 rounded-xl border border-[var(--line)] p-4"><span className="mono text-3xl font-extrabold" style={{ color: String(c) }}>{v}</span><span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{k}</span></div>
               ))}
             </div>
           </Panel>
@@ -57,15 +57,15 @@ export default function IntakePage() {
           {(batch.rejected.length > 0 || batch.duplicates.length > 0) && (
             <Panel title="Rejected & duplicate rows" subtitle="Nothing is silently dropped — every excluded row carries a reason.">
               <ul className="space-y-2">
-                {batch.rejected.map((r) => <li key={`r-${r.rowNumber}`} className="flex gap-3 rounded-xl border border-[rgba(251,77,94,.35)] bg-[rgba(251,77,94,.07)] px-3.5 py-2.5 text-sm"><span className="chip shrink-0 !border-[rgba(251,77,94,.4)] !text-[#ff9aa4]">Row {r.rowNumber} · Rejected</span><span>{r.reason}</span></li>)}
-                {batch.duplicates.map((r) => <li key={`d-${r.rowNumber}`} className="flex gap-3 rounded-xl border border-[rgba(245,197,66,.35)] bg-[rgba(245,197,66,.06)] px-3.5 py-2.5 text-sm"><span className="chip shrink-0 !border-[rgba(245,197,66,.4)] !text-[#ffe08a]">Row {r.rowNumber} · Duplicate</span><span className="mono text-xs">{r.complaintId}</span><span>{r.reason}</span></li>)}
+                {batch.rejected.map((r) => <li key={`r-${r.rowNumber}`} className="flex gap-3 rounded-xl border border-[rgba(251,77,94,.35)] bg-[rgba(251,77,94,.07)] px-3.5 py-2.5 text-sm"><span className="chip shrink-0 !border-[rgba(251,77,94,.4)] !text-[var(--crit)]">Row {r.rowNumber} · Rejected</span><span>{r.reason}</span></li>)}
+                {batch.duplicates.map((r) => <li key={`d-${r.rowNumber}`} className="flex gap-3 rounded-xl border border-[rgba(245,197,66,.35)] bg-[rgba(245,197,66,.06)] px-3.5 py-2.5 text-sm"><span className="chip shrink-0 !border-[rgba(245,197,66,.4)] !text-[var(--med)]">Row {r.rowNumber} · Duplicate</span><span className="mono text-xs">{r.complaintId}</span><span>{r.reason}</span></li>)}
               </ul>
             </Panel>
           )}
 
           <Panel title={`Accepted complaints · ${batch.accepted.length}`} subtitle="These narratives feed indicator extraction in the patrol." action={<Link href="/patrol" className="btn-primary !py-2">Run patrol →</Link>}>
             <div className="table-wrap max-h-[520px] overflow-y-auto"><table className="k"><thead><tr><th>Complaint</th><th>District</th><th>Category</th><th>Amount</th><th>Crime Additional Information</th></tr></thead>
-              <tbody>{batch.accepted.map((r) => (<tr key={r.complaintId}><td className="mono whitespace-nowrap text-xs font-bold text-[#8fe6f5]">{r.complaintId}</td><td className="whitespace-nowrap">{r.district}</td><td>{r.category}</td><td className="mono whitespace-nowrap font-bold">₹{r.amountInr.toLocaleString("en-IN")}</td><td className="max-w-xl text-[var(--muted)]">{r.crimeAdditionalInfo}</td></tr>))}</tbody></table></div>
+              <tbody>{batch.accepted.map((r) => (<tr key={r.complaintId}><td className="mono whitespace-nowrap text-xs font-bold text-[var(--cyan)]">{r.complaintId}</td><td className="whitespace-nowrap">{r.district}</td><td>{r.category}</td><td className="mono whitespace-nowrap font-bold">₹{r.amountInr.toLocaleString("en-IN")}</td><td className="max-w-xl text-[var(--muted)]">{r.crimeAdditionalInfo}</td></tr>))}</tbody></table></div>
           </Panel>
         </>
       )}

@@ -3,12 +3,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase,
+  ChevronLeft,
+  ChevronRight,
   FileSearch,
   FolderOpen,
   GitBranch,
   Link2,
   Lock,
   LogOut,
+  Menu,
   MessageSquareText,
   Plus,
   Shield,
@@ -16,6 +19,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 import {
   deriveInvestigativeSteps,
   findCrossCaseLinks,
@@ -81,6 +85,8 @@ export default function KavalInvestigatorApp() {
   const [activeCaseId, setActiveCaseId] = useState<string>("case-142");
   const [activeTab, setActiveTab] = useState<NavTab>("CHAT");
   const [istClock, setIstClock] = useState<string>("");
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Per-case isolated Chat History (FR-2.4, FR-11.1, FR-11.3)
   const [chatByCase, setChatByCase] = useState<Record<string, ChatMessage[]>>({});
@@ -124,6 +130,26 @@ export default function KavalInvestigatorApp() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    try {
+      setNavCollapsed(localStorage.getItem("kaval-nav-collapsed") === "1");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const toggleNavCollapsed = () => {
+    setNavCollapsed((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("kaval-nav-collapsed", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
 
   // Hydrate genuine SHA-256 hashes for all pre-loaded synthetic evidence files
   useEffect(() => {
@@ -760,45 +786,46 @@ export default function KavalInvestigatorApp() {
   // ==================== LOGIN SCREEN (FR-1.1) ====================
   if (!user) {
     return (
-      <div className="flex min-h-screen flex-col bg-navy-950">
-        <div className="border-b border-brass-500/40 bg-navy-900 px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-brass-300">
-          OFFLINE DEMO · Synthetic Case Data · AI Output is Decision Support Only · Local Loopback 127.0.0.1:3001
+      <div className="flex min-h-screen flex-col bg-[var(--bg)]">
+        <div className="demo-bar">
+          <span className="font-semibold">OFFLINE DEMO · Synthetic Case Data · AI Output is Decision Support Only · Local Loopback 127.0.0.1:3001</span>
+          <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-navy-700 bg-navy-900/95 p-7 shadow-2xl">
+          <div className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-7 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brass-400/50 bg-brass-500/15 text-brass-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]">
                 <Shield className="h-6 w-6" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-brass-400">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--accent)]">
                   Tamil Nadu Police · Cyber Crime Wing
                 </div>
-                <h1 className="text-xl font-bold text-white">Kaval AI Investigator</h1>
+                <h1 className="text-xl font-bold text-[var(--text-primary)]">Kaval AI Investigator</h1>
               </div>
             </div>
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-[var(--text-secondary)]">
               Track 1: Offline Agentic AI Investigation Chat & CoWork System (FR-1.1 – FR-15.12).
               Sign in with your Investigating Officer or Administrator credentials.
             </p>
 
             <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
               <div>
-                <label className="block text-[11px] font-medium text-slate-300">Username</label>
+                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Username</label>
                 <input
                   type="text"
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white focus:border-brass-400 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-300">Password</label>
+                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Password</label>
                 <input
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white focus:border-brass-400 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               {loginError && (
@@ -808,14 +835,14 @@ export default function KavalInvestigatorApp() {
               )}
               <button
                 type="submit"
-                className="w-full rounded-lg bg-brass-500 py-2.5 text-xs font-bold text-navy-950 transition hover:bg-brass-400"
+                className="w-full rounded-lg bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)]"
               >
                 Authenticate & Launch Workstation
               </button>
             </form>
 
-            <div className="mt-5 rounded-xl border border-navy-800 bg-navy-950/70 p-3 text-[11px] text-slate-400">
-              <div className="font-semibold text-slate-300">Quick-Fill Demo Accounts:</div>
+            <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-[11px] text-[var(--text-secondary)]">
+              <div className="font-semibold text-[var(--text-secondary)]">Quick-Fill Demo Accounts:</div>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
@@ -823,7 +850,7 @@ export default function KavalInvestigatorApp() {
                     setLoginUsername("io.karthik");
                     setLoginPassword("tnpolice@2026");
                   }}
-                  className="flex-1 rounded border border-brass-500/40 bg-brass-500/10 px-2 py-1.5 text-left text-brass-300 hover:bg-brass-500/20"
+                  className="flex-1 rounded border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-1.5 text-left text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                 >
                   <div className="font-semibold">IO Role</div>
                   <div className="font-mono text-[10px]">io.karthik</div>
@@ -850,11 +877,12 @@ export default function KavalInvestigatorApp() {
   // ==================== APPLICATION LOCK SCREEN (FR-1.4) ====================
   if (isLocked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-navy-950 p-4">
-        <div className="w-full max-w-sm rounded-2xl border border-brass-500/40 bg-navy-900 p-6 text-center shadow-2xl">
-          <Lock className="mx-auto h-10 w-10 text-brass-400" />
-          <h2 className="mt-3 text-lg font-bold text-white">Workstation Locked (FR-1.4)</h2>
-          <p className="mt-1 text-xs text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-4">
+        <div className="absolute right-4 top-4"><ThemeToggle /></div>
+        <div className="w-full max-w-sm rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-lg)]">
+          <Lock className="mx-auto h-10 w-10 text-[var(--accent)]" />
+          <h2 className="mt-3 text-lg font-bold text-[var(--text-primary)]">Workstation Locked (FR-1.4)</h2>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Session for <strong>{user.displayName}</strong> is locked. Re-enter password to resume
             case access.
           </p>
@@ -864,12 +892,12 @@ export default function KavalInvestigatorApp() {
               value={unlockPassword}
               onChange={(e) => setUnlockPassword(e.target.value)}
               placeholder="Enter password..."
-              className="w-full rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
             {unlockError && <div className="text-xs text-rose-400">{unlockError}</div>}
             <button
               type="submit"
-              className="w-full rounded-lg bg-brass-500 py-2 text-xs font-bold text-navy-950 hover:bg-brass-400"
+              className="w-full rounded-lg bg-[var(--accent)] py-2 text-xs font-bold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
             >
               Unlock Session
             </button>
@@ -887,71 +915,51 @@ export default function KavalInvestigatorApp() {
     : inspectedFile;
 
   return (
-    <div className="flex min-h-screen flex-col bg-navy-950 text-slate-100">
-      {/* Sticky Offline Demo Banner */}
-      <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-brass-500/40 bg-navy-900/95 px-4 py-1.5 text-[11px] backdrop-blur">
-        <div className="flex items-center gap-2 font-semibold text-brass-300">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
+      <div className="demo-bar sticky top-0 z-30">
+        <div className="flex items-center gap-2 font-semibold">
+          <button type="button" className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] lg:hidden" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation">
+            <Menu className="h-4 w-4" />
+          </button>
+          <ShieldCheck className="h-3.5 w-3.5 text-[var(--ok)]" />
           <span>OFFLINE DEMO · Synthetic Case Data · AI Output is Decision Support Only</span>
         </div>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-slate-400">
+        <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--text-secondary)]">
           <span>{WORKSTATION_ID}</span>
-          <span className="text-cyber-400">{istClock}</span>
+          <span className="text-[var(--info)]">{istClock}</span>
         </div>
       </div>
 
       <div className="flex flex-1">
-        {/* Left Sidebar */}
-        <aside className="flex w-72 shrink-0 flex-col border-r border-navy-800 bg-navy-900/90">
-          {/* Brand */}
-          <div className="border-b border-navy-800 p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-brass-400/50 bg-brass-500/15 text-brass-400">
-                <Shield className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest text-brass-400">
-                  TN Police · Cyber Crime Wing
-                </div>
-                <div className="text-sm font-bold text-white">Kaval AI Investigator</div>
-              </div>
+        {mobileNavOpen && <button aria-label="Close menu" className="fixed inset-0 z-40 bg-[var(--overlay)] lg:hidden" onClick={() => setMobileNavOpen(false)} />}
+        <aside className={`sidebar ${navCollapsed ? "collapsed" : ""} ${mobileNavOpen ? "mobile-open" : ""} lg:sticky lg:top-[33px] lg:h-[calc(100vh-33px)]`}>
+          <div className="sidebar-head flex items-center gap-2.5 border-b border-[var(--border)] px-3 py-3.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Shield className="h-4 w-4" />
             </div>
+            <div className="brand-copy min-w-0 flex-1">
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+                TN Police · CCW
+              </div>
+              <div className="text-sm font-semibold leading-tight text-[var(--text-primary)]">Kaval Investigator</div>
+            </div>
+            <button type="button" className="hidden rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:inline-flex" onClick={toggleNavCollapsed} aria-label={navCollapsed ? "Expand navigation" : "Collapse navigation"}>
+              {navCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            </button>
+            <button type="button" className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:hidden" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* Navigation */}
-          <nav className="space-y-1 border-b border-navy-800 p-3">
+          <nav className="space-y-0.5 border-b border-[var(--border)] p-2">
+            <p className="nav-group-label px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">Workspace</p>
             {(
               [
-                {
-                  id: "CHAT",
-                  label: "Investigation Chat",
-                  ta: "விசாரணை உரையாடல்",
-                  icon: MessageSquareText,
-                },
-                {
-                  id: "EVIDENCE",
-                  label: "Evidence Intake & Hash",
-                  ta: "ஆதார கோப்பு சேகரிப்பு",
-                  icon: FolderOpen,
-                },
-                {
-                  id: "ANALYTICS",
-                  label: "Graph, Timeline & Flow",
-                  ta: "தொடர்பு வரைபடம் & காலவரிசை",
-                  icon: GitBranch,
-                },
-                {
-                  id: "COWORK",
-                  label: "CoWork, Legal & Drafts",
-                  ta: "நடவடிக்கை & ஆவண வரைவு",
-                  icon: Sparkles,
-                },
-                {
-                  id: "AUDIT",
-                  label: "Audit Log & Governance",
-                  ta: "தணிக்கை பதிவு & நிர்வாகம்",
-                  icon: ShieldCheck,
-                },
+                { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
+                { id: "EVIDENCE", label: "Evidence Intake & Hash", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
+                { id: "ANALYTICS", label: "Graph, Timeline & Flow", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
+                { id: "COWORK", label: "CoWork, Legal & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
+                { id: "AUDIT", label: "Audit Log & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -960,40 +968,36 @@ export default function KavalInvestigatorApp() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition ${
-                    active
-                      ? "border border-brass-500/40 bg-brass-500/15 text-brass-300"
-                      : "text-slate-300 hover:bg-navy-800/70"
-                  }`}
+                  data-tip={item.label}
+                  onClick={() => { setActiveTab(item.id); setMobileNavOpen(false); }}
+                  className={`nav-item ${active ? "active" : ""}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <div>
-                    <div className="text-xs font-semibold">{item.label}</div>
-                    <div className="text-[10px] text-slate-400">{item.ta}</div>
+                  <div className="nav-label min-w-0">
+                    <div className="text-[13px] font-semibold">{item.label}</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">{item.ta}</div>
                   </div>
                 </button>
               );
             })}
           </nav>
 
-          {/* Case Switcher (FR-2.1 – FR-2.3) */}
-          <div className="flex-1 overflow-y-auto p-3">
+          <div className="case-copy flex-1 overflow-y-auto p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <Briefcase className="h-3.5 w-3.5" /> Assigned Cases ({cases.length})
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <Briefcase className="h-3.5 w-3.5" /> Cases ({cases.length})
               </span>
               {user.role === "IO" && (
                 <button
                   type="button"
                   onClick={() => setShowNewCaseModal(true)}
-                  className="inline-flex items-center gap-1 rounded border border-brass-500/40 bg-brass-500/10 px-2 py-0.5 text-[10px] font-semibold text-brass-300 hover:bg-brass-500/20"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]"
                 >
-                  <Plus className="h-3 w-3" /> New Case
+                  <Plus className="h-3 w-3" /> New
                 </button>
               )}
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {cases.map((c) => {
                 const isAct = c.id === activeCase.id;
                 return (
@@ -1010,22 +1014,22 @@ export default function KavalInvestigatorApp() {
                     }}
                     className={`w-full rounded-lg border p-2.5 text-left transition ${
                       isAct
-                        ? "border-cyber-500/60 bg-navy-800/90"
-                        : "border-navy-800 bg-navy-950/60 hover:border-navy-700"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                        : "border-[var(--border)] bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-bold text-brass-300">
+                      <span className="font-mono text-[11px] font-semibold text-[var(--accent)]">
                         {c.crimeNumber}
                       </span>
-                      <span className="rounded bg-navy-900 px-1.5 py-0.5 text-[9px] text-slate-300">
+                      <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[9px] text-[var(--text-secondary)]">
                         {c.district}
                       </span>
                     </div>
-                    <div className="mt-1 line-clamp-2 text-xs font-medium text-white">
+                    <div className="mt-1 line-clamp-2 text-xs font-medium text-[var(--text-primary)]">
                       {c.title}
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
                       <span>Loss: {formatInr(c.totalLossInr)}</span>
                       <span>{c.files.length} files</span>
                     </div>
@@ -1035,19 +1039,22 @@ export default function KavalInvestigatorApp() {
             </div>
           </div>
 
-          {/* Lock Timeout Footer */}
-          <div className="border-t border-navy-800 p-3 text-[11px] text-slate-400">
-            <div className="flex items-center justify-between">
-              <span>Auto-lock (FR-1.4):</span>
+          <div className="mt-auto space-y-2 border-t border-[var(--border)] p-3 text-[11px] text-[var(--text-secondary)]">
+            <div className="footer-copy flex items-center justify-between gap-2">
+              <span>Auto-lock</span>
               <select
                 value={inactivityMinutes}
                 onChange={(e) => setInactivityMinutes(Number(e.target.value))}
-                className="rounded border border-navy-700 bg-navy-950 px-1.5 py-0.5 text-[10px] text-slate-200"
+                className="rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[10px] text-[var(--text-primary)]"
               >
                 <option value={5}>5 min</option>
                 <option value={15}>15 min</option>
-                <option value={30}>30 min (Default)</option>
+                <option value={30}>30 min</option>
               </select>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <ThemeToggle compact={navCollapsed} />
+              <span className="footer-copy rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px]">{user.role}</span>
             </div>
           </div>
         </aside>
@@ -1055,20 +1062,20 @@ export default function KavalInvestigatorApp() {
         {/* Main Workspace */}
         <main className="flex flex-1 flex-col overflow-hidden">
           {/* Top Header */}
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-navy-800 bg-navy-900/70 px-5 py-3">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-white">
+                <h1 className="text-sm font-bold text-[var(--text-primary)]">
                   {activeCase.crimeNumber} — {activeCase.title}
                 </h1>
-                <span className="rounded-full border border-cyber-500/40 bg-cyber-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyber-300">
+                <span className="rounded-full border border-[var(--info)] bg-[var(--info-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--info)]">
                   {activeCase.status}
                 </span>
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
+              <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                 {activeCase.station} · Incident: {activeCase.incidentDate} · Complainant:{" "}
                 {activeCase.complainantName} · Loss:{" "}
-                <span className="font-semibold text-brass-300">
+                <span className="font-semibold text-[var(--accent)]">
                   {formatInr(activeCase.totalLossInr)}
                 </span>
               </div>
@@ -1076,14 +1083,14 @@ export default function KavalInvestigatorApp() {
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Role Switcher (FR-1.2 & FR-1.3) */}
-              <div className="flex items-center rounded-lg border border-navy-700 bg-navy-950 p-0.5 text-[11px]">
+              <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => handleRoleSwitch("IO")}
                   className={`rounded-md px-2.5 py-1 font-semibold transition ${
                     user.role === "IO"
-                      ? "bg-brass-500 text-navy-950"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-[var(--accent)] text-[var(--accent-fg)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   IO ({DEMO_USERS[0].username})
@@ -1093,8 +1100,8 @@ export default function KavalInvestigatorApp() {
                   onClick={() => handleRoleSwitch("ADMIN")}
                   className={`rounded-md px-2.5 py-1 font-semibold transition ${
                     user.role === "ADMIN"
-                      ? "bg-purple-500 text-white"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-purple-500 text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   Admin ({DEMO_USERS[1].username})
@@ -1110,7 +1117,7 @@ export default function KavalInvestigatorApp() {
                     details: "Officer manually locked application screen (FR-1.4).",
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-navy-700 bg-navy-900 px-2.5 py-1.5 text-xs text-slate-300 hover:border-brass-400/60"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--accent)]"
                 title="Lock Application Screen (FR-1.4)"
               >
                 <Lock className="h-3.5 w-3.5" /> Lock
@@ -1121,7 +1128,7 @@ export default function KavalInvestigatorApp() {
                   appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
                   setUser(null);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-navy-700 bg-navy-900 px-2.5 py-1.5 text-xs text-slate-300 hover:border-rose-400/60"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-rose-400/60"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
@@ -1130,13 +1137,13 @@ export default function KavalInvestigatorApp() {
 
           {/* Cross-Case Intelligence Banner (FR-2.4) */}
           {crossCaseMatches.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brass-500/30 bg-brass-500/10 px-5 py-2 text-xs text-brass-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--accent)]/30 bg-[var(--accent-soft)] px-5 py-2 text-xs text-[var(--accent)]">
               <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4 shrink-0 text-brass-400" />
+                <Link2 className="h-4 w-4 shrink-0 text-[var(--accent)]" />
                 <span>
                   <strong>Cross-Case Intelligence (FR-2.4):</strong> {crossCaseMatches.length}{" "}
                   shared entity match(es) linked with other cases:{" "}
-                  <span className="font-mono text-brass-300">
+                  <span className="font-mono text-[var(--accent)]">
                     {crossCaseMatches
                       .map((m) => `${m.entityType}:${m.entityValue}`)
                       .slice(0, 4)
@@ -1147,7 +1154,7 @@ export default function KavalInvestigatorApp() {
               <button
                 type="button"
                 onClick={() => setActiveTab("ANALYTICS")}
-                className="rounded border border-brass-400/50 bg-brass-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-brass-200 hover:bg-brass-500/30"
+                className="rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
               >
                 Inspect in Graph
               </button>
@@ -1155,7 +1162,7 @@ export default function KavalInvestigatorApp() {
           )}
 
           {/* Active View */}
-          <div className="flex-1 overflow-y-auto p-5">
+          <div className="view-enter flex-1 overflow-y-auto p-5">
             {activeTab === "CHAT" && (
               <InvestigationChatView
                 activeCase={activeCase}
@@ -1276,11 +1283,11 @@ export default function KavalInvestigatorApp() {
 
       {/* ==================== CITATION & FILE INSPECTOR DRAWER ==================== */}
       {(inspectedCitation || inspectedFile) && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
-          <div className="flex h-full w-full max-w-2xl flex-col border-l border-navy-700 bg-navy-900 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-navy-700 px-5 py-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <FileSearch className="h-4 w-4 text-cyber-400" />
+        <div className="fixed inset-0 z-50 flex justify-end bg-[var(--overlay)] backdrop-blur-sm">
+          <div className="drawer-enter flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)]">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+                <FileSearch className="h-4 w-4 text-[var(--info)]" />
                 {inspectedCitation
                   ? `Verified Citation: ${inspectedCitation.fileName} (Row ${inspectedCitation.rowNumber})`
                   : `Raw Evidence File: ${inspectedFile?.fileName}`}
@@ -1291,7 +1298,7 @@ export default function KavalInvestigatorApp() {
                   setInspectedCitation(null);
                   setInspectedFile(null);
                 }}
-                className="rounded p-1 text-slate-400 hover:bg-navy-800 hover:text-white"
+                className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1299,12 +1306,12 @@ export default function KavalInvestigatorApp() {
 
             <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
               {inspectedSourceFile && (
-                <div className="rounded-lg border border-navy-700 bg-navy-950 p-3 font-mono text-[11px]">
-                  <div className="text-slate-400">
+                <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">
+                  <div className="text-[var(--text-secondary)]">
                     Read-Only Path:{" "}
-                    <span className="text-cyber-400">{inspectedSourceFile.readOnlyPath}</span>
+                    <span className="text-[var(--info)]">{inspectedSourceFile.readOnlyPath}</span>
                   </div>
-                  <div className="mt-1 break-all text-slate-400">
+                  <div className="mt-1 break-all text-[var(--text-secondary)]">
                     SHA-256:{" "}
                     <span className="text-emerald-400">{inspectedSourceFile.sha256}</span>
                   </div>
@@ -1312,19 +1319,19 @@ export default function KavalInvestigatorApp() {
               )}
 
               {inspectedCitation && (
-                <div className="rounded-lg border border-brass-500/40 bg-brass-500/10 p-3">
-                  <div className="text-[10px] font-bold uppercase text-brass-300">
+                <div className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3">
+                  <div className="text-[10px] font-bold uppercase text-[var(--accent)]">
                     Cited Excerpt ({inspectedCitation.crimeNumber})
                   </div>
-                  <div className="mt-1 font-mono text-xs text-white">
+                  <div className="mt-1 font-mono text-xs text-[var(--text-primary)]">
                     {inspectedCitation.excerpt}
                   </div>
                 </div>
               )}
 
               {inspectedSourceFile && (
-                <div className="overflow-hidden rounded-lg border border-navy-800 bg-navy-950">
-                  <div className="border-b border-navy-800 px-3 py-2 text-[10px] font-semibold uppercase text-slate-400">
+                <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg)]">
+                  <div className="border-b border-[var(--border)] px-3 py-2 text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
                     Unaltered Original File Content (Line-Numbered)
                   </div>
                   <div className="max-h-[460px] overflow-auto p-2 font-mono text-[11px]">
@@ -1336,11 +1343,11 @@ export default function KavalInvestigatorApp() {
                           key={rowNum}
                           className={`flex gap-3 px-2 py-0.5 ${
                             isTarget
-                              ? "rounded bg-brass-500/25 font-bold text-brass-200"
-                              : "text-slate-300"
+                              ? "rounded bg-[var(--accent-soft)] font-bold text-[var(--accent)]"
+                              : "text-[var(--text-secondary)]"
                           }`}
                         >
-                          <span className="w-7 shrink-0 select-none text-right text-slate-500">
+                          <span className="w-7 shrink-0 select-none text-right text-[var(--text-muted)]">
                             {rowNum}
                           </span>
                           <span className="whitespace-pre-wrap break-all">{line}</span>
@@ -1357,87 +1364,87 @@ export default function KavalInvestigatorApp() {
 
       {/* ==================== NEW CASE MODAL (FR-2.1 & FR-2.2) ==================== */}
       {showNewCaseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-navy-700 bg-navy-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">
                 Create New Cybercrime Case (FR-2.1 & FR-2.2)
               </h3>
               <button
                 type="button"
                 onClick={() => setShowNewCaseModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateCase} className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <div>
-                <label className="text-slate-400">Crime Number</label>
+                <label className="text-[var(--text-secondary)]">Crime Number</label>
                 <input
                   required
                   value={newCaseForm.crimeNumber}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, crimeNumber: e.target.value })}
                   placeholder="Cr. No. 215/2026"
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label className="text-slate-400">Incident Date</label>
+                <label className="text-[var(--text-secondary)]">Incident Date</label>
                 <input
                   type="date"
                   value={newCaseForm.incidentDate}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, incidentDate: e.target.value })}
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-slate-400">Case Title</label>
+                <label className="text-[var(--text-secondary)]">Case Title</label>
                 <input
                   required
                   value={newCaseForm.title}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, title: e.target.value })}
                   placeholder="e.g., Part-Time Task Fraud & Mule Ring"
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label className="text-slate-400">Police Station</label>
+                <label className="text-[var(--text-secondary)]">Police Station</label>
                 <input
                   value={newCaseForm.station}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, station: e.target.value })}
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label className="text-slate-400">District</label>
+                <label className="text-[var(--text-secondary)]">District</label>
                 <input
                   value={newCaseForm.district}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, district: e.target.value })}
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label className="text-slate-400">Complainant Name</label>
+                <label className="text-[var(--text-secondary)]">Complainant Name</label>
                 <input
                   value={newCaseForm.complainantName}
                   onChange={(e) =>
                     setNewCaseForm({ ...newCaseForm, complainantName: e.target.value })
                   }
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div>
-                <label className="text-slate-400">Reported Loss (INR)</label>
+                <label className="text-[var(--text-secondary)]">Reported Loss (INR)</label>
                 <input
                   type="number"
                   value={newCaseForm.totalLossInr}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, totalLossInr: e.target.value })}
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-slate-400">
+                <label className="text-[var(--text-secondary)]">
                   Manually Assigned Read-Only Evidence Folder (FR-2.2)
                 </label>
                 <input
@@ -1446,29 +1453,29 @@ export default function KavalInvestigatorApp() {
                   onChange={(e) =>
                     setNewCaseForm({ ...newCaseForm, assignedFolder: e.target.value })
                   }
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 font-mono text-[11px] text-cyber-300"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--info)]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-slate-400">Description</label>
+                <label className="text-[var(--text-secondary)]">Description</label>
                 <textarea
                   rows={2}
                   value={newCaseForm.description}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, description: e.target.value })}
-                  className="mt-1 w-full rounded border border-navy-700 bg-navy-950 px-2.5 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
                 />
               </div>
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <button
                   type="button"
                   onClick={() => setShowNewCaseModal(false)}
-                  className="rounded-lg border border-navy-700 px-3 py-1.5 text-slate-300"
+                  className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--text-secondary)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-brass-500 px-4 py-1.5 font-semibold text-navy-950 hover:bg-brass-400"
+                  className="rounded-lg bg-[var(--accent)] px-4 py-1.5 font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
                 >
                   Create Case
                 </button>
