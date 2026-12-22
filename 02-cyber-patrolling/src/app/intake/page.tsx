@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { EmptyState, HashChip, PageHeader, Panel } from "@/components/AppShell";
 import { Button } from "@/components/ui";
+import { IS_STATIC_EXPORT, apiFetch, downloadDemoCsv } from "@/lib/client-api";
 
 interface Batch { filename: string; fileSha256: string; ingestedAt: string; source: string; accepted: Array<{ complaintId: string; district: string; category: string; crimeAdditionalInfo: string; amountInr: number }>; rejected: Array<{ rowNumber: number; reason: string }>; duplicates: Array<{ rowNumber: number; complaintId: string; reason: string }>; }
 
@@ -10,9 +11,9 @@ export default function IntakePage() {
   const [batch, setBatch] = useState<Batch | null>(null);
   const [error, setError] = useState(""); const [busy, setBusy] = useState(false); const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { void fetch("/api/state").then((r) => r.json()).then((s) => setBatch(s.batch)); }, []);
-  async function loadSample() { setBusy(true); setError(""); const res = await fetch("/api/intake/sample", { method: "POST" }); setBatch(await res.json()); setBusy(false); }
-  async function upload(file: File) { setBusy(true); setError(""); const form = new FormData(); form.set("file", file); const res = await fetch("/api/intake/upload", { method: "POST", body: form }); const data = await res.json(); if (!res.ok) setError(data.error ?? "Upload failed"); else setBatch(data); setBusy(false); }
+  useEffect(() => { void apiFetch("/api/state").then((r) => r.json()).then((s) => setBatch(s.batch)); }, []);
+  async function loadSample() { setBusy(true); setError(""); const res = await apiFetch("/api/intake/sample", { method: "POST" }); setBatch(await res.json()); setBusy(false); }
+  async function upload(file: File) { setBusy(true); setError(""); const form = new FormData(); form.set("file", file); const res = await apiFetch("/api/intake/upload", { method: "POST", body: form }); const data = await res.json(); if (!res.ok) setError(data.error ?? "Upload failed"); else setBatch(data); setBusy(false); }
 
   return (
     <div className="space-y-6">
@@ -32,7 +33,11 @@ export default function IntakePage() {
             <p className="mt-1 text-xs text-[var(--muted)]">or</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2.5">
               <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Processing…" : "Choose file"}</Button>
-              <a href="/api/intake/template" className="btn-ghost !py-2">↓ Download demo CSV</a>
+              {IS_STATIC_EXPORT ? (
+                <Button variant="outline" onClick={downloadDemoCsv}>↓ Download demo CSV</Button>
+              ) : (
+                <a href="/api/intake/template" className="btn-ghost !py-2">↓ Download demo CSV</a>
+              )}
             </div>
             <input ref={fileRef} type="file" accept=".csv,.xlsx,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
           </div>

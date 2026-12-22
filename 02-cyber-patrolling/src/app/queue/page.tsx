@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState, PageHeader, Panel, RiskBadge, ScoreMeter, StatusBadge } from "@/components/AppShell";
 import { Button, SearchableSelect, SearchInput } from "@/components/ui";
+import { IS_STATIC_EXPORT, apiFetch, detailHref, downloadTriageCsv } from "@/lib/client-api";
 
 interface Row { id: string; complaintId: string; domain: string; url: string; primaryStatus: string; risk: { riskScore: number; riskLevel: string; fraudType: string }; review: { verification: string }; payment: { paymentRiskPct: number }; }
 
 export default function QueuePage() {
   const [records, setRecords] = useState<Row[]>([]);
   const [query, setQuery] = useState(""); const [risk, setRisk] = useState("All"); const [status, setStatus] = useState("All"); const [verification, setVerification] = useState("All");
-  useEffect(() => { void fetch("/api/queue").then((r) => r.json()).then((d) => setRecords(d.records ?? [])); }, []);
+  useEffect(() => { void apiFetch("/api/queue").then((r) => r.json()).then((d) => setRecords(d.records ?? [])); }, []);
   const filtered = useMemo(() => records.filter((r) => {
     const hay = `${r.domain} ${r.complaintId} ${r.risk.fraudType} ${r.url}`.toLowerCase();
     return (!query || hay.includes(query.toLowerCase())) && (risk === "All" || r.risk.riskLevel === risk) && (status === "All" || r.primaryStatus === status) && (verification === "All" || r.review.verification === verification);
@@ -19,7 +20,7 @@ export default function QueuePage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Step 03 · Triage" title="Prioritised triage queue" description="Sorted by weighted risk score, highest first. AI labels remain recommendations until an officer verifies them — click any domain for the full evidence record."
-        action={<a href="/api/export" className="btn-ghost">↓ Export CSV</a>} />
+        action={IS_STATIC_EXPORT ? <button onClick={downloadTriageCsv} className="btn-ghost">↓ Export CSV</button> : <a href="/api/export" className="btn-ghost">↓ Export CSV</a>} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[["Total scored", records.length, "var(--cyan)"], ["Critical", counts.Critical, "var(--crit)"], ["High", counts.High, "var(--high)"]].map(([l, v, c]) => (
@@ -47,7 +48,7 @@ export default function QueuePage() {
             <tbody>{filtered.map((r) => (
               <tr key={r.id}>
                 <td className="min-w-[118px]"><div className="flex items-center gap-2"><span className="mono text-[15px] font-extrabold">{r.risk.riskScore}</span><RiskBadge level={r.risk.riskLevel} /></div><div className="mt-1.5 w-[104px]"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} showValue={false} /></div></td>
-                <td><Link href={`/queue/${encodeURIComponent(r.id)}`} className="font-bold text-[var(--cyan)] hover:underline">{r.domain}</Link><span className="block max-w-[210px] truncate text-[11px] text-[var(--faint)]">{r.url}</span></td>
+                <td><Link href={detailHref("queue", r.id)} className="font-bold text-[var(--cyan)] hover:underline">{r.domain}</Link><span className="block max-w-[210px] truncate text-[11px] text-[var(--faint)]">{r.url}</span></td>
                 <td className="mono whitespace-nowrap text-[11px]">{r.complaintId}</td>
                 <td><StatusBadge status={r.primaryStatus} /></td>
                 <td className="min-w-[130px] text-[13px]">{r.risk.fraudType}</td>

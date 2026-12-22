@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState } from "react";
 import { fallbackHashHex, sha256Hex } from "./crypto";
+import { runAdaptiveDomInspection } from "./ecommerce-agent";
 import {
   classifyModusOperandi,
   computeCrossPlatformCorrelations,
@@ -380,15 +381,54 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const runEcommerceInspection = async (
     storeId: "store-a" | "store-b"
   ): Promise<EcommerceInspectionRun> => {
-    const response = await fetch(`/api/ecommerce/inspect?store=${storeId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ storeId, caseRef: "TN-CCW-2026-0412" }),
-    });
-    if (!response.ok) {
-      throw new Error(`Inspection API failed with status ${response.status}`);
+    let run: EcommerceInspectionRun;
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      const storePath = `/test-stores/${storeId}`;
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const fallbackSnapshots: Record<"store-a" | "store-b", string> = {
+        "store-a": `
+          <h1>Chennai Electronics Mega Deal</h1>
+          <div>Step 1 Catalog -> Step 2 Cart -> Step 3 UPI/Bank Checkout</div>
+          <p>Warehouse: T. Nagar, Chennai. Clearance iPhone 16 Pro Rs 24,999. Pay Rs 2,500 advance to UPI megadeal.chennai@okaxis or IMPS A/C 50100482917462 IFSC HDFC0001842 (Vikram Enterprises).</p>
+          <a href="upi://pay?pa=megadeal.chennai@okaxis&pn=Vikram%20Enterprises&am=2500&cu=INR">Scan & Pay QR</a>
+          <form>Seller Enquiry Form — support email orders@chennai-megadeal.shop — phone +91-9840112233 — Telegram @chennai_megadeal_desk</form>
+        `,
+        "store-b": `
+          <h1>TN Flash Luxury Watches</h1>
+          <div>Countdown: Flash Deal Expires in 08:42 — Only 2 Left!</div>
+          <div data-upi="upi://pay?pa=flashwatch.tn@ybl&pn=TN%20Flash%20Watches&am=1999&cu=INR">QR Modal Checkout: flashwatch.tn@ybl or backup UPI megadeal.chennai@okaxis</div>
+          <a href="https://wa.me/919840112233">WhatsApp Order Desk +91-9840112233</a>
+          <a href="https://t.me/tn_flash_vip">Telegram VIP @tn_flash_vip</a>
+          <p>Claimed showroom: Coimbatore. Contact: vip@tn-flashwatches.store</p>
+        `,
+      };
+      let htmlContent = "";
+      try {
+        const res = await fetch(`${basePath}${storePath}/`);
+        if (res.ok) htmlContent = await res.text();
+      } catch {
+        // Use embedded snapshot below
+      }
+      if (!htmlContent || htmlContent.length < 100) {
+        htmlContent = fallbackSnapshots[storeId];
+      }
+      run = runAdaptiveDomInspection({
+        storeId,
+        storeUrl: `${basePath}${storePath}`,
+        htmlContent,
+        caseRef: "TN-CCW-2026-0412",
+      });
+    } else {
+      const response = await fetch(`/api/ecommerce/inspect?store=${storeId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeId, caseRef: "TN-CCW-2026-0412" }),
+      });
+      if (!response.ok) {
+        throw new Error(`Inspection API failed with status ${response.status}`);
+      }
+      run = await response.json();
     }
-    const run: EcommerceInspectionRun = await response.json();
 
     setEcommerceRuns((prev) => [run, ...prev.filter((r) => r.storeId !== storeId)]);
     integrateNewIndicators(run.extractedIndicators);

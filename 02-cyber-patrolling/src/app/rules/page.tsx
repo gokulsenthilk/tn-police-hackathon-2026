@@ -2,13 +2,14 @@
 import { useEffect, useState } from "react";
 import { PageHeader, Panel } from "@/components/AppShell";
 import { Button, Input, Switch } from "@/components/ui";
+import { apiFetch } from "@/lib/client-api";
 import type { ScoringConfig } from "@/lib/types";
 
 export default function RulesPage() {
   const [scoring, setScoring] = useState<ScoringConfig | null>(null); const [message, setMessage] = useState("");
-  useEffect(() => { void fetch("/api/rules").then((r) => r.json()).then((d: ScoringConfig) => setScoring(d)); }, []);
+  useEffect(() => { void apiFetch("/api/rules").then((r) => r.json()).then((d: ScoringConfig) => setScoring(d)); }, []);
   if (!scoring) return <div className="card p-10 text-center text-sm text-[var(--muted)]">Loading scoring rules…</div>;
-  async function save() { const res = await fetch("/api/rules", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(scoring) }); const d = (await res.json()) as { records: number }; setMessage(`Saved — recalculated ${d.records} records with the new weights.`); }
+  async function save() { const res = await apiFetch("/api/rules", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(scoring) }); const d = (await res.json()) as { records: number }; setMessage(`Saved — recalculated ${d.records} records with the new weights.`); }
   const tiers = [{ k: "medium" as const, label: "Medium", color: "var(--med)", range: `${scoring.thresholds.medium}–${scoring.thresholds.high - 1}` }, { k: "high" as const, label: "High", color: "var(--high)", range: `${scoring.thresholds.high}–${scoring.thresholds.critical - 1}` }, { k: "critical" as const, label: "Critical", color: "var(--crit)", range: `${scoring.thresholds.critical}–100` }];
   return (
     <div className="space-y-6">

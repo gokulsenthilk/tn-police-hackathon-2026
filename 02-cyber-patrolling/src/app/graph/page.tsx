@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { EmptyState, PageHeader, Panel, RiskBadge } from "@/components/AppShell";
+import { apiFetch } from "@/lib/client-api";
 
 interface Node { id: string; label: string; kind: string; clusterId: string; risk?: string; }
 interface Edge { id: string; source: string; target: string; relation: string; }
@@ -9,7 +10,7 @@ const KIND: Record<string, { color: string; label: string }> = { domain: { color
 
 export default function GraphPage() {
   const [nodes, setNodes] = useState<Node[]>([]); const [edges, setEdges] = useState<Edge[]>([]); const [clusters, setClusters] = useState<Array<{ id: string; label: string; members: string[] }>>([]); const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => { void fetch("/api/graph").then((r) => r.json()).then((d) => { setNodes(d.nodes ?? []); setEdges(d.edges ?? []); setClusters(d.clusters ?? []); }); }, []);
+  useEffect(() => { void apiFetch("/api/graph").then((r) => r.json()).then((d) => { setNodes(d.nodes ?? []); setEdges(d.edges ?? []); setClusters(d.clusters ?? []); }); }, []);
   const layout = useMemo(() => {
     const W = 1020; const grouped = new Map<string, Node[]>();
     for (const n of nodes) { const l = grouped.get(n.clusterId) ?? []; l.push(n); grouped.set(n.clusterId, l); }

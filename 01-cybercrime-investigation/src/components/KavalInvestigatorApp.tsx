@@ -25,6 +25,7 @@ import {
   deriveInvestigativeSteps,
   findCrossCaseLinks,
 } from "@/lib/analytics";
+import { runDeterministicInvestigationQuery } from "@/lib/chatEngine";
 import { formatInr, formatIstTimestamp, sha256Hex } from "@/lib/crypto";
 import { generateCaseDocument, validateMandatoryFields } from "@/lib/docGenerator";
 import { detectRecordType, parseEvidenceContent } from "@/lib/parser";
@@ -283,13 +284,36 @@ export default function KavalInvestigatorApp() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
-    const res = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: loginUsername, password: loginPassword }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
+    let data: { ok: boolean; error?: string; user?: AuthUser };
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      const account = DEMO_USERS.find(
+        (u) => u.username.toLowerCase() === loginUsername.trim().toLowerCase()
+      );
+      if (!account || loginPassword !== account.passwordHash.replace(/^demo:/, "")) {
+        data = { ok: false, error: "Invalid username or password." };
+      } else {
+        data = {
+          ok: true,
+          user: {
+            username: account.username,
+            displayName: account.displayName,
+            badgeId: account.badgeId,
+            role: account.role,
+            station: account.station,
+            district: account.district,
+          },
+        };
+      }
+    } else {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: loginUsername, password: loginPassword }),
+      });
+      data = await res.json();
+      if (!res.ok) data.ok = false;
+    }
+    if (!data.ok || !data.user) {
       setLoginError(data.error || "Authentication failed.");
       return;
     }
@@ -325,12 +349,21 @@ export default function KavalInvestigatorApp() {
     e.preventDefault();
     if (!user) return;
     setUnlockError(null);
-    const res = await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: user.username, password: unlockPassword }),
-    });
-    if (!res.ok) {
+    let ok = false;
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+      const account = DEMO_USERS.find(
+        (u) => u.username.toLowerCase() === user.username.toLowerCase()
+      );
+      ok = Boolean(account && unlockPassword === account.passwordHash.replace(/^demo:/, ""));
+    } else {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user.username, password: unlockPassword }),
+      });
+      ok = res.ok;
+    }
+    if (!ok) {
       setUnlockError("Incorrect password. Try tnpolice@2026 (IO) or admin@2026 (Admin).");
       return;
     }
@@ -524,21 +557,49 @@ export default function KavalInvestigatorApp() {
     setIsSendingChat(true);
 
     try {
-      const res = await fetch("/api/investigate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          role: user.role,
-          query,
-          activeCase,
-          allCases: cases,
-          previousMessages: prevMsgs,
-          ollama: ollamaConfig,
-        }),
-      });
-      const data = await res.json();
+      let status = 200;
+      let data: { ok: boolean; error?: string; result?: ReturnType<typeof runDeterministicInvestigationQuery> & { modelVersion: string } };
+      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+        if (user.role !== "IO") {
+          status = 403;
+          data = {
+            ok: false,
+            error:
+              "FR-1.3 RBAC Enforcement: Administrator role is not permitted to run Investigation Chat, parse evidence, or generate case documents.",
+          };
+        } else {
+          const deterministic = runDeterministicInvestigationQuery({
+            query,
+            activeCase,
+            allCases: cases,
+            previousMessages: prevMsgs,
+          });
+          data = {
+            ok: true,
+            result: {
+              ...deterministic,
+              modelVersion: "kaval-local-engine-v1.0.0 (Deterministic Grounded Engine)",
+            },
+          };
+        }
+      } else {
+        const res = await fetch("/api/investigate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role: user.role,
+            query,
+            activeCase,
+            allCases: cases,
+            previousMessages: prevMsgs,
+            ollama: ollamaConfig,
+          }),
+        });
+        status = res.status;
+        data = await res.json();
+      }
 
-      if (res.status === 403) {
+      if (status === 403 || !data.result) {
         appendAudit({
           action: "RBAC_DENIED",
           caseId,

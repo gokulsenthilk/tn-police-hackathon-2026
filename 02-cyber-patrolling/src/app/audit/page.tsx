@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState, HashChip, PageHeader, Panel } from "@/components/AppShell";
 import { SearchInput } from "@/components/ui";
+import { apiFetch } from "@/lib/client-api";
 type Entry = { id: string; at: string; actor: string; action: string; entity: string; detail: string; hash: string };
 const ACTOR_COLOR: Record<string, string> = { Orchestrator: "var(--accent)", orchestrator: "var(--accent)", Officer: "var(--ok)", officer: "var(--ok)", System: "var(--cyan)", system: "var(--cyan)" };
 function actorColor(actor: string) { return ACTOR_COLOR[actor] ?? "var(--cyan)"; }
 export default function AuditPage() {
   const [entries, setEntries] = useState<Entry[]>([]); const [q, setQ] = useState("");
-  useEffect(() => { void fetch("/api/audit").then((r) => r.json()).then((d) => setEntries(d.entries ?? [])); }, []);
+  useEffect(() => { void apiFetch("/api/audit").then((r) => r.json()).then((d) => setEntries(d.entries ?? [])); }, []);
   const filtered = useMemo(() => entries.filter((e) => !q || `${e.actor} ${e.action} ${e.entity} ${e.detail}`.toLowerCase().includes(q.toLowerCase())), [entries, q]);
   return (
     <div className="space-y-6">

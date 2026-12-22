@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EmptyState, Panel, RiskBadge, ScoreMeter } from "@/components/AppShell";
+import { apiFetch, detailHref } from "@/lib/client-api";
 
 interface Summary { batch: { filename: string; acceptedCount: number; fileSha256: string } | null; indicatorCount: number; recordCount: number; pendingVerification: number; criticalCount: number; highCount: number; notices: number; alerts: number; patrolCompletedAt: string | null; }
 type Row = { id: string; domain: string; risk: { riskLevel: string; riskScore: number; fraudType: string }; review: { verification: string } };
@@ -15,7 +16,7 @@ const STEPS = [
 export default function CommandPage() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [records, setRecords] = useState<Row[]>([]);
-  useEffect(() => { void Promise.all([fetch("/api/state").then((r) => r.json()), fetch("/api/queue").then((r) => r.json())]).then(([s, q]) => { setSummary(s); setRecords(q.records.slice(0, 6)); }); }, []);
+  useEffect(() => { void Promise.all([apiFetch("/api/state").then((r) => r.json()), apiFetch("/api/queue").then((r) => r.json())]).then(([s, q]) => { setSummary(s); setRecords(q.records.slice(0, 6)); }); }, []);
   const started = (summary?.recordCount ?? 0) > 0 || !!summary?.batch;
   const stats = [
     { label: "Complaints in batch", value: summary?.batch?.acceptedCount ?? 0, sub: summary?.batch ? summary.batch.filename : "No batch loaded", accent: "var(--cyan)" },
@@ -77,7 +78,7 @@ export default function CommandPage() {
           {records.length === 0 ? <EmptyState title="No scored websites yet" text="Load the synthetic NCRP batch, then run the agentic patrol to populate this queue." action={<Link href="/intake" className="btn-primary !py-2">Load a batch</Link>} /> : (
             <ul className="divide-y divide-[rgba(30,58,92,.6)]">
               {records.map((r, i) => (
-                <li key={r.id}><Link href={`/queue/${encodeURIComponent(r.id)}`} className="group flex items-center gap-3 py-3">
+                <li key={r.id}><Link href={detailHref("queue", r.id)} className="group flex items-center gap-3 py-3">
                   <span className="mono w-6 text-center text-xs font-extrabold text-[var(--faint)]">{String(i + 1).padStart(2, "0")}</span>
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-[var(--cyan)] group-hover:underline">{r.domain}</span><span className="block truncate text-[11px] text-[var(--faint)]">{r.risk.fraudType} · {r.review.verification}</span></span>
                   <span className="w-28 shrink-0"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} /></span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState, PageHeader, Panel } from "@/components/AppShell";
 import { Button } from "@/components/ui";
+import { apiFetch } from "@/lib/client-api";
 
 interface PatrolEvent { id: string; at: string; agent: string; level: string; message: string; }
 
@@ -21,7 +22,7 @@ export default function PatrolPage() {
   const [events, setEvents] = useState<PatrolEvent[]>([]);
   const [running, setRunning] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useState(false);
   const feedRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { void fetch("/api/patrol").then((r) => r.json()).then((d) => { setEvents(d.events ?? []); setDone(Boolean(d.completedAt)); }); }, []);
+  useEffect(() => { void apiFetch("/api/patrol").then((r) => r.json()).then((d) => { setEvents(d.events ?? []); setDone(Boolean(d.completedAt)); }); }, []);
   useEffect(() => { feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" }); }, [events.length]);
 
   const activeAgents = useMemo(() => new Set(events.map((e) => agentMeta(e.agent).name)), [events]);
@@ -30,7 +31,7 @@ export default function PatrolPage() {
 
   async function run() {
     setRunning(true); setError(""); setDone(false); setEvents([]);
-    const res = await fetch("/api/patrol", { method: "POST" });
+    const res = await apiFetch("/api/patrol", { method: "POST" });
     if (!res.body) { setError("No activity stream returned."); setRunning(false); return; }
     const reader = res.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
     while (true) {

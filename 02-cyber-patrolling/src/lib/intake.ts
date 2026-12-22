@@ -264,7 +264,7 @@ export function rowsToBatch(
 
 export function sampleBatch(): IntakeBatch {
   const csv = sampleCsv();
-  const bytes = Buffer.from(csv, "utf8");
+  const bytes = new TextEncoder().encode(csv);
   return {
     id: "BATCH-SAMPLE-TN-20261221",
     filename: "ncrp-tn-daily-2026-12-21-synthetic.csv",
@@ -284,7 +284,7 @@ export function parseUpload(filename: string, bytes: Uint8Array): IntakeBatch {
   const lower = filename.toLowerCase();
   let rows: string[][];
   if (lower.endsWith(".csv") || lower.endsWith(".txt")) {
-    rows = parseCsv(Buffer.from(bytes).toString("utf8"));
+    rows = parseCsv(new TextDecoder("utf-8").decode(bytes));
   } else if (lower.endsWith(".xlsx")) {
     rows = parseXlsx(bytes);
   } else {

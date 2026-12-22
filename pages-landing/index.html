@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TN Police Hackathon 2026 — Agentic AI Cyber Crime Wing Suite</title>
+    <style>
+      :root {
+        --bg: #07111f;
+        --panel: #0e1e33;
+        --line: #1f3654;
+        --text: #eef3fb;
+        --muted: #9eb0c8;
+        --accent: #e8b34b;
+        --cyan: #3fd2ea;
+        --ok: #34d399;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: radial-gradient(circle at 20% 0%, #112a46 0%, var(--bg) 52%);
+        color: var(--text);
+        padding: 40px 20px;
+      }
+      .wrap { max-width: 1040px; margin: 0 auto; }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      h1 { margin: 12px 0 10px; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; }
+      .lead { color: var(--muted); max-width: 68ch; line-height: 1.6; margin: 0 0 32px; }
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+      a.card {
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+        color: inherit;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 24px;
+        transition: border-color 0.2s, transform 0.2s;
+      }
+      a.card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+      .tag {
+        display: inline-block;
+        width: fit-content;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--cyan);
+        background: rgba(63, 210, 234, 0.12);
+        border: 1px solid rgba(63, 210, 234, 0.35);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+      h2 { margin: 14px 0 8px; font-size: 21px; }
+      p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.55; flex: 1; }
+      .cta { font-size: 13px; font-weight: 700; color: var(--accent); }
+      .creds {
+        margin-top: 28px;
+        padding: 16px 20px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(14, 30, 51, 0.7);
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      code {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      .note { margin-top: 16px; font-size: 12px; color: #7e92ad; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="eyebrow">Tamil Nadu Police Hackathon 2026 · Cyber Crime Wing</div>
+      <h1>Agentic AI Demo Suite</h1>
+      <p class="lead">
+        Three browser-only static demos built from the repository and deployed via GitHub Actions Pages.
+        All case data, complaints, domains, UPI IDs, and phone numbers are synthetic demonstration data.
+      </p>
+
+      <section class="grid">
+        <a class="card" href="./investigator/">
+          <span class="tag">Track 1</span>
+          <h2>Kaval AI Investigator</h2>
+          <p>
+            Evidence intake (CDR, IPDR, CAF, bank statements, FIR notes), SHA-256 hashing, bilingual
+            English/Tamil investigation chat with citations, entity graph, timeline, CoWork legal guidance,
+            DRAFT notices, and hash-chained audit log.
+          </p>
+          <span class="cta">Launch ./investigator/ →</span>
+        </a>
+
+        <a class="card" href="./patrol/">
+          <span class="tag">Track 2</span>
+          <h2>Kaval AI Patrol</h2>
+          <p>
+            NCRP CSV/XLSX intake with SHA-256 integrity, live multi-agent patrol pipeline, prioritised
+            triage queue, payment red-flag analysis, infrastructure cluster graph, officer verification
+            gate, DRAFT Section 79(3)(b) notices, monitoring, scoring rules, and audit chain.
+          </p>
+          <span class="cta">Launch ./patrol/ →</span>
+        </a>
+
+        <a class="card" href="./honeypot/">
+          <span class="tag">Track 3</span>
+          <h2>Kaval AI Honeypot</h2>
+          <p>
+            Multi-agent honeypot command center with pause/resume/takeover/kill-switch controls,
+            built-in test storefronts (<code>store-a</code>, <code>store-b</code>), cross-platform
+            correlation graph, and SHA-256 evidence export.
+          </p>
+          <span class="cta">Launch ./honeypot/ →</span>
+        </a>
+      </section>
+
+      <div class="creds">
+        <strong>Track 1 Demo Credentials:</strong>
+        Investigating Officer: <code>io.karthik</code> / <code>tnpolice@2026</code> ·
+        Administrator: <code>admin.meena</code> / <code>admin@2026</code>
+      </div>
+      <p class="note">
+        Note: Server-only features (local Ollama proxy in Track 1 and live Telegram/WhatsApp webhooks in Track 3)
+        are inactive on static GitHub Pages. All client-side engines and workflows remain interactive.
+      </p>
+    </main>
+  </body>
+</html>

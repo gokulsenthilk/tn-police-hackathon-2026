@@ -42,6 +42,12 @@ export default function AuditGovernanceView({
     setPinging(true);
     setPingStatus(null);
     try {
+      if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+        setPingStatus(
+          "Static GitHub Pages mode: local Ollama backend unavailable — deterministic in-browser SQL+Citation engine is active."
+        );
+        return;
+      }
       const res = await fetch(
         `/api/health?ollama=${encodeURIComponent(ollamaConfig.endpoint)}`
       );

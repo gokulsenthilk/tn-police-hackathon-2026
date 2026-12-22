@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/client-api";
 import {
   Activity,
   ChevronLeft,
@@ -137,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <Clock />
             <span className="chip hidden sm:inline-flex"><span className="live-dot" /> Systems nominal</span>
-            <button className="btn-ghost !px-3 !py-1.5 !text-xs" onClick={async () => { await fetch("/api/reset", { method: "POST" }); router.push("/"); router.refresh(); }}>Reset demo</button>
+            <button className="btn-ghost !px-3 !py-1.5 !text-xs" onClick={async () => { await apiFetch("/api/reset", { method: "POST" }); router.push("/"); router.refresh(); }}>Reset demo</button>
           </header>
           <main className="anim-in mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 lg:px-7 lg:py-8">{children}</main>
           <footer className="no-print border-t border-[var(--line)] px-7 py-4 text-[11px] text-[var(--faint)]">Kaval AI Patrol — demonstration system on synthetic data. Verify every AI finding independently before operational use.</footer>

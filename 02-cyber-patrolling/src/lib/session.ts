@@ -9,6 +9,9 @@ export function currentSessionId(): string {
   return sessionAls.getStore() ?? "anonymous";
 }
 
+(globalThis as unknown as { __kavalSessionIdProvider?: () => string }).__kavalSessionIdProvider =
+  currentSessionId;
+
 export function runWithSessionId<T>(sessionId: string, handler: () => T): T {
   return sessionAls.run(sessionId, handler);
 }

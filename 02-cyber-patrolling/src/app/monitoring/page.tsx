@@ -3,14 +3,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EmptyState, PageHeader, Panel } from "@/components/AppShell";
 import { Button } from "@/components/ui";
+import { apiFetch } from "@/lib/client-api";
 interface AlertItem { id: string; change: string; severity: string; }
 interface Target { domain: string; status: string; ip: string; upiIds: string[]; checks: number; alerts: AlertItem[]; }
 
 export default function MonitoringPage() {
   const [targets, setTargets] = useState<Target[]>([]); const [busy, setBusy] = useState<string | null>(null);
-  async function load() { const res = await fetch("/api/monitoring"); const d = (await res.json()) as { targets?: Target[] }; setTargets(d.targets ?? []); }
-  useEffect(() => { let c = false; void fetch("/api/monitoring").then((r) => r.json()).then((d: { targets?: Target[] }) => { if (!c) setTargets(d.targets ?? []); }); return () => { c = true; }; }, []);
-  async function recheck(domain: string) { setBusy(domain); await fetch("/api/monitoring", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }) }); await load(); setBusy(null); }
+  async function load() { const res = await apiFetch("/api/monitoring"); const d = (await res.json()) as { targets?: Target[] }; setTargets(d.targets ?? []); }
+  useEffect(() => { let c = false; void apiFetch("/api/monitoring").then((r) => r.json()).then((d: { targets?: Target[] }) => { if (!c) setTargets(d.targets ?? []); }); return () => { c = true; }; }, []);
+  async function recheck(domain: string) { setBusy(domain); await apiFetch("/api/monitoring", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain }) }); await load(); setBusy(null); }
   const alertTotal = targets.reduce((n, t) => n + t.alerts.length, 0);
   return (
     <div className="space-y-6">
