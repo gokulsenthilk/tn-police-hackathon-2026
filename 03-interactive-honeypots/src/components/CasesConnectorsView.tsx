@@ -50,18 +50,18 @@ export function CasesConnectorsView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-white flex items-center gap-2">
+        <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
           <Briefcase className="w-5 h-5 text-amber-400" />
           Case Intake &amp; 6-Platform Connector Architecture
         </h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-[var(--text-secondary)] mt-1">
           Create investigator-approved honeypot cases and inspect standardized connector status,
           live webhook routes, and platform API limitations (Section B(c), B(n), D.10).
         </p>
       </div>
 
       {/* Case Creation Form */}
-      <section className="rounded-xl border border-slate-800 bg-[#0c1425] p-5 space-y-4">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
           <PlusCircle className="w-4 h-4" /> New Case &amp; Suspect Lead Intake
         </h2>
@@ -83,20 +83,20 @@ export function CasesConnectorsView({
             value={caseRef}
             onChange={(e) => setCaseRef(e.target.value)}
             placeholder="Case Reference (e.g. TN-CCW-2026-0430)"
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Case Title (e.g. Madurai Fake Job Desk)"
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
           <select
             value={fraudCategory}
             onChange={(e) => setFraudCategory(e.target.value as FraudCategory)}
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           >
             <option>Fraudulent E-Commerce</option>
             <option>Online Investment &amp; Trading Fraud</option>
@@ -108,7 +108,7 @@ export function CasesConnectorsView({
           <select
             value={platform}
             onChange={(e) => setPlatform(e.target.value as PlatformType)}
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           >
             <option>Telegram</option>
             <option>WhatsApp</option>
@@ -121,30 +121,30 @@ export function CasesConnectorsView({
             value={leadIdentifier}
             onChange={(e) => setLeadIdentifier(e.target.value)}
             placeholder="Suspect Handle / Phone (e.g. @test_scam_handle)"
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
           <input
             value={websiteUrl}
             onChange={(e) => setWebsiteUrl(e.target.value)}
             placeholder="Optional Website URL"
-            className="rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           />
           <input
             value={background}
             onChange={(e) => setBackground(e.target.value)}
             placeholder="Background & NCRP Reference"
-            className="md:col-span-3 rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="md:col-span-3 rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           />
           <input
             value={objective}
             onChange={(e) => setObjective(e.target.value)}
             placeholder="Approved Engagement Objective"
-            className="md:col-span-2 rounded-md bg-slate-950 border border-slate-700 px-3 py-2 text-white"
+            className="md:col-span-2 rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           />
           <button
             type="submit"
-            className="rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 px-4"
+            className="rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-bold py-2 px-4"
           >
             Create Case (Pending Approval)
           </button>
@@ -152,34 +152,34 @@ export function CasesConnectorsView({
       </section>
 
       {/* Active Cases List */}
-      <section className="rounded-xl border border-slate-800 bg-[#0c1425] p-5 space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Registered Investigation Cases ({cases.length})
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           {cases.map((c) => (
             <div
               key={c.id}
-              className="rounded-lg border border-slate-800 bg-slate-900/80 p-4 space-y-1.5"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 space-y-1.5"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono-code font-bold text-amber-400">{c.caseRef}</span>
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-emerald-300">
+                <span className="rounded bg-[var(--surface-hover)] px-2 py-0.5 text-[10px] text-emerald-300">
                   {c.status}
                 </span>
               </div>
-              <div className="font-semibold text-white">{c.title}</div>
-              <div className="text-slate-400">{c.fraudCategory} · {c.platform}</div>
+              <div className="font-semibold text-[var(--text-primary)]">{c.title}</div>
+              <div className="text-[var(--text-secondary)]">{c.fraudCategory} · {c.platform}</div>
               <div className="font-mono-code text-[11px] text-cyan-300">{c.leadIdentifier}</div>
-              <p className="text-slate-400 line-clamp-2 pt-1">{c.background}</p>
+              <p className="text-[var(--text-secondary)] line-clamp-2 pt-1">{c.background}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* 6-Platform Connector Registry */}
-      <section className="rounded-xl border border-slate-800 bg-[#0c1425] p-5 space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2">
           <Plug className="w-4 h-4 text-cyan-400" />
           Standardized Platform Connectors (Simulated vs Live Readiness)
         </h2>
@@ -187,11 +187,11 @@ export function CasesConnectorsView({
           {connectors.map((conn) => (
             <div
               key={conn.id}
-              className="rounded-lg border border-slate-800 bg-slate-900/80 p-4 text-xs space-y-2"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 text-xs space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-sm font-bold text-white mr-2">{conn.platform}</span>
+                  <span className="text-sm font-bold text-[var(--text-primary)] mr-2">{conn.platform}</span>
                   <span className="font-mono-code text-cyan-300">{conn.accountHandle}</span>
                 </div>
                 <span
@@ -201,14 +201,14 @@ export function CasesConnectorsView({
                       : conn.status === "Connected (Test Harness)"
                         ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
                         : conn.status === "Pending Approval"
-                          ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                          ? "bg-[var(--accent)]/15 text-amber-300 border-amber-500/40"
                           : "bg-rose-500/15 text-rose-300 border-rose-500/40"
                   }`}
                 >
                   {conn.status}
                 </span>
               </div>
-              <div className="text-slate-300">
+              <div className="text-[var(--text-secondary)]">
                 <strong>API Spec:</strong> {conn.apiSpec}
                 {conn.webhookPath && (
                   <span className="ml-3 font-mono-code text-amber-300">
@@ -216,7 +216,7 @@ export function CasesConnectorsView({
                   </span>
                 )}
               </div>
-              <div className="text-slate-400">
+              <div className="text-[var(--text-secondary)]">
                 <strong>Transparent Limitation / Access Note:</strong> {conn.limitations}
               </div>
             </div>

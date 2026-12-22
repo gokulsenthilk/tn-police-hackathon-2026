@@ -22,7 +22,7 @@ export default function QueuePage() {
         action={<a href="/api/export" className="btn-ghost">↓ Export CSV</a>} />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {[["Total scored", records.length, "#3fd2ea"], ["Critical", counts.Critical, "#fb4d5e"], ["High", counts.High, "#fb923c"]].map(([l, v, c]) => (
+        {[["Total scored", records.length, "var(--cyan)"], ["Critical", counts.Critical, "var(--crit)"], ["High", counts.High, "var(--high)"]].map(([l, v, c]) => (
           <button key={String(l)} onClick={() => setRisk(l === "Total scored" ? "All" : String(l))} className="card card-hover p-4 text-left"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{l}</p><p className="mono mt-1.5 text-3xl font-extrabold" style={{ color: String(c) }}>{v}</p></button>
         ))}
       </div>
@@ -36,7 +36,7 @@ export default function QueuePage() {
           <select value={verification} onChange={(e) => setVerification(e.target.value)} className={sel}>{["All", "Pending", "Confirmed", "Rejected"].map((i) => <option key={i} value={i}>{i === "All" ? "All verifications" : i}</option>)}</select>
           {(query || risk !== "All" || status !== "All" || verification !== "All") && <button className="btn-ghost !py-2 !text-xs" onClick={() => { setQuery(""); setRisk("All"); setStatus("All"); setVerification("All"); }}>Clear ✕</button>}
         </div>
-        <p className="mt-3 text-xs text-[var(--faint)]">Showing <b className="text-white">{filtered.length}</b> of {records.length} records</p>
+        <p className="mt-3 text-xs text-[var(--faint)]">Showing <b className="text-[var(--text)]">{filtered.length}</b> of {records.length} records</p>
       </Panel>
 
       <Panel>
@@ -47,12 +47,12 @@ export default function QueuePage() {
             <tbody>{filtered.map((r) => (
               <tr key={r.id}>
                 <td className="min-w-[118px]"><div className="flex items-center gap-2"><span className="mono text-[15px] font-extrabold">{r.risk.riskScore}</span><RiskBadge level={r.risk.riskLevel} /></div><div className="mt-1.5 w-[104px]"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} showValue={false} /></div></td>
-                <td><Link href={`/queue/${encodeURIComponent(r.id)}`} className="font-bold text-[#8fe6f5] hover:underline">{r.domain}</Link><span className="block max-w-[210px] truncate text-[11px] text-[var(--faint)]">{r.url}</span></td>
+                <td><Link href={`/queue/${encodeURIComponent(r.id)}`} className="font-bold text-[var(--cyan)] hover:underline">{r.domain}</Link><span className="block max-w-[210px] truncate text-[11px] text-[var(--faint)]">{r.url}</span></td>
                 <td className="mono whitespace-nowrap text-[11px]">{r.complaintId}</td>
                 <td><StatusBadge status={r.primaryStatus} /></td>
                 <td className="min-w-[130px] text-[13px]">{r.risk.fraudType}</td>
-                <td><span className={`mono font-extrabold ${r.payment.paymentRiskPct >= 60 ? "text-[#ff9aa4]" : r.payment.paymentRiskPct >= 35 ? "text-[#ffb37a]" : "text-[var(--muted)]"}`}>{r.payment.paymentRiskPct}%</span></td>
-                <td><span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${r.review.verification === "Confirmed" ? "border-[rgba(52,211,153,.45)] bg-[rgba(52,211,153,.12)] text-[#7ce7bd]" : r.review.verification === "Rejected" ? "border-[rgba(251,77,94,.45)] bg-[rgba(251,77,94,.12)] text-[#ff9aa4]" : "border-[rgba(245,197,66,.4)] bg-[rgba(245,197,66,.1)] text-[#ffe08a]"}`}>{r.review.verification === "Pending" ? "◷ Pending" : r.review.verification}</span></td>
+                <td><span className={`mono font-extrabold ${r.payment.paymentRiskPct >= 60 ? "text-[var(--crit)]" : r.payment.paymentRiskPct >= 35 ? "text-[var(--high)]" : "text-[var(--muted)]"}`}>{r.payment.paymentRiskPct}%</span></td>
+                <td><span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${r.review.verification === "Confirmed" ? "border-[rgba(52,211,153,.45)] bg-[rgba(52,211,153,.12)] text-[var(--ok)]" : r.review.verification === "Rejected" ? "border-[rgba(251,77,94,.45)] bg-[rgba(251,77,94,.12)] text-[var(--crit)]" : "border-[rgba(245,197,66,.4)] bg-[rgba(245,197,66,.1)] text-[var(--med)]"}`}>{r.review.verification === "Pending" ? "◷ Pending" : r.review.verification}</span></td>
               </tr>))}</tbody></table></div>
         )}
       </Panel>

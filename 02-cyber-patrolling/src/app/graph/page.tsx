@@ -5,7 +5,7 @@ import { EmptyState, PageHeader, Panel, RiskBadge } from "@/components/AppShell"
 
 interface Node { id: string; label: string; kind: string; clusterId: string; risk?: string; }
 interface Edge { id: string; source: string; target: string; relation: string; }
-const KIND: Record<string, { color: string; label: string }> = { domain: { color: "#e8b34b", label: "Domain" }, upi: { color: "#fb4d5e", label: "UPI ID" }, ip: { color: "#3fd2ea", label: "IP address" }, nameserver: { color: "#a78bfa", label: "Nameserver" }, certificate: { color: "#34d399", label: "TLS certificate" }, redirect: { color: "#fb923c", label: "Redirect target" } };
+const KIND: Record<string, { color: string; label: string }> = { domain: { color: "var(--kind-domain)", label: "Domain" }, upi: { color: "var(--kind-upi)", label: "UPI ID" }, ip: { color: "var(--kind-ip)", label: "IP address" }, nameserver: { color: "var(--kind-ns)", label: "Nameserver" }, certificate: { color: "var(--kind-cert)", label: "TLS certificate" }, redirect: { color: "var(--kind-redir)", label: "Redirect target" } };
 
 export default function GraphPage() {
   const [nodes, setNodes] = useState<Node[]>([]); const [edges, setEdges] = useState<Edge[]>([]); const [clusters, setClusters] = useState<Array<{ id: string; label: string; members: string[] }>>([]); const [selected, setSelected] = useState<string | null>(null);
@@ -62,17 +62,16 @@ export default function GraphPage() {
         <div className="grid gap-4 xl:grid-cols-[1fr_300px]">
           <Panel>
             <div className="mb-3 flex flex-wrap gap-2">{Object.entries(KIND).map(([k, v]) => <span key={k} className="chip"><span className="h-2 w-2 rounded-full" style={{ background: v.color }} />{v.label}</span>)}</div>
-            <svg viewBox={`0 0 ${layout.width} ${layout.height}`} className="max-h-[640px] w-full rounded-2xl bg-[radial-gradient(600px_300px_at_50%_40%,#0d2242,#060f1e)]">
-              <defs><filter id="glow"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-              {[...layout.centers.entries()].map(([cid, c]) => <circle key={cid} cx={c.x} cy={c.y} r={c.r} fill="rgba(63,210,234,.028)" stroke="rgba(63,210,234,.13)" strokeDasharray="4 6" />)}
+            <svg viewBox={`0 0 ${layout.width} ${layout.height}`} className="max-h-[640px] w-full rounded-xl bg-[var(--graph-bg)]">
+              {[...layout.centers.entries()].map(([cid, c]) => <circle key={cid} cx={c.x} cy={c.y} r={c.r} fill="color-mix(in srgb, var(--cyan) 6%, transparent)" stroke="color-mix(in srgb, var(--cyan) 22%, transparent)" strokeDasharray="4 6" />)}
               {edges.map((e) => { const f = layout.positions.get(e.source); const t = layout.positions.get(e.target); if (!f || !t) return null; const hot = sel && (e.source === sel.id || e.target === sel.id);
-                return <line key={e.id} x1={f.x} y1={f.y} x2={t.x} y2={t.y} stroke={hot ? "#ffd479" : "rgba(78,140,190,.4)"} strokeWidth={hot ? 2.2 : 1.1} />; })}
+                return <line key={e.id} x1={f.x} y1={f.y} x2={t.x} y2={t.y} stroke={hot ? "var(--accent)" : "var(--line2)"} strokeWidth={hot ? 2.2 : 1.1} />; })}
               {nodes.map((n) => { const p = layout.positions.get(n.id); if (!p) return null; const meta = KIND[n.kind] ?? KIND.nameserver; const isSel = selected === n.id;
                 return (<g key={n.id} onClick={() => setSelected(isSel ? null : n.id)} className="cursor-pointer">
                   {isSel && <circle cx={p.x} cy={p.y} r={20} fill="none" stroke={meta.color} strokeWidth="1" opacity=".6" />}
-                  <circle cx={p.x} cy={p.y} r={n.kind === "domain" ? 11 : 8} fill={meta.color} stroke="#050c17" strokeWidth="2.5" filter="url(#glow)" />
+                  <circle cx={p.x} cy={p.y} r={n.kind === "domain" ? 11 : 8} fill={meta.color} stroke="var(--graph-bg)" strokeWidth="2.5" />
                 </g>); })}
-              {nodes.filter((n) => n.kind === "domain" || selected === n.id).map((n) => { const p = layout.positions.get(n.id); if (!p) return null; const isSel = selected === n.id; const lp = layout.labelPos.get(n.id); const short = n.label.length > 30 ? `${n.label.slice(0, 28)}…` : n.label; const lx = lp?.x ?? p.x + 14; const ly = lp?.y ?? p.y + 4; const anchor = (lp?.anchor ?? "start") as "start" | "end" | "middle"; return <text key={`label-${n.id}`} x={lx} y={ly} textAnchor={anchor} fill={isSel ? "#fff" : "#d7e6f5"} fontSize="10.5" fontWeight={isSel ? 700 : 600} style={{ paintOrder: "stroke", stroke: "#060f1e", strokeWidth: 4.5, pointerEvents: "none" }}>{short}</text>; })}
+              {nodes.filter((n) => n.kind === "domain" || selected === n.id).map((n) => { const p = layout.positions.get(n.id); if (!p) return null; const isSel = selected === n.id; const lp = layout.labelPos.get(n.id); const short = n.label.length > 30 ? `${n.label.slice(0, 28)}…` : n.label; const lx = lp?.x ?? p.x + 14; const ly = lp?.y ?? p.y + 4; const anchor = (lp?.anchor ?? "start") as "start" | "end" | "middle"; return <text key={`label-${n.id}`} x={lx} y={ly} textAnchor={anchor} fill={isSel ? "var(--text)" : "var(--graph-label)"} fontSize="10.5" fontWeight={isSel ? 700 : 600} style={{ paintOrder: "stroke", stroke: "var(--graph-halo)", strokeWidth: 4.5, pointerEvents: "none" }}>{short}</text>; })}
             </svg>
             <p className="mt-3 text-xs text-[var(--faint)]">{nodes.length} nodes · {edges.length} shared-infrastructure links · {clusters.length} clusters. Dashed rings mark cluster boundaries.</p>
           </Panel>
@@ -81,11 +80,11 @@ export default function GraphPage() {
               {sel ? <div><div className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: (KIND[sel.kind] ?? KIND.ip).color }} /><p className="break-all font-extrabold">{sel.label}</p></div>
                 <p className="mt-1.5 text-xs text-[var(--muted)]">{(KIND[sel.kind] ?? KIND.ip).label} · Cluster {sel.clusterId}</p>
                 {sel.risk && <div className="mt-2.5"><RiskBadge level={sel.risk} /></div>}
-                {selEdges.length > 0 ? <ul className="mt-3.5 space-y-1.5">{selEdges.map((e) => { const other = nodes.find((n) => n.id === (e.source === sel.id ? e.target : e.source)); return <li key={e.id} className="rounded-lg bg-[#08182e] px-2.5 py-2 text-[11px] leading-relaxed"><span className="text-[var(--brass2)]">{e.relation}</span><br /><span className="text-[var(--muted)]">{other?.label ?? "—"}</span></li>; })}</ul> : <p className="mt-3 text-xs text-[var(--muted)]">No shared links recorded.</p>}
+                {selEdges.length > 0 ? <ul className="mt-3.5 space-y-1.5">{selEdges.map((e) => { const other = nodes.find((n) => n.id === (e.source === sel.id ? e.target : e.source)); return <li key={e.id} className="rounded-lg bg-[var(--surface-inset)] px-2.5 py-2 text-[11px] leading-relaxed"><span className="text-[var(--brass2)]">{e.relation}</span><br /><span className="text-[var(--muted)]">{other?.label ?? "—"}</span></li>; })}</ul> : <p className="mt-3 text-xs text-[var(--muted)]">No shared links recorded.</p>}
               </div> : <p className="text-sm leading-relaxed text-[var(--muted)]">Click any node — domains are gold, UPI IDs red, IPs cyan — to see what it shares infrastructure with.</p>}
             </Panel>
             <Panel title={`Clusters · ${clusters.length}`}>
-              <ul className="space-y-3">{clusters.map((c) => <li key={c.id} className="rounded-xl border border-[var(--line)] bg-[#08182e]/70 p-3"><p className="text-[13px] font-bold leading-snug">{c.label}</p><p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">{c.members.join(" · ")}</p></li>)}</ul>
+              <ul className="space-y-3">{clusters.map((c) => <li key={c.id} className="rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-3"><p className="text-[13px] font-bold leading-snug">{c.label}</p><p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">{c.members.join(" · ")}</p></li>)}</ul>
             </Panel>
           </div>
         </div>

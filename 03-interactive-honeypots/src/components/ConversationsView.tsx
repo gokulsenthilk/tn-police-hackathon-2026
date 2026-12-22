@@ -61,14 +61,14 @@ export function ConversationsView() {
   );
 
   if (!activeConv) {
-    return <div className="text-sm text-slate-400">No conversations available.</div>;
+    return <div className="text-sm text-[var(--text-secondary)]">No conversations available.</div>;
   }
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
       {/* Left: Channel & Session List */}
-      <div className="xl:col-span-3 rounded-xl border border-slate-800 bg-[#0c1425] p-3 space-y-2 h-fit">
-        <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <div className="xl:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2 h-fit">
+        <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Authorised Engagements ({conversations.length})
         </div>
         {conversations.map((c) => {
@@ -79,8 +79,8 @@ export function ConversationsView() {
               onClick={() => setSelectedId(c.id)}
               className={`w-full text-left rounded-lg border p-3 transition space-y-1 ${
                 isSelected
-                  ? "border-amber-500/50 bg-amber-500/10"
-                  : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                  ? "border-amber-500/50 bg-[var(--accent)]/10"
+                  : "border-[var(--border)] bg-[var(--surface)]/60 hover:border-[var(--border-strong)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -90,21 +90,21 @@ export function ConversationsView() {
                     c.status === "Active"
                       ? "bg-emerald-500/20 text-emerald-300"
                       : c.status === "Paused"
-                        ? "bg-amber-500/20 text-amber-300"
+                        ? "bg-[var(--accent)]/20 text-amber-300"
                         : c.status === "Officer Takeover"
                           ? "bg-cyan-500/20 text-cyan-200"
                           : c.status === "Terminated"
                             ? "bg-rose-500/20 text-rose-300"
-                            : "bg-slate-700 text-slate-300"
+                            : "bg-[var(--surface-hover)] text-[var(--text-secondary)]"
                   }`}
                 >
                   {c.status}
                 </span>
               </div>
-              <div className="text-xs font-semibold text-white truncate">
+              <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
                 {c.suspectHandle}
               </div>
-              <div className="text-[11px] text-slate-400 truncate">
+              <div className="text-[11px] text-[var(--text-secondary)] truncate">
                 {c.caseRef} · {c.fraudCategory}
               </div>
             </button>
@@ -113,25 +113,25 @@ export function ConversationsView() {
       </div>
 
       {/* Center: Live Chat + Scammer Simulator + Officer Controls */}
-      <div className="xl:col-span-6 rounded-xl border border-slate-800 bg-[#0c1425] flex flex-col overflow-hidden">
+      <div className="xl:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden">
         {/* Session Header & Mandatory Human-in-the-Loop Controls */}
-        <div className="p-4 border-b border-slate-800 bg-slate-900/70 space-y-3">
+        <div className="p-4 border-b border-[var(--border)] bg-[var(--surface-inset)] space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white">
+                <span className="text-sm font-bold text-[var(--text-primary)]">
                   {activeConv.suspectDisplayName}
                 </span>
                 <span className="font-mono-code text-xs text-cyan-300">
                   {activeConv.suspectHandle}
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-[var(--text-secondary)]">
                 Case {activeConv.caseRef} · Persona: {activeConv.personaName} · Scope:{" "}
                 {activeConv.engagementScope}
               </div>
             </div>
-            <span className="rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+            <span className="rounded-md bg-[var(--surface-hover)] border border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-semibold text-amber-300">
               {activeConv.platform} · {activeConv.status}
             </span>
           </div>
@@ -147,7 +147,7 @@ export function ConversationsView() {
                     "Officer approved engagement scope and started Agent 1."
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
               >
                 <Play className="w-3.5 h-3.5" /> Approve &amp; Start Agent 1
               </button>
@@ -157,7 +157,7 @@ export function ConversationsView() {
                 onClick={() =>
                   setConversationStatus(activeConv.id, "Paused", "Manual officer pause.")
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 px-3 py-1.5 text-xs font-semibold text-amber-200"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 border border-amber-500/50 px-3 py-1.5 text-xs font-semibold text-amber-200"
               >
                 <Pause className="w-3.5 h-3.5" /> Pause Agent
               </button>
@@ -215,13 +215,13 @@ export function ConversationsView() {
         </div>
 
         {/* Message Stream (Original Records vs AI Annotations clearly separated) */}
-        <div className="p-4 space-y-3 max-h-[420px] overflow-y-auto bg-[#070d1a]/60">
+        <div className="p-4 space-y-3 max-h-[420px] overflow-y-auto bg-[var(--surface-inset)]/60">
           {activeConv.messages.map((m) => {
             if (m.sender === "system") {
               return (
                 <div
                   key={m.id}
-                  className="text-center text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-md py-1.5 px-3"
+                  className="text-center text-[11px] text-[var(--text-secondary)] bg-[var(--surface-inset)] border border-[var(--border)] rounded-md py-1.5 px-3"
                 >
                   {m.text}
                 </div>
@@ -237,14 +237,14 @@ export function ConversationsView() {
                 <div
                   className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-xs space-y-1.5 border ${
                     isSuspect
-                      ? "bg-slate-900 border-slate-700 text-slate-100"
+                      ? "bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)]"
                       : isOfficer
                         ? "bg-cyan-950/50 border-cyan-500/50 text-cyan-50"
                         : "bg-amber-950/30 border-amber-500/40 text-amber-50"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-4 text-[10px] text-slate-400">
-                    <span className="font-semibold text-slate-200">{m.senderLabel}</span>
+                  <div className="flex items-center justify-between gap-4 text-[10px] text-[var(--text-secondary)]">
+                    <span className="font-semibold text-[var(--text-primary)]">{m.senderLabel}</span>
                     <span className="font-mono-code">
                       {m.platformMessageId} · {formatIstTime(m.timestamp)}
                     </span>
@@ -253,7 +253,7 @@ export function ConversationsView() {
 
                   {/* Separate AI Annotation Box (per Section B(l) & D.8) */}
                   {m.aiAnnotation && (
-                    <div className="mt-2 pt-2 border-t border-amber-500/25 text-[11px] text-slate-300 space-y-0.5">
+                    <div className="mt-2 pt-2 border-t border-amber-500/25 text-[11px] text-[var(--text-secondary)] space-y-0.5">
                       <div className="flex items-center justify-between text-amber-300 font-semibold">
                         <span className="inline-flex items-center gap-1">
                           <Bot className="w-3 h-3" /> AI Annotation: {m.aiAnnotation.intent}
@@ -268,7 +268,7 @@ export function ConversationsView() {
                           Guard: {m.aiAnnotation.nonEntrapmentCheck}
                         </span>
                       </div>
-                      <div className="text-slate-400">{m.aiAnnotation.adaptationReason}</div>
+                      <div className="text-[var(--text-secondary)]">{m.aiAnnotation.adaptationReason}</div>
                     </div>
                   )}
                 </div>
@@ -278,7 +278,7 @@ export function ConversationsView() {
         </div>
 
         {/* Interactive Scammer Simulator + Officer Takeover Composer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/80 space-y-3">
+        <div className="p-4 border-t border-[var(--border)] bg-[var(--surface-inset)] space-y-3">
           {/* Scripted unexpected-disclosure buttons for judge demo */}
           <div className="space-y-1.5">
             <div className="text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
@@ -291,7 +291,7 @@ export function ConversationsView() {
                   key={turn.label}
                   disabled={activeConv.status === "Terminated"}
                   onClick={() => sendSuspectMessage(activeConv.id, turn.text)}
-                  className="rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-40 border border-slate-700 px-2.5 py-1 text-[11px] text-slate-200 transition"
+                  className="rounded-md bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] disabled:opacity-40 border border-[var(--border-strong)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] transition"
                 >
                   {turn.label}
                 </button>
@@ -313,12 +313,12 @@ export function ConversationsView() {
               onChange={(e) => setSuspectDraft(e.target.value)}
               disabled={activeConv.status === "Terminated"}
               placeholder="Type custom scammer message (include UPI, phone, bank A/C, crypto, URL, or OTP)..."
-              className="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder:text-slate-500"
+              className="flex-1 rounded-lg bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
             <button
               type="submit"
               disabled={activeConv.status === "Terminated" || !suspectDraft.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 px-3.5 py-2 text-xs font-bold text-slate-950"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 px-3.5 py-2 text-xs font-bold text-[var(--accent-fg)]"
             >
               <Send className="w-3.5 h-3.5" /> Send as Scammer
             </button>
@@ -332,7 +332,7 @@ export function ConversationsView() {
                 sendOfficerManualReply(activeConv.id, officerDraft);
                 setOfficerDraft("");
               }}
-              className="flex gap-2 pt-1 border-t border-slate-800"
+              className="flex gap-2 pt-1 border-t border-[var(--border)]"
             >
               <input
                 type="text"
@@ -344,7 +344,7 @@ export function ConversationsView() {
               <button
                 type="submit"
                 disabled={!officerDraft.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 px-3.5 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 <UserCheck className="w-3.5 h-3.5" /> Send as Officer
               </button>
@@ -354,24 +354,24 @@ export function ConversationsView() {
       </div>
 
       {/* Right: Real-Time Agent 3 Extraction & Contradictions Panel */}
-      <div className="xl:col-span-3 rounded-xl border border-slate-800 bg-[#0c1425] p-4 space-y-4 h-fit">
+      <div className="xl:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4 h-fit">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
             Live Extracted Indicators ({convIndicators.length})
           </h3>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
             Every indicator is linked to its original message &amp; requires officer verification.
           </p>
         </div>
 
         <div className="space-y-2.5 max-h-[380px] overflow-y-auto">
           {convIndicators.length === 0 && (
-            <div className="text-xs text-slate-500">No indicators extracted in this session yet.</div>
+            <div className="text-xs text-[var(--text-muted)]">No indicators extracted in this session yet.</div>
           )}
           {convIndicators.map((ind) => (
             <div
               key={ind.id}
-              className="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5 text-xs space-y-1.5"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-2.5 text-xs space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="uppercase text-[10px] font-bold text-cyan-300 bg-cyan-500/15 px-1.5 py-0.5 rounded">
@@ -389,8 +389,8 @@ export function ConversationsView() {
                   {ind.verification}
                 </span>
               </div>
-              <div className="font-mono-code text-white break-all font-medium">{ind.value}</div>
-              <div className="text-[10px] text-slate-400 line-clamp-2">
+              <div className="font-mono-code text-[var(--text-primary)] break-all font-medium">{ind.value}</div>
+              <div className="text-[10px] text-[var(--text-secondary)] line-clamp-2">
                 Source: &ldquo;{ind.sourceExcerpt}&rdquo;
               </div>
               <div className="flex items-center gap-1.5 pt-1">
@@ -412,7 +412,7 @@ export function ConversationsView() {
         </div>
 
         {activeConv.contradictions.length > 0 && (
-          <div className="pt-3 border-t border-slate-800 space-y-1.5">
+          <div className="pt-3 border-t border-[var(--border)] space-y-1.5">
             <div className="text-xs font-semibold text-rose-300">
               Detected Contradictions
             </div>
