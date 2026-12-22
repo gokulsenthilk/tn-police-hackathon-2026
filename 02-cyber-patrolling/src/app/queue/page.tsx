@@ -1,0 +1,61 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { EmptyState, PageHeader, Panel, RiskBadge, ScoreMeter, StatusBadge } from "@/components/AppShell";
+
+interface Row { id: string; complaintId: string; domain: string; url: string; primaryStatus: string; risk: { riskScore: number; riskLevel: string; fraudType: string }; review: { verification: string }; payment: { paymentRiskPct: number }; }
+const sel = "input !w-auto min-w-[150px] flex-1 sm:flex-none";
+
+export default function QueuePage() {
+  const [records, setRecords] = useState<Row[]>([]);
+  const [query, setQuery] = useState(""); const [risk, setRisk] = useState("All"); const [status, setStatus] = useState("All"); const [verification, setVerification] = useState("All");
+  useEffect(() => { void fetch("/api/queue").then((r) => r.json()).then((d) => setRecords(d.records ?? [])); }, []);
+  const filtered = useMemo(() => records.filter((r) => {
+    const hay = `${r.domain} ${r.complaintId} ${r.risk.fraudType} ${r.url}`.toLowerCase();
+    return (!query || hay.includes(query.toLowerCase())) && (risk === "All" || r.risk.riskLevel === risk) && (status === "All" || r.primaryStatus === status) && (verification === "All" || r.review.verification === verification);
+  }), [records, query, risk, status, verification]);
+  const counts = useMemo(() => ({ Critical: records.filter((r) => r.risk.riskLevel === "Critical").length, High: records.filter((r) => r.risk.riskLevel === "High").length, Pending: records.filter((r) => r.review.verification === "Pending").length }), [records]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader eyebrow="Step 03 · Triage" title="Prioritised triage queue" description="Sorted by weighted risk score, highest first. AI labels remain recommendations until an officer verifies them — click any domain for the full evidence record."
+        action={<a href="/api/export" className="btn-ghost">↓ Export CSV</a>} />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[["Total scored", records.length, "#3fd2ea"], ["Critical", counts.Critical, "#fb4d5e"], ["High", counts.High, "#fb923c"]].map(([l, v, c]) => (
+          <button key={String(l)} onClick={() => setRisk(l === "Total scored" ? "All" : String(l))} className="card card-hover p-4 text-left"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{l}</p><p className="mono mt-1.5 text-3xl font-extrabold" style={{ color: String(c) }}>{v}</p></button>
+        ))}
+      </div>
+      <p className="-mt-3 text-xs text-[var(--muted)]">{counts.Pending} records pending officer verification · click a count card to filter by that tier.</p>
+
+      <Panel>
+        <div className="flex flex-wrap gap-2.5">
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search domain, complaint, category…" className="input min-w-[220px] flex-1" />
+          <select value={risk} onChange={(e) => setRisk(e.target.value)} className={sel}>{["All", "Critical", "High", "Medium", "Low"].map((i) => <option key={i} value={i}>{i === "All" ? "All risk tiers" : i}</option>)}</select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>{["All", "New", "Previously Reported", "Blacklisted", "Under Monitoring", "Previously Actioned", "Whitelisted"].map((i) => <option key={i} value={i}>{i === "All" ? "All intel statuses" : i}</option>)}</select>
+          <select value={verification} onChange={(e) => setVerification(e.target.value)} className={sel}>{["All", "Pending", "Confirmed", "Rejected"].map((i) => <option key={i} value={i}>{i === "All" ? "All verifications" : i}</option>)}</select>
+          {(query || risk !== "All" || status !== "All" || verification !== "All") && <button className="btn-ghost !py-2 !text-xs" onClick={() => { setQuery(""); setRisk("All"); setStatus("All"); setVerification("All"); }}>Clear ✕</button>}
+        </div>
+        <p className="mt-3 text-xs text-[var(--faint)]">Showing <b className="text-white">{filtered.length}</b> of {records.length} records</p>
+      </Panel>
+
+      <Panel>
+        {records.length === 0 ? <EmptyState title="Queue is empty" text="Run the agentic patrol after intake and scored websites will land here, highest risk first." action={<Link href="/patrol" className="btn-primary !py-2">Run patrol</Link>} />
+        : filtered.length === 0 ? <EmptyState title="No matching records" text="No record matches that combination. Clear a filter to widen the queue." />
+        : (
+          <div className="table-wrap max-h-[620px] overflow-y-auto"><table className="k"><thead><tr><th>Risk score</th><th>Domain</th><th>Complaint</th><th>Intel status</th><th>Fraud category</th><th>Payment risk</th><th>Verification</th></tr></thead>
+            <tbody>{filtered.map((r) => (
+              <tr key={r.id}>
+                <td className="min-w-[118px]"><div className="flex items-center gap-2"><span className="mono text-[15px] font-extrabold">{r.risk.riskScore}</span><RiskBadge level={r.risk.riskLevel} /></div><div className="mt-1.5 w-[104px]"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} showValue={false} /></div></td>
+                <td><Link href={`/queue/${encodeURIComponent(r.id)}`} className="font-bold text-[#8fe6f5] hover:underline">{r.domain}</Link><span className="block max-w-[210px] truncate text-[11px] text-[var(--faint)]">{r.url}</span></td>
+                <td className="mono whitespace-nowrap text-[11px]">{r.complaintId}</td>
+                <td><StatusBadge status={r.primaryStatus} /></td>
+                <td className="min-w-[130px] text-[13px]">{r.risk.fraudType}</td>
+                <td><span className={`mono font-extrabold ${r.payment.paymentRiskPct >= 60 ? "text-[#ff9aa4]" : r.payment.paymentRiskPct >= 35 ? "text-[#ffb37a]" : "text-[var(--muted)]"}`}>{r.payment.paymentRiskPct}%</span></td>
+                <td><span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${r.review.verification === "Confirmed" ? "border-[rgba(52,211,153,.45)] bg-[rgba(52,211,153,.12)] text-[#7ce7bd]" : r.review.verification === "Rejected" ? "border-[rgba(251,77,94,.45)] bg-[rgba(251,77,94,.12)] text-[#ff9aa4]" : "border-[rgba(245,197,66,.4)] bg-[rgba(245,197,66,.1)] text-[#ffe08a]"}`}>{r.review.verification === "Pending" ? "◷ Pending" : r.review.verification}</span></td>
+              </tr>))}</tbody></table></div>
+        )}
+      </Panel>
+    </div>
+  );
+}
