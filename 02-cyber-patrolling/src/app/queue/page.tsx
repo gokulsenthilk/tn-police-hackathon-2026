@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState, PageHeader, Panel, RiskBadge, ScoreMeter, StatusBadge } from "@/components/AppShell";
+import { Button, SearchableSelect, SearchInput } from "@/components/ui";
 
 interface Row { id: string; complaintId: string; domain: string; url: string; primaryStatus: string; risk: { riskScore: number; riskLevel: string; fraudType: string }; review: { verification: string }; payment: { paymentRiskPct: number }; }
-const sel = "input !w-auto min-w-[150px] flex-1 sm:flex-none";
 
 export default function QueuePage() {
   const [records, setRecords] = useState<Row[]>([]);
@@ -30,11 +30,11 @@ export default function QueuePage() {
 
       <Panel>
         <div className="flex flex-wrap gap-2.5">
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search domain, complaint, category…" className="input min-w-[220px] flex-1" />
-          <select value={risk} onChange={(e) => setRisk(e.target.value)} className={sel}>{["All", "Critical", "High", "Medium", "Low"].map((i) => <option key={i} value={i}>{i === "All" ? "All risk tiers" : i}</option>)}</select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>{["All", "New", "Previously Reported", "Blacklisted", "Under Monitoring", "Previously Actioned", "Whitelisted"].map((i) => <option key={i} value={i}>{i === "All" ? "All intel statuses" : i}</option>)}</select>
-          <select value={verification} onChange={(e) => setVerification(e.target.value)} className={sel}>{["All", "Pending", "Confirmed", "Rejected"].map((i) => <option key={i} value={i}>{i === "All" ? "All verifications" : i}</option>)}</select>
-          {(query || risk !== "All" || status !== "All" || verification !== "All") && <button className="btn-ghost !py-2 !text-xs" onClick={() => { setQuery(""); setRisk("All"); setStatus("All"); setVerification("All"); }}>Clear ✕</button>}
+          <SearchInput value={query} onChange={setQuery} placeholder="Search domain, complaint, category…" className="min-w-[220px] flex-1" />
+          <SearchableSelect fullWidth={false} className="min-w-[160px]" value={risk} onChange={setRisk} options={[{ value: "All", label: "All risk tiers" }, { value: "Critical", label: "Critical", dot: "var(--crit)" }, { value: "High", label: "High", dot: "var(--high)" }, { value: "Medium", label: "Medium", dot: "var(--med)" }, { value: "Low", label: "Low", dot: "var(--low)" }]} aria-label="Risk tier" />
+          <SearchableSelect fullWidth={false} className="min-w-[180px]" value={status} onChange={setStatus} options={["All", "New", "Previously Reported", "Blacklisted", "Under Monitoring", "Previously Actioned", "Whitelisted"].map((i) => ({ value: i, label: i === "All" ? "All intel statuses" : i }))} aria-label="Intel status" />
+          <SearchableSelect fullWidth={false} className="min-w-[170px]" value={verification} onChange={setVerification} options={[{ value: "All", label: "All verifications" }, { value: "Pending", label: "Pending" }, { value: "Confirmed", label: "Confirmed" }, { value: "Rejected", label: "Rejected" }]} aria-label="Verification" />
+          {(query || risk !== "All" || status !== "All" || verification !== "All") && <Button variant="ghost" size="sm" onClick={() => { setQuery(""); setRisk("All"); setStatus("All"); setVerification("All"); }}>Clear</Button>}
         </div>
         <p className="mt-3 text-xs text-[var(--faint)]">Showing <b className="text-[var(--text)]">{filtered.length}</b> of {records.length} records</p>
       </Panel>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Clock, MessageCircle, QrCode, ShieldAlert, Zap } from "lucide-react";
+import { Button } from "@/components/ui";
 
 export default function TestStoreBPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -40,12 +41,14 @@ export default function TestStoreBPage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
+            <Button
+              variant="danger"
+              size="lg"
+              icon={<Zap className="w-4 h-4" />}
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-[var(--text-primary)] font-bold px-6 py-3 text-sm shadow-lg"
             >
-              <Zap className="w-4 h-4" /> Claim Flash Deal &amp; Open QR Checkout
-            </button>
+              Claim Flash Deal & Open QR Checkout
+            </Button>
             <a
               href="https://wa.me/919840112233"
               onClick={(e) => e.preventDefault()}
@@ -116,12 +119,9 @@ export default function TestStoreBPage() {
                 <code className="text-amber-300">flashwatch.tn@ybl</code> or backup{" "}
                 <code className="text-emerald-300">megadeal.chennai@okaxis</code>.
               </p>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="w-full rounded-md bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] py-2 text-xs font-semibold text-[var(--text-primary)]"
-              >
+              <Button variant="outline" fullWidth onClick={() => setModalOpen(false)}>
                 Close Test Modal
-              </button>
+              </Button>
             </div>
           </div>
         )}

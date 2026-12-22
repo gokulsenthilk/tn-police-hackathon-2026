@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button, SegmentedControl } from "@/components/ui";
 
 type Theme = "light" | "dark";
 
@@ -27,21 +28,29 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
 
   if (compact) {
     return (
-      <button type="button" className="btn-ghost !px-2 !py-1.5" onClick={() => set(theme === "dark" ? "light" : "dark")} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+      <Button
+        variant="icon"
+        size="sm"
+        onClick={() => set(theme === "dark" ? "light" : "dark")}
+        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      >
         {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
+      </Button>
     );
   }
 
   return (
-    <div className="theme-toggle" role="group" aria-label="Color theme">
-      <button type="button" aria-pressed={theme === "light"} onClick={() => set("light")}>
-        <span className="inline-flex items-center gap-1"><Sun className="h-3.5 w-3.5" /> Light</span>
-      </button>
-      <button type="button" aria-pressed={theme === "dark"} onClick={() => set("dark")}>
-        <span className="inline-flex items-center gap-1"><Moon className="h-3.5 w-3.5" /> Dark</span>
-      </button>
-    </div>
+    <SegmentedControl
+      ariaLabel="Color theme"
+      size="sm"
+      value={theme}
+      onChange={set}
+      options={[
+        { value: "light", label: <span className="inline-flex items-center gap-1"><Sun className="h-3.5 w-3.5" /> Light</span> },
+        { value: "dark", label: <span className="inline-flex items-center gap-1"><Moon className="h-3.5 w-3.5" /> Dark</span> },
+      ]}
+    />
   );
 }
 

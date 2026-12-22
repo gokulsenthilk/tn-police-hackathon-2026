@@ -18,6 +18,7 @@ import {
   GraphNode,
 } from "@/lib/analytics";
 import { formatInr } from "@/lib/crypto";
+import { SegmentedControl } from "@/components/ui";
 import { Citation, CrossCaseMatch, InvestigationCase } from "@/lib/types";
 
 interface Props {
@@ -73,26 +74,16 @@ export default function AnalyticsView({
             not conclusions of guilt.
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
-          {(["GRAPH", "TIMELINE", "FINANCIAL"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setSubTab(t)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                subTab === t
-                  ? "bg-[var(--accent)] text-[var(--accent-fg)]"
-                  : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
-              }`}
-            >
-              {t === "GRAPH"
-                ? "Entity Link Graph"
-                : t === "TIMELINE"
-                ? `Crime Timeline (${timeline.events.length})`
-                : "Financial & Mule Flow"}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          ariaLabel="Analytics view"
+          value={subTab}
+          onChange={setSubTab}
+          options={[
+            { value: "GRAPH", label: "Entity Link Graph" },
+            { value: "TIMELINE", label: `Crime Timeline (${timeline.events.length})` },
+            { value: "FINANCIAL", label: "Financial & Mule Flow" },
+          ]}
+        />
       </div>
 
       {/* SUBTAB 1: ENTITY RELATIONSHIP GRAPH */}
@@ -338,20 +329,17 @@ export default function AnalyticsView({
             </div>
             <div className="flex items-center gap-2 text-xs">
               <span className="text-[var(--text-secondary)]">Correlation Window:</span>
-              {[15, 30, 60].map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => setWindowMinutes(w)}
-                  className={`rounded px-2.5 py-1 font-mono text-xs ${
-                    windowMinutes === w
-                      ? "bg-[var(--info)] text-[var(--accent-fg)] font-bold"
-                      : "border border-[var(--border)] bg-[var(--bg)] text-[var(--text-secondary)]"
-                  }`}
-                >
-                  ±{w}m
-                </button>
-              ))}
+              <SegmentedControl
+                ariaLabel="Correlation window"
+                size="sm"
+                value={String(windowMinutes) as "15" | "30" | "60"}
+                onChange={(next) => setWindowMinutes(Number(next))}
+                options={[
+                  { value: "15", label: "±15m" },
+                  { value: "30", label: "±30m" },
+                  { value: "60", label: "±60m" },
+                ]}
+              />
             </div>
           </div>
 

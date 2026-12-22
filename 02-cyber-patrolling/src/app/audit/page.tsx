@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState, HashChip, PageHeader, Panel } from "@/components/AppShell";
+import { SearchInput } from "@/components/ui";
 type Entry = { id: string; at: string; actor: string; action: string; entity: string; detail: string; hash: string };
 const ACTOR_COLOR: Record<string, string> = { Orchestrator: "var(--accent)", orchestrator: "var(--accent)", Officer: "var(--ok)", officer: "var(--ok)", System: "var(--cyan)", system: "var(--cyan)" };
 function actorColor(actor: string) { return ACTOR_COLOR[actor] ?? "var(--cyan)"; }
@@ -11,7 +12,7 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Accountability · Append-only" title="Immutable audit log" description="Every intake, agent step, officer verification and notice draft — hash-chained so any tampering breaks the chain. Nothing here can be edited or deleted." />
-      <Panel action={<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter actor, action, detail…" className="input !w-64" />}>
+      <Panel action={<SearchInput value={q} onChange={setQ} placeholder="Filter actor, action, detail…" className="!w-64" />}>
         {entries.length === 0 ? <EmptyState title="Audit chain is empty" text="Load a batch or run the patrol — the first entry starts the chain." /> : filtered.length === 0 ? <EmptyState title="No matching entries" text="Clear the filter to see the full chain." /> : (
           <ol className="relative ml-2 space-y-3 border-l border-[var(--line2)] pl-6">
             {filtered.map((e, i) => (

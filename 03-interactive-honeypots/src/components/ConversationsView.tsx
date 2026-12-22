@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { formatIstTime } from "@/lib/crypto";
 import { useAppState } from "@/lib/store";
+import { Button, Input } from "@/components/ui";
 
 const SCRIPTED_SCAMMER_TURNS = [
   {
@@ -139,7 +140,10 @@ export function ConversationsView() {
           {/* Mandatory Human-in-the-Loop Control Bar */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {activeConv.status === "Pending Approval" && (
-              <button
+              <Button
+                variant="primary"
+                size="sm"
+                icon={<Play className="w-3.5 h-3.5" />}
                 onClick={() =>
                   setConversationStatus(
                     activeConv.id,
@@ -147,23 +151,27 @@ export function ConversationsView() {
                     "Officer approved engagement scope and started Agent 1."
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
               >
-                <Play className="w-3.5 h-3.5" /> Approve &amp; Start Agent 1
-              </button>
+                Approve & Start Agent 1
+              </Button>
             )}
             {activeConv.status === "Active" && (
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Pause className="w-3.5 h-3.5" />}
                 onClick={() =>
                   setConversationStatus(activeConv.id, "Paused", "Manual officer pause.")
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 border border-amber-500/50 px-3 py-1.5 text-xs font-semibold text-amber-200"
               >
-                <Pause className="w-3.5 h-3.5" /> Pause Agent
-              </button>
+                Pause Agent
+              </Button>
             )}
             {(activeConv.status === "Paused" || activeConv.status === "Officer Takeover") && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<Play className="w-3.5 h-3.5" />}
                 onClick={() =>
                   setConversationStatus(
                     activeConv.id,
@@ -171,13 +179,15 @@ export function ConversationsView() {
                     "Officer resumed autonomous Agent 1 engagement."
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/50 px-3 py-1.5 text-xs font-semibold text-emerald-200"
               >
-                <Play className="w-3.5 h-3.5" /> Resume Agent 1
-              </button>
+                Resume Agent 1
+              </Button>
             )}
             {activeConv.status !== "Terminated" && activeConv.status !== "Officer Takeover" && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<UserCheck className="w-3.5 h-3.5" />}
                 onClick={() =>
                   setConversationStatus(
                     activeConv.id,
@@ -185,13 +195,16 @@ export function ConversationsView() {
                     "Officer assumed direct manual control of honeypot persona."
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/50 px-3 py-1.5 text-xs font-semibold text-cyan-200"
               >
-                <UserCheck className="w-3.5 h-3.5" /> Officer Manual Takeover
-              </button>
+                Officer Manual Takeover
+              </Button>
             )}
             {activeConv.status !== "Terminated" && (
-              <button
+              <Button
+                variant="danger"
+                size="sm"
+                className="ml-auto"
+                icon={<AlertOctagon className="w-3.5 h-3.5" />}
                 onClick={() =>
                   setConversationStatus(
                     activeConv.id,
@@ -199,10 +212,9 @@ export function ConversationsView() {
                     "Kill switch activated — all automated & outbound engagement halted."
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-md bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 px-3 py-1.5 text-xs font-semibold text-rose-200 ml-auto"
               >
-                <AlertOctagon className="w-3.5 h-3.5" /> Kill Switch
-              </button>
+                Kill Switch
+              </Button>
             )}
           </div>
 
@@ -307,21 +319,22 @@ export function ConversationsView() {
             }}
             className="flex gap-2"
           >
-            <input
+            <Input
               type="text"
               value={suspectDraft}
               onChange={(e) => setSuspectDraft(e.target.value)}
               disabled={activeConv.status === "Terminated"}
               placeholder="Type custom scammer message (include UPI, phone, bank A/C, crypto, URL, or OTP)..."
-              className="flex-1 rounded-lg bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              className="flex-1"
             />
-            <button
+            <Button
               type="submit"
+              variant="primary"
               disabled={activeConv.status === "Terminated" || !suspectDraft.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 px-3.5 py-2 text-xs font-bold text-[var(--accent-fg)]"
+              icon={<Send className="w-3.5 h-3.5" />}
             >
-              <Send className="w-3.5 h-3.5" /> Send as Scammer
-            </button>
+              Send as Scammer
+            </Button>
           </form>
 
           {/* Officer Manual Takeover Composer */}
@@ -334,20 +347,21 @@ export function ConversationsView() {
               }}
               className="flex gap-2 pt-1 border-t border-[var(--border)]"
             >
-              <input
+              <Input
                 type="text"
                 value={officerDraft}
                 onChange={(e) => setOfficerDraft(e.target.value)}
                 placeholder="Officer Manual Takeover reply (switches session to Officer Takeover)..."
-                className="flex-1 rounded-lg bg-cyan-950/30 border border-cyan-500/40 px-3 py-2 text-xs text-cyan-50 placeholder:text-cyan-300/50"
+                className="flex-1"
               />
-              <button
+              <Button
                 type="submit"
+                variant="secondary"
                 disabled={!officerDraft.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                icon={<UserCheck className="w-3.5 h-3.5" />}
               >
-                <UserCheck className="w-3.5 h-3.5" /> Send as Officer
-              </button>
+                Send as Officer
+              </Button>
             </form>
           )}
         </div>
@@ -394,18 +408,22 @@ export function ConversationsView() {
                 Source: &ldquo;{ind.sourceExcerpt}&rdquo;
               </div>
               <div className="flex items-center gap-1.5 pt-1">
-                <button
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={<Check className="w-3 h-3" />}
                   onClick={() => updateIndicatorVerification(ind.id, "Accepted")}
-                  className="inline-flex items-center gap-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 px-2 py-0.5 text-[10px] text-emerald-300"
                 >
-                  <Check className="w-3 h-3" /> Accept
-                </button>
-                <button
+                  Accept
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  icon={<X className="w-3 h-3" />}
                   onClick={() => updateIndicatorVerification(ind.id, "Rejected")}
-                  className="inline-flex items-center gap-1 rounded bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 px-2 py-0.5 text-[10px] text-rose-300"
                 >
-                  <X className="w-3 h-3" /> Reject
-                </button>
+                  Reject
+                </Button>
               </div>
             </div>
           ))}

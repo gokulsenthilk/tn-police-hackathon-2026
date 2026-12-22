@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { shortHash } from "@/lib/crypto";
 import { EvidenceFile, EvidenceRecordType, InvestigationCase, UserRole } from "@/lib/types";
+import { Button, Checkbox, SearchableSelect } from "@/components/ui";
 
 interface Props {
   activeCase: InvestigationCase;
@@ -102,28 +103,27 @@ export default function EvidenceIntakeView({
               className="hidden"
               onChange={(e) => handleFiles(e.target.files)}
             />
-            <button
-              type="button"
+            <Button
+              variant="primary"
               disabled={role !== "IO" || uploading}
+              loading={uploading}
+              icon={<Upload className="h-4 w-4" />}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Upload className="h-4 w-4" />
               {uploading ? "Hashing & Scanning..." : "Upload CSV / TXT / JSON"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
               disabled={role !== "IO" || selectedIds.length === 0}
+              icon={<FileCheck2 className="h-4 w-4" />}
               onClick={() => {
                 onConfirmParse(selectedIds);
                 setSelectedIds([]);
               }}
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--info)] bg-[var(--info-soft)] px-4 py-2 text-xs font-semibold text-[var(--info)] transition hover:bg-[var(--info-soft)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <FileCheck2 className="h-4 w-4" />
               Confirm & Parse Selected ({selectedIds.length})
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -186,12 +186,11 @@ export default function EvidenceIntakeView({
                 return (
                   <tr key={f.id} className="hover:bg-[var(--surface-hover)]">
                     <td className="px-3 py-2.5">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         disabled={!canSelect || role !== "IO"}
                         checked={selectedIds.includes(f.id)}
                         onChange={() => toggleSelect(f.id)}
-                        className="h-4 w-4 rounded border-[var(--border-strong)] bg-[var(--bg)] accent-[var(--accent)]"
+                        aria-label={`Select ${f.fileName}`}
                       />
                     </td>
                     <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">
@@ -199,20 +198,14 @@ export default function EvidenceIntakeView({
                       <div className="font-mono text-[10px] text-[var(--text-muted)]">{f.ingestedAt}</div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <select
+                      <SearchableSelect
+                        size="sm"
                         disabled={role !== "IO"}
                         value={f.assignedType}
-                        onChange={(e) =>
-                          onChangeFileType(f.id, e.target.value as EvidenceRecordType)
-                        }
-                        className="rounded border border-[var(--border-strong)] bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-                      >
-                        {RECORD_TYPES.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(next) => onChangeFileType(f.id, next)}
+                        options={RECORD_TYPES.map((t) => ({ value: t, label: t }))}
+                        aria-label={`Record type for ${f.fileName}`}
+                      />
                     </td>
                     <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
                       {(f.sizeBytes / 1024).toFixed(2)} KB
@@ -258,21 +251,18 @@ export default function EvidenceIntakeView({
                     <td className="px-3 py-2.5 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         {f.status === "NEEDS_OCR" && role === "IO" && (
-                          <button
-                            type="button"
-                            onClick={() => onRunOcr(f.id)}
-                            className="rounded border border-purple-400/50 bg-purple-500/20 px-2.5 py-1 text-[11px] font-medium text-purple-200 hover:bg-purple-500/30"
-                          >
+                          <Button size="sm" variant="secondary" onClick={() => onRunOcr(f.id)}>
                             Run Local OCR
-                          </button>
+                          </Button>
                         )}
-                        <button
-                          type="button"
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          icon={<FileSearch className="h-3.5 w-3.5" />}
                           onClick={() => onInspectFile(f)}
-                          className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
                         >
-                          <FileSearch className="h-3.5 w-3.5" /> Inspect
-                        </button>
+                          Inspect
+                        </Button>
                       </div>
                     </td>
                   </tr>

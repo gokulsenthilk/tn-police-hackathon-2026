@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Briefcase, PlusCircle, Plug } from "lucide-react";
 import { useAppState } from "@/lib/store";
 import { FraudCategory, PlatformType } from "@/lib/types";
+import { Button, Input, SearchableSelect } from "@/components/ui";
 import { NavTab } from "./Sidebar";
 
 export function CasesConnectorsView({
@@ -79,75 +80,70 @@ export function CasesConnectorsView({
         )}
 
         <form onSubmit={handleCreate} className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <input
+          <Input
             value={caseRef}
             onChange={(e) => setCaseRef(e.target.value)}
             placeholder="Case Reference (e.g. TN-CCW-2026-0430)"
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
-          <input
+          <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Case Title (e.g. Madurai Fake Job Desk)"
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
-          <select
+          <SearchableSelect
             value={fraudCategory}
-            onChange={(e) => setFraudCategory(e.target.value as FraudCategory)}
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
-          >
-            <option>Fraudulent E-Commerce</option>
-            <option>Online Investment &amp; Trading Fraud</option>
-            <option>Task-Based Scam</option>
-            <option>Fake Employment &amp; Recruitment</option>
-            <option>Customer-Care Impersonation</option>
-            <option>Loan &amp; Financial-Service Fraud</option>
-          </select>
-          <select
+            onChange={setFraudCategory}
+            options={[
+              { value: "Fraudulent E-Commerce", label: "Fraudulent E-Commerce" },
+              { value: "Online Investment & Trading Fraud", label: "Online Investment & Trading Fraud" },
+              { value: "Task-Based Scam", label: "Task-Based Scam" },
+              { value: "Fake Employment & Recruitment", label: "Fake Employment & Recruitment" },
+              { value: "Customer-Care Impersonation", label: "Customer-Care Impersonation" },
+              { value: "Loan & Financial-Service Fraud", label: "Loan & Financial-Service Fraud" },
+            ]}
+            aria-label="Fraud category"
+          />
+          <SearchableSelect
             value={platform}
-            onChange={(e) => setPlatform(e.target.value as PlatformType)}
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
-          >
-            <option>Telegram</option>
-            <option>WhatsApp</option>
-            <option>Instagram</option>
-            <option>Facebook Messenger</option>
-            <option>X</option>
-            <option>E-Commerce</option>
-          </select>
-          <input
+            onChange={setPlatform}
+            options={[
+              { value: "Telegram", label: "Telegram" },
+              { value: "WhatsApp", label: "WhatsApp" },
+              { value: "Instagram", label: "Instagram" },
+              { value: "Facebook Messenger", label: "Facebook Messenger" },
+              { value: "X", label: "X" },
+              { value: "E-Commerce", label: "E-Commerce" },
+            ]}
+            aria-label="Platform"
+          />
+          <Input
             value={leadIdentifier}
             onChange={(e) => setLeadIdentifier(e.target.value)}
             placeholder="Suspect Handle / Phone (e.g. @test_scam_handle)"
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
             required
           />
-          <input
+          <Input
             value={websiteUrl}
             onChange={(e) => setWebsiteUrl(e.target.value)}
             placeholder="Optional Website URL"
-            className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
           />
-          <input
+          <Input
             value={background}
             onChange={(e) => setBackground(e.target.value)}
             placeholder="Background & NCRP Reference"
-            className="md:col-span-3 rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
+            className="md:col-span-3"
           />
-          <input
+          <Input
             value={objective}
             onChange={(e) => setObjective(e.target.value)}
             placeholder="Approved Engagement Objective"
-            className="md:col-span-2 rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-[var(--text-primary)]"
+            className="md:col-span-2"
           />
-          <button
-            type="submit"
-            className="rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-bold py-2 px-4"
-          >
+          <Button type="submit" variant="primary">
             Create Case (Pending Approval)
-          </button>
+          </Button>
         </form>
       </section>
 

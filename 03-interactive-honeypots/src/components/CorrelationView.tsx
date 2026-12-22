@@ -2,6 +2,7 @@
 
 import { Check, Network, X } from "lucide-react";
 import { useAppState } from "@/lib/store";
+import { Button, ButtonGroup } from "@/components/ui";
 
 interface GraphNode {
   id: string;
@@ -219,18 +220,24 @@ export function CorrelationView() {
                 >
                   {corr.verification}
                 </span>
-                <button
-                  onClick={() => updateCorrelationVerification(corr.id, "Accepted")}
-                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/40 px-2.5 py-1.5 text-xs font-semibold text-emerald-300"
-                >
-                  <Check className="w-3.5 h-3.5" /> Approve
-                </button>
-                <button
-                  onClick={() => updateCorrelationVerification(corr.id, "Rejected")}
-                  className="inline-flex items-center gap-1 rounded-md bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 px-2.5 py-1.5 text-xs font-semibold text-rose-300"
-                >
-                  <X className="w-3.5 h-3.5" /> Reject
-                </button>
+                <ButtonGroup>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    icon={<Check className="w-3.5 h-3.5" />}
+                    onClick={() => updateCorrelationVerification(corr.id, "Accepted")}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    icon={<X className="w-3.5 h-3.5" />}
+                    onClick={() => updateCorrelationVerification(corr.id, "Rejected")}
+                  >
+                    Reject
+                  </Button>
+                </ButtonGroup>
               </div>
             </div>
           ))}

@@ -16,6 +16,7 @@ import {
   InvestigationCase,
   UserRole,
 } from "@/lib/types";
+import { Button, Input } from "@/components/ui";
 
 interface Props {
   activeCase: InvestigationCase;
@@ -204,14 +205,14 @@ export default function InvestigationChatView({
 
                 {m.suggestedDocType && (
                   <div className="mt-3">
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={<FileText className="h-3.5 w-3.5" />}
                       onClick={() => onOpenDocDraft(m.suggestedDocType!)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
                     >
-                      <FileText className="h-3.5 w-3.5" />
                       Open DRAFT Document Generator / ஆவண வரைவு திறக்க
-                    </button>
+                    </Button>
                   </div>
                 )}
 
@@ -231,21 +232,22 @@ export default function InvestigationChatView({
         onSubmit={handleSubmit}
         className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3"
       >
-        <input
+        <Input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'இந்த வழக்கின் வங்கி பரிமாற்றங்களைக் காட்டு', 'and the same number?')..."
-          className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          className="flex-1"
         />
-        <button
+        <Button
           type="submit"
+          variant="primary"
           disabled={isSending || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          loading={isSending}
+          icon={<Send className="h-3.5 w-3.5" />}
         >
-          <Send className="h-3.5 w-3.5" />
           {isSending ? "Analyzing..." : "Ask"}
-        </button>
+        </Button>
       </form>
     </div>
   );

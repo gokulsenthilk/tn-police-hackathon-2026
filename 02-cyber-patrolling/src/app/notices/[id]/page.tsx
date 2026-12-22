@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui";
 
 export default function NoticePage() {
   const params = useParams<{ id: string }>(); const [html, setHtml] = useState(""); const [error, setError] = useState("");
@@ -17,10 +18,10 @@ export default function NoticePage() {
           <div className="min-w-0 flex-1"><p className="eyebrow">Officer verified · Gate unlocked</p><h2 className="mt-1.5 text-[24px] font-extrabold tracking-tight">Draft Section 79(3)(b) Notice</h2><p className="mt-1 text-sm text-[var(--muted)]">DRAFT watermarked throughout. This is a draft for authorised review — it is not issued until signed through official channels.</p></div>
         </div>
         <div className="relative mt-5 flex flex-wrap gap-2.5">
-          <button onClick={() => window.print()} className="btn-primary">🖨 Print / Save as PDF</button>
-          <a href={`/api/notice?id=${encodeURIComponent(params.id)}&format=html`} className="btn-ghost">↓ Download HTML</a>
-          <a href={`/api/notice?id=${encodeURIComponent(params.id)}&format=doc`} className="btn-ghost">↓ Download DOC</a>
-          <Link href={`/queue/${encodeURIComponent(params.id)}`} className="btn-ghost">← Evidence record</Link>
+          <Button variant="primary" onClick={() => window.print()}>🖨 Print / Save as PDF</Button>
+          <a href={`/api/notice?id=${encodeURIComponent(params.id)}&format=html`} className="ui-btn ui-btn-outline">↓ Download HTML</a>
+          <a href={`/api/notice?id=${encodeURIComponent(params.id)}&format=doc`} className="ui-btn ui-btn-outline">↓ Download DOC</a>
+          <Link href={`/queue/${encodeURIComponent(params.id)}`} className="ui-btn ui-btn-ghost">← Evidence record</Link>
         </div>
       </section>
       <div className="relative">

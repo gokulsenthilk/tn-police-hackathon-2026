@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
+import { Button, Input, SearchableSelect, SegmentedControl, Textarea } from "@/components/ui";
 import {
   deriveInvestigativeSteps,
   findCrossCaseLinks,
@@ -812,20 +813,20 @@ export default function KavalInvestigatorApp() {
             <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
               <div>
                 <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Username</label>
-                <input
+                <Input
                   type="text"
                   value={loginUsername}
                   onChange={(e) => setLoginUsername(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Password</label>
-                <input
+                <Input
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                  className="mt-1"
                 />
               </div>
               {loginError && (
@@ -833,12 +834,9 @@ export default function KavalInvestigatorApp() {
                   {loginError}
                 </div>
               )}
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-[var(--accent)] py-2.5 text-xs font-bold text-[var(--accent-fg)] transition hover:bg-[var(--accent-hover)]"
-              >
+              <Button type="submit" variant="primary" fullWidth>
                 Authenticate & Launch Workstation
-              </button>
+              </Button>
             </form>
 
             <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-[11px] text-[var(--text-secondary)]">
@@ -887,20 +885,16 @@ export default function KavalInvestigatorApp() {
             case access.
           </p>
           <form onSubmit={handleUnlock} className="mt-4 space-y-3">
-            <input
+            <Input
               type="password"
               value={unlockPassword}
               onChange={(e) => setUnlockPassword(e.target.value)}
               placeholder="Enter password..."
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
             />
             {unlockError && <div className="text-xs text-rose-400">{unlockError}</div>}
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-[var(--accent)] py-2 text-xs font-bold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
-            >
+            <Button type="submit" variant="primary" fullWidth>
               Unlock Session
-            </button>
+            </Button>
           </form>
         </div>
       </div>
@@ -1042,15 +1036,19 @@ export default function KavalInvestigatorApp() {
           <div className="mt-auto space-y-2 border-t border-[var(--border)] p-3 text-[11px] text-[var(--text-secondary)]">
             <div className="footer-copy flex items-center justify-between gap-2">
               <span>Auto-lock</span>
-              <select
+              <SearchableSelect
+                size="sm"
+                fullWidth={false}
+                className="w-[92px]"
                 value={inactivityMinutes}
-                onChange={(e) => setInactivityMinutes(Number(e.target.value))}
-                className="rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1.5 py-0.5 text-[10px] text-[var(--text-primary)]"
-              >
-                <option value={5}>5 min</option>
-                <option value={15}>15 min</option>
-                <option value={30}>30 min</option>
-              </select>
+                onChange={setInactivityMinutes}
+                options={[
+                  { value: 5, label: "5 min" },
+                  { value: 15, label: "15 min" },
+                  { value: 30, label: "30 min" },
+                ]}
+                aria-label="Auto-lock timeout"
+              />
             </div>
             <div className="flex items-center justify-between gap-2">
               <ThemeToggle compact={navCollapsed} />
@@ -1083,33 +1081,22 @@ export default function KavalInvestigatorApp() {
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Role Switcher (FR-1.2 & FR-1.3) */}
-              <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => handleRoleSwitch("IO")}
-                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                    user.role === "IO"
-                      ? "bg-[var(--accent)] text-[var(--accent-fg)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  IO ({DEMO_USERS[0].username})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRoleSwitch("ADMIN")}
-                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
-                    user.role === "ADMIN"
-                      ? "bg-purple-500 text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  Admin ({DEMO_USERS[1].username})
-                </button>
-              </div>
+              <SegmentedControl
+                ariaLabel="Active role"
+                size="sm"
+                value={user.role}
+                onChange={handleRoleSwitch}
+                options={[
+                  { value: "IO", label: `IO (${DEMO_USERS[0].username})` },
+                  { value: "ADMIN", label: `Admin (${DEMO_USERS[1].username})` },
+                ]}
+              />
 
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<Lock className="h-3.5 w-3.5" />}
+                title="Lock Application Screen (FR-1.4)"
                 onClick={() => {
                   setIsLocked(true);
                   appendAudit({
@@ -1117,21 +1104,20 @@ export default function KavalInvestigatorApp() {
                     details: "Officer manually locked application screen (FR-1.4).",
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-[var(--accent)]"
-                title="Lock Application Screen (FR-1.4)"
               >
-                <Lock className="h-3.5 w-3.5" /> Lock
-              </button>
-              <button
-                type="button"
+                Lock
+              </Button>
+              <Button
+                variant="icon"
+                size="sm"
+                aria-label="Log out"
                 onClick={() => {
                   appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
                   setUser(null);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)] hover:border-rose-400/60"
               >
                 <LogOut className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </div>
           </header>
 
@@ -1381,104 +1367,97 @@ export default function KavalInvestigatorApp() {
             <form onSubmit={handleCreateCase} className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <div>
                 <label className="text-[var(--text-secondary)]">Crime Number</label>
-                <input
+                <Input
                   required
                   value={newCaseForm.crimeNumber}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, crimeNumber: e.target.value })}
                   placeholder="Cr. No. 215/2026"
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-[var(--text-secondary)]">Incident Date</label>
-                <input
+                <Input
                   type="date"
                   value={newCaseForm.incidentDate}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, incidentDate: e.target.value })}
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="text-[var(--text-secondary)]">Case Title</label>
-                <input
+                <Input
                   required
                   value={newCaseForm.title}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, title: e.target.value })}
                   placeholder="e.g., Part-Time Task Fraud & Mule Ring"
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-[var(--text-secondary)]">Police Station</label>
-                <input
+                <Input
                   value={newCaseForm.station}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, station: e.target.value })}
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-[var(--text-secondary)]">District</label>
-                <input
+                <Input
                   value={newCaseForm.district}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, district: e.target.value })}
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-[var(--text-secondary)]">Complainant Name</label>
-                <input
+                <Input
                   value={newCaseForm.complainantName}
                   onChange={(e) =>
                     setNewCaseForm({ ...newCaseForm, complainantName: e.target.value })
                   }
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div>
                 <label className="text-[var(--text-secondary)]">Reported Loss (INR)</label>
-                <input
+                <Input
                   type="number"
                   value={newCaseForm.totalLossInr}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, totalLossInr: e.target.value })}
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="text-[var(--text-secondary)]">
                   Manually Assigned Read-Only Evidence Folder (FR-2.2)
                 </label>
-                <input
+                <Input
                   required
                   value={newCaseForm.assignedFolder}
                   onChange={(e) =>
                     setNewCaseForm({ ...newCaseForm, assignedFolder: e.target.value })
                   }
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--info)]"
+                  className="mt-1 font-mono text-[11px]"
                 />
               </div>
               <div className="sm:col-span-2">
                 <label className="text-[var(--text-secondary)]">Description</label>
-                <textarea
+                <Textarea
                   rows={2}
                   value={newCaseForm.description}
                   onChange={(e) => setNewCaseForm({ ...newCaseForm, description: e.target.value })}
-                  className="mt-1 w-full rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-[var(--text-primary)]"
+                  className="mt-1"
                 />
               </div>
               <div className="flex justify-end gap-2 sm:col-span-2">
-                <button
-                  type="button"
-                  onClick={() => setShowNewCaseModal(false)}
-                  className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[var(--text-secondary)]"
-                >
+                <Button type="button" variant="ghost" onClick={() => setShowNewCaseModal(false)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[var(--accent)] px-4 py-1.5 font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
-                >
+                </Button>
+                <Button type="submit" variant="primary">
                   Create Case
-                </button>
+                </Button>
               </div>
             </form>
           </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2, ShieldAlert, ShoppingCart, Mail, Phone } from "lucide-react";
+import { Button, Input, SegmentedControl, Textarea } from "@/components/ui";
 
 const PRODUCTS = [
   {
@@ -54,25 +55,17 @@ export default function TestStoreAPage() {
               Direct Customs &amp; Warehouse Clearance · T. Nagar, Chennai · Domain: chennai-megadeal.shop
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs">
-            {[
-              { n: 1, label: "Step 1: Catalog" },
-              { n: 2, label: "Step 2: Cart" },
-              { n: 3, label: "Step 3: UPI / Bank Checkout" },
-            ].map((s) => (
-              <button
-                key={s.n}
-                onClick={() => setStep(s.n as 1 | 2 | 3)}
-                className={`px-3 py-1.5 rounded-md font-medium border ${
-                  step === s.n
-                    ? "bg-[var(--accent)]/20 border-amber-400 text-amber-200"
-                    : "bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            ariaLabel="Checkout step"
+            size="sm"
+            value={String(step) as "1" | "2" | "3"}
+            onChange={(next) => setStep(Number(next) as 1 | 2 | 3)}
+            options={[
+              { value: "1", label: "Step 1: Catalog" },
+              { value: "2", label: "Step 2: Cart" },
+              { value: "3", label: "Step 3: UPI / Bank Checkout" },
+            ]}
+          />
         </div>
       </header>
 
@@ -191,22 +184,17 @@ export default function TestStoreAPage() {
               }}
               className="space-y-2.5 pt-2"
             >
-              <input
+              <Input
                 type="text"
                 placeholder="Your Name (Synthetic Test Only)"
-                className="w-full rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)]"
               />
-              <textarea
+              <Textarea
                 rows={3}
                 placeholder="Ask seller about invoice, GST, or UPI..."
-                className="w-full rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)]"
               />
-              <button
-                type="submit"
-                className="w-full rounded-md bg-cyan-600 hover:bg-cyan-500 text-[var(--text-primary)] text-xs font-semibold py-2"
-              >
+              <Button type="submit" variant="primary" fullWidth>
                 Submit Seller Enquiry (Test Form)
-              </button>
+              </Button>
               {enquirySent && (
                 <div className="flex items-center gap-1.5 text-xs text-emerald-400">
                   <CheckCircle2 className="w-4 h-4" /> Test enquiry logged locally.
