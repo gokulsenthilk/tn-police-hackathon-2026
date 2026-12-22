@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   BookOpen,
   FileText,
   Languages,
+  Link2,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
@@ -16,7 +19,7 @@ import {
   InvestigationCase,
   UserRole,
 } from "@/lib/types";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 interface Props {
   activeCase: InvestigationCase;
@@ -59,9 +62,205 @@ const QUICK_PROMPTS = [
   },
   {
     lang: "EN",
-    label: "Check passport and flight records (FR-7.4 refusal test)",
+    label: "Check passport and flight records",
   },
 ];
+
+function stripSlopTokens(text: string): string {
+  return text
+    .replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, "")
+    .replace(/\s*\(FR-[0-9./–\-\sA-Za-z]*\)/g, "")
+    .replace(/\s*Per FR-[0-9.]+,\s*/gi, " ")
+    .replace(/\s*—\s*FR-[0-9.]+/gi, "")
+    .trim();
+}
+
+function renderInlineTokens(
+  text: string,
+  citations: Citation[],
+  onSelectCitation: (c: Citation) => void
+): React.ReactNode[] {
+  const tokenRegex = /(\*\*[^*]+\*\*|\[File:\s*([^,\]]+),\s*Row\s*(\d+)\])/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+
+    const full = match[0];
+    if (full.startsWith("**") && full.endsWith("**")) {
+      const inner = full.slice(2, -2);
+      const isCodeLike = /^(\+91|\d|AXIS-|YESB-|ICICI-|HDFC-|SBI-|Cr\.)/i.test(inner);
+      parts.push(
+        <strong
+          key={`b-${match.index}`}
+          className={
+            isCodeLike
+              ? "font-mono font-semibold text-[var(--text-primary)]"
+              : "font-semibold text-[var(--text-primary)]"
+          }
+        >
+          {inner}
+        </strong>
+      );
+    } else if (match[2] && match[3]) {
+      const fileName = match[2].trim();
+      const rowNum = Number(match[3]);
+      const matched = citations.find(
+        (c) => c.fileName === fileName && c.rowNumber === rowNum
+      );
+      if (matched) {
+        parts.push(
+          <button
+            key={`c-${match.index}`}
+            type="button"
+            onClick={() => onSelectCitation(matched)}
+            className="ml-1.5 inline-flex items-center rounded border border-[var(--info)]/30 bg-[var(--info-soft)] px-1.5 py-0.5 align-baseline font-mono text-[10px] font-medium text-[var(--info)] transition hover:border-[var(--info)]"
+            title={`Inspect ${fileName} row ${rowNum}`}
+          >
+            {fileName}:{rowNum}
+          </button>
+        );
+      } else {
+        parts.push(
+          <span
+            key={`cs-${match.index}`}
+            className="ml-1 inline-flex items-center rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+          >
+            {fileName}:{rowNum}
+          </span>
+        );
+      }
+    }
+
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
+
+function FormattedBrief({
+  content,
+  citations,
+  language,
+  onSelectCitation,
+}: {
+  content: string;
+  citations: Citation[];
+  language: ChatMessage["language"];
+  onSelectCitation: (c: Citation) => void;
+}) {
+  const lines = content.split("\n");
+  const isTamil = language === "ta";
+
+  return (
+    <div
+      lang={isTamil ? "ta" : "en"}
+      className={`space-y-2 text-[12.5px] leading-relaxed text-[var(--text-secondary)] ${
+        isTamil ? "font-ta text-[13px]" : ""
+      }`}
+    >
+      {lines.map((rawLine, idx) => {
+        const line = stripSlopTokens(rawLine);
+        if (!line) return <div key={idx} className="h-1" />;
+
+        // Italic footnote / disclaimer line (*Note: ...*)
+        if (line.startsWith("*") && line.endsWith("*") && !line.startsWith("**")) {
+          return (
+            <p
+              key={idx}
+              className="mt-2 border-t border-[var(--border)] pt-2 text-[11px] italic text-[var(--text-muted)]"
+            >
+              {line.slice(1, -1)}
+            </p>
+          );
+        }
+
+        // Cross-Case Alert line
+        if (/^\*\*Cross-Case/i.test(line) || /^Cross-Case Alert/i.test(line)) {
+          return (
+            <div
+              key={idx}
+              className="mt-2 flex items-start gap-2 rounded-md border border-[var(--accent)]/30 border-l-[3px] border-l-[var(--accent)] bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            >
+              <Link2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <div>{renderInlineTokens(line, citations, onSelectCitation)}</div>
+            </div>
+          );
+        }
+
+        // Standalone bold heading (**...**)
+        if (line.startsWith("**") && line.endsWith("**") && line.indexOf("**", 2) === line.length - 2) {
+          const headingText = line.slice(2, -2).replace(/:$/, "");
+          const isPrimaryTitle = idx === 0;
+          return isPrimaryTitle ? (
+            <div
+              key={idx}
+              className="border-b border-[var(--border)] pb-2 text-[13.5px] font-bold tracking-[-0.01em] text-[var(--text-primary)]"
+            >
+              {headingText}
+            </div>
+          ) : (
+            <div
+              key={idx}
+              className="pt-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--accent)]"
+            >
+              {headingText}
+            </div>
+          );
+        }
+
+        // Numbered list item (1. ..., 2. ...)
+        const numMatch = line.match(/^(\d+)\.\s+(.*)$/);
+        if (numMatch) {
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-2.5 rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-[12.5px] text-[var(--text-secondary)]"
+            >
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[var(--surface)] font-mono text-[10px] font-bold text-[var(--text-muted)]">
+                {numMatch[1]}
+              </span>
+              <div className="min-w-0 flex-1 leading-snug">
+                {renderInlineTokens(numMatch[2], citations, onSelectCitation)}
+              </div>
+            </div>
+          );
+        }
+
+        // Bullet list item (• ... or - ...)
+        const bulletMatch = line.match(/^[•\-]\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-2.5 rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-[12.5px] text-[var(--text-secondary)]"
+            >
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+              <div className="min-w-0 flex-1 leading-snug">
+                {renderInlineTokens(bulletMatch[1], citations, onSelectCitation)}
+              </div>
+            </div>
+          );
+        }
+
+        // Regular paragraph
+        return (
+          <p key={idx} className="text-[var(--text-primary)]">
+            {renderInlineTokens(line, citations, onSelectCitation)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function InvestigationChatView({
   activeCase,
@@ -73,6 +272,12 @@ export default function InvestigationChatView({
   onOpenDocDraft,
 }: Props) {
   const [input, setInput] = useState("");
+  const [showPrompts, setShowPrompts] = useState(false);
+  const feedEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, isSending]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,171 +288,261 @@ export default function InvestigationChatView({
   };
 
   return (
-    <div className="flex h-[calc(100vh-11.5rem)] flex-col rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-            <Languages className="h-4 w-4" />
-            Bilingual Grounded Investigation Chat · தமிழ் / English (FR-7.1 – FR-7.5)
-          </div>
-          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            Active Case Isolation: <span className="font-semibold text-[var(--text-primary)]">{activeCase.crimeNumber}</span>{" "}
-            · Every factual claim carries a clickable source citation · Memory isolated per case (FR-11.3)
-          </div>
+    <div className="k-panel flex h-full min-h-0 flex-col overflow-hidden">
+      {/* Slim Workspace Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="k-section-eyebrow">
+            <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
+            Investigation Chat
+          </span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span lang="ta" className="font-ta text-[11px] text-[var(--text-muted)]">
+            தமிழ் / English
+          </span>
+          <span className="hidden text-[var(--border-strong)] sm:inline">·</span>
+          <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
+            Scoped to <span className="font-mono font-semibold text-[var(--text-primary)]">{activeCase.crimeNumber}</span>
+          </span>
         </div>
-        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-          Zero-Fabrication Citation Guard Active
-        </span>
+
+        <div className="flex items-center gap-2">
+          {messages.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowPrompts((v) => !v)}
+            >
+              {showPrompts ? "Hide prompts" : "Suggested prompts"}
+            </Button>
+          )}
+          <span className="k-badge k-badge-ok">
+            <ShieldCheck className="h-3 w-3" />
+            Citation Guard
+          </span>
+        </div>
       </div>
 
-      {/* Role Notice if Admin */}
+      {/* Admin RBAC Notice */}
       {role === "ADMIN" && (
-        <div className="mx-4 mt-3 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
-          <span>
-            <strong>FR-1.3 Backend RBAC Active:</strong> You are currently in{" "}
-            <strong>Administrator</strong> role. Administrators are blocked at the backend API (
-            <code>403 Forbidden</code>) from running investigation queries. Try sending a query to
-            observe backend enforcement, or switch back to <strong>Investigating Officer (IO)</strong>.
-          </span>
+        <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+          <div className="k-callout k-callout-crit mx-auto max-w-4xl">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crit)]" />
+            <span>
+              <strong>Administrator role active:</strong> Investigation queries are blocked at the API (
+              <code className="font-mono">403 Forbidden</code>). Switch to <strong>IO</strong> in the top bar to query case records.
+            </span>
+          </div>
         </div>
       )}
 
-      {/* Quick Prompt Chips */}
-      <div className="flex flex-wrap gap-1.5 border-b border-[var(--border)] bg-[var(--surface-inset)] px-4 py-2.5">
-        {QUICK_PROMPTS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            disabled={isSending}
-            onClick={() => onSendMessage(p.label)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
-          >
-            <span
-              className={
-                p.lang === "TA"
-                  ? "rounded bg-[var(--accent-soft)] px-1 text-[9px] font-bold text-[var(--accent)]"
-                  : "rounded bg-[var(--info-soft)] px-1 text-[9px] font-bold text-[var(--info)]"
-              }
-            >
-              {p.lang}
-            </span>
-            <span className="max-w-[260px] truncate">{p.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Messages Feed */}
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
-        {messages.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-6 text-center">
-            <Sparkles className="mx-auto h-8 w-8 text-[var(--accent)]" />
-            <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
-              Kaval AI Investigator Ready for {activeCase.crimeNumber}
-            </h3>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Ask any question in <strong>English</strong>, <strong>தமிழ் (Tamil)</strong>, or mixed
-              Tanglish. Click any prompt chip above to inspect top suspects, mule bank flows,
-              night-time call correlations, cross-case links, or legal provisions on request.
-            </p>
-          </div>
-        ) : (
-          messages.map((m) => (
-            <div
-              key={m.id}
-              className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-            >
-              <div
-                className={`max-w-[85%] rounded-lg border px-4 py-3 text-xs leading-relaxed ${
-                  m.role === "user"
-                    ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                    : m.isLegalAdvisory
-                    ? "border-amber-500/50 bg-amber-950/25 text-[var(--text-primary)]"
-                    : "border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-primary)]"
-                }`}
+      {/* Optional compact prompt drawer when conversation is active */}
+      {messages.length > 0 && showPrompts && (
+        <div className="border-b border-[var(--border)] bg-[var(--surface-inset)] px-4 py-2.5">
+          <div className="mx-auto flex max-w-4xl flex-wrap gap-1.5">
+            {QUICK_PROMPTS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                disabled={isSending}
+                onClick={() => {
+                  setShowPrompts(false);
+                  onSendMessage(p.label);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50"
               >
-                <div className="mb-1.5 flex items-center justify-between gap-4 text-[10px] text-[var(--text-secondary)]">
-                  <span className="font-semibold uppercase tracking-wider text-[var(--accent)]">
-                    {m.role === "user" ? "Investigating Officer" : "Kaval AI Investigator"}
-                  </span>
-                  <span className="font-mono">{m.timestamp}</span>
-                </div>
+                <span className={p.lang === "TA" ? "k-badge k-badge-accent !px-1.5 !py-0 !text-[9px]" : "k-badge k-badge-info !px-1.5 !py-0 !text-[9px]"}>
+                  {p.lang}
+                </span>
+                <span
+                  lang={p.lang === "TA" ? "ta" : "en"}
+                  className={`max-w-[240px] truncate ${p.lang === "TA" ? "font-ta" : ""}`}
+                >
+                  {p.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-                <div className="whitespace-pre-wrap">{m.content}</div>
+      {/* Centered Reading Canvas */}
+      <div className="flex-1 overflow-y-auto bg-[var(--surface-inset)] px-4 py-5 sm:px-6">
+        <div className="mx-auto max-w-4xl space-y-5">
+          {messages.length === 0 ? (
+            <div className="mx-auto flex max-w-2xl flex-col items-center py-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <h3 className="mt-3 text-sm font-bold text-[var(--text-primary)]">
+                Query {activeCase.crimeNumber} Evidence
+              </h3>
+              <p className="mt-1 max-w-md text-center text-xs leading-relaxed text-[var(--text-secondary)]">
+                Ask in <strong className="text-[var(--text-primary)]">English</strong>,{" "}
+                <strong lang="ta" className="font-ta text-[var(--text-primary)]">தமிழ்</strong>, or Tanglish.
+                Every finding links directly to its verified source row.
+              </p>
 
-                {/* Clickable Citations */}
-                {m.citations.length > 0 && (
-                  <div className="mt-3 border-t border-[var(--border)] pt-2.5">
-                    <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--info)]">
-                      <BookOpen className="h-3 w-3" />
-                      Verified Source Citations (Click to Inspect Raw Record)
+              <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
+                {QUICK_PROMPTS.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => onSendMessage(p.label)}
+                    className="group flex items-start justify-between gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left shadow-[var(--shadow)] transition hover:border-[var(--accent)] disabled:opacity-50"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className={p.lang === "TA" ? "k-badge k-badge-accent !px-1.5 !py-0 !text-[9px]" : "k-badge k-badge-info !px-1.5 !py-0 !text-[9px]"}>
+                        {p.lang}
+                      </span>
+                      <div
+                        lang={p.lang === "TA" ? "ta" : "en"}
+                        className={`mt-1.5 text-xs font-medium text-[var(--text-primary)] ${p.lang === "TA" ? "font-ta" : "leading-snug"}`}
+                      >
+                        {p.label}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {m.citations.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => onSelectCitation(c)}
-                          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] transition ${
-                            c.isCrossCase
-                              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
-                              : "border-[var(--info)] bg-[var(--info-soft)] text-[var(--info)] hover:bg-[var(--info-soft)]"
-                          }`}
-                        >
-                          {c.isCrossCase ? `[Cross-Case: ${c.crimeNumber} · ` : "["}
-                          File: {c.fileName}, Row {c.rowNumber}]
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {m.suggestedDocType && (
-                  <div className="mt-3">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      icon={<FileText className="h-3.5 w-3.5" />}
-                      onClick={() => onOpenDocDraft(m.suggestedDocType!)}
-                    >
-                      Open DRAFT Document Generator / ஆவண வரைவு திறக்க
-                    </Button>
-                  </div>
-                )}
-
-                {m.role === "assistant" && (
-                  <div className="mt-2 font-mono text-[10px] text-[var(--text-muted)]">
-                    Model: {m.modelVersion} · Lang: {m.language.toUpperCase()}
-                  </div>
-                )}
+                    <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition group-hover:text-[var(--accent)]" />
+                  </button>
+                ))}
               </div>
             </div>
-          ))
-        )}
+          ) : (
+            messages.map((m) =>
+              m.role === "user" ? (
+                <div key={m.id} className="flex justify-end">
+                  <div className="max-w-[78%] rounded-xl rounded-tr-sm border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-2.5 shadow-[var(--shadow)]">
+                    <div className="mb-1 flex items-center justify-end gap-2 text-[10px] text-[var(--text-muted)]">
+                      <span className="font-bold uppercase tracking-wider text-[var(--accent)]">
+                        Investigating Officer
+                      </span>
+                      <span>·</span>
+                      <span className="font-mono tabular-nums">{m.timestamp}</span>
+                    </div>
+                    <div
+                      lang={m.language === "ta" ? "ta" : "en"}
+                      className={`text-[13px] font-medium text-[var(--text-primary)] ${
+                        m.language === "ta" ? "font-ta" : ""
+                      }`}
+                    >
+                      {m.content}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <article
+                  key={m.id}
+                  className={`overflow-hidden rounded-xl border bg-[var(--surface)] shadow-[var(--shadow)] ${
+                    m.isLegalAdvisory
+                      ? "border-[var(--warn)]/40 border-l-[3px] border-l-[var(--warn)]"
+                      : "border-[var(--border)]"
+                  }`}
+                >
+                  {/* Brief Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-inset)]/60 px-4 py-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
+                        <Sparkles className="h-3 w-3" />
+                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
+                        Kaval AI Brief
+                      </span>
+                      {m.isLegalAdvisory && (
+                        <span className="k-badge k-badge-warn">Legal Advisory</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                      <span>{m.timestamp}</span>
+                      <span>·</span>
+                      <span>{m.language.toUpperCase()}</span>
+                    </div>
+                  </div>
+
+                  {/* Structured Body */}
+                  <div className="px-4 py-3.5">
+                    <FormattedBrief
+                      content={m.content}
+                      citations={m.citations}
+                      language={m.language}
+                      onSelectCitation={onSelectCitation}
+                    />
+
+                    {m.suggestedDocType && (
+                      <div className="mt-3.5">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          icon={<FileText className="h-3.5 w-3.5" />}
+                          onClick={() => onOpenDocDraft(m.suggestedDocType!)}
+                        >
+                          Open Draft Generator · <span lang="ta" className="font-ta">ஆவண வரைவு</span>
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Verified Sources Footer */}
+                  {m.citations.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)]/50 px-4 py-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          <BookOpen className="h-3 w-3 text-[var(--info)]" />
+                          Sources
+                        </span>
+                        {m.citations.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => onSelectCitation(c)}
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium transition hover:opacity-85 ${
+                              c.isCrossCase
+                                ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]"
+                                : "border-[var(--info)]/35 bg-[var(--info-soft)] text-[var(--info)]"
+                            }`}
+                          >
+                            {c.isCrossCase ? `${c.crimeNumber} · ` : ""}
+                            {c.fileName}:{c.rowNumber}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="font-mono text-[9.5px] text-[var(--text-muted)]">
+                        {m.modelVersion}
+                      </span>
+                    </div>
+                  )}
+                </article>
+              )
+            )
+          )}
+          <div ref={feedEndRef} />
+        </div>
       </div>
 
-      {/* Input Bar */}
+      {/* Anchored Modern Composer */}
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3"
+        className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
       >
-        <Input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'இந்த வழக்கின் வங்கி பரிமாற்றங்களைக் காட்டு', 'and the same number?')..."
-          className="flex-1"
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={isSending || !input.trim()}
-          loading={isSending}
-          icon={<Send className="h-3.5 w-3.5" />}
-        >
-          {isSending ? "Analyzing..." : "Ask"}
-        </Button>
+        <div className="mx-auto flex max-w-4xl items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] p-1.5 pl-3 transition-within focus-within:border-[var(--accent)]">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
+            className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            disabled={isSending || !input.trim()}
+            loading={isSending}
+            icon={<Send className="h-3.5 w-3.5" />}
+          >
+            {isSending ? "Analyzing..." : "Ask"}
+          </Button>
+        </div>
       </form>
     </div>
   );

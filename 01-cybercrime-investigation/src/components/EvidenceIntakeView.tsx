@@ -73,25 +73,27 @@ export default function EvidenceIntakeView({
   const readyToParse = activeCase.files.filter((f) => f.status === "READY");
 
   return (
-    <div className="space-y-5">
-      {/* Header & Folder Banner */}
-      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-              <FolderLock className="h-4 w-4" />
-              Read-Only Evidence Folder Intake · ஆதார கோப்பு சேகரிப்பு (FR-3.1 – FR-5.6)
+    <div className="space-y-4">
+      {/* Folder Summary & KPI Strip */}
+      <div className="k-panel overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
+            <div className="k-section-eyebrow">
+              <FolderLock className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>Evidence Intake</span>
+              <span className="text-[var(--border-strong)]">·</span>
+              <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+                ஆதார கோப்பு சேகரிப்பு
+              </span>
             </div>
-            <h2 className="mt-1 text-lg font-bold text-[var(--text-primary)]">
-              {activeCase.crimeNumber} — {activeCase.title}
-            </h2>
-            <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-              Assigned Folder (Read-Only):{" "}
-              <span className="text-[var(--info)]">{activeCase.assignedFolder}</span>
-            </p>
-            <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-              Output Folder (Excluded from Scans — FR-12.6): {activeCase.outputFolder}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--text-secondary)]">
+              <span>
+                Source: <span className="text-[var(--info)]">{activeCase.assignedFolder}</span>
+              </span>
+              <span className="text-[var(--text-muted)]">
+                Output: {activeCase.outputFolder}
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -107,85 +109,88 @@ export default function EvidenceIntakeView({
               variant="primary"
               disabled={role !== "IO" || uploading}
               loading={uploading}
-              icon={<Upload className="h-4 w-4" />}
+              icon={<Upload className="h-3.5 w-3.5" />}
               onClick={() => inputRef.current?.click()}
             >
-              {uploading ? "Hashing & Scanning..." : "Upload CSV / TXT / JSON"}
+              {uploading ? "Hashing..." : "Upload Evidence"}
             </Button>
 
             <Button
               variant="outline"
               disabled={role !== "IO" || selectedIds.length === 0}
-              icon={<FileCheck2 className="h-4 w-4" />}
+              icon={<FileCheck2 className="h-3.5 w-3.5" />}
               onClick={() => {
                 onConfirmParse(selectedIds);
                 setSelectedIds([]);
               }}
             >
-              Confirm & Parse Selected ({selectedIds.length})
+              Parse Selected ({selectedIds.length})
             </Button>
           </div>
         </div>
 
-        {/* Metrics Strip */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-            <div className="text-[11px] uppercase text-[var(--text-secondary)]">Files Inventoried</div>
-            <div className="mt-1 text-xl font-bold text-[var(--text-primary)]">{activeCase.files.length}</div>
+        {/* Hairline KPI Strip */}
+        <div className="k-kpi-strip">
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">Files Inventoried</div>
+            <div className="k-kpi-value">{activeCase.files.length}</div>
           </div>
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-            <div className="text-[11px] uppercase text-[var(--text-secondary)]">Structured Rows Parsed</div>
-            <div className="mt-1 text-xl font-bold text-emerald-400">{totalRows}</div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">Rows Parsed</div>
+            <div className="k-kpi-value text-[var(--ok)]">{totalRows}</div>
           </div>
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-            <div className="text-[11px] uppercase text-[var(--text-secondary)]">Rejected Rows (Logged)</div>
-            <div className="mt-1 text-xl font-bold text-amber-400">{totalRejected}</div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">Rejected Rows</div>
+            <div className="k-kpi-value text-[var(--warn)]">{totalRejected}</div>
           </div>
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-            <div className="text-[11px] uppercase text-[var(--text-secondary)]">SHA-256 Integrity</div>
-            <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-emerald-400">
-              <ShieldCheck className="h-4 w-4" /> 100% Hashed
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">Hash Integrity</div>
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--ok)]">
+              <ShieldCheck className="h-4 w-4" />
+              100% SHA-256 Verified
             </div>
           </div>
         </div>
-
-        {readyToParse.length > 0 && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>
-              <strong>FR-3.3 Manual Gate:</strong> {readyToParse.length} newly scanned file(s) are
-              awaiting your explicit confirmation before parsing. Select them below and click{" "}
-              <em>Confirm & Parse Selected</em>.
-            </span>
-          </div>
-        )}
       </div>
 
+      {readyToParse.length > 0 && (
+        <div className="k-callout k-callout-warn">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn)]" />
+          <span>
+            <strong>Manual confirmation required:</strong> {readyToParse.length} newly scanned file(s)
+            are ready. Select them below and click <strong>Parse Selected</strong>.
+          </span>
+        </div>
+      )}
+
       {/* File Inventory Table */}
-      <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-        <div className="border-b border-[var(--border)] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-          Evidence File Inventory & SHA-256 Registry (FR-3.2, FR-4.1)
+      <div className="k-panel overflow-hidden">
+        <div className="k-panel-head">
+          <span className="k-section-eyebrow">Evidence File Registry</span>
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            Read-only ingest · SHA-256 on raw bytes
+          </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-inset)] text-[11px] uppercase text-[var(--text-secondary)]">
+          <table className="k-table">
+            <thead>
               <tr>
-                <th className="px-3 py-2.5">Select</th>
-                <th className="px-3 py-2.5">File Name</th>
-                <th className="px-3 py-2.5">Record Type (Override)</th>
-                <th className="px-3 py-2.5">Size</th>
-                <th className="px-3 py-2.5">SHA-256 (Raw Bytes)</th>
-                <th className="px-3 py-2.5">Rows / Rejected</th>
-                <th className="px-3 py-2.5">Status</th>
-                <th className="px-3 py-2.5 text-right">Action</th>
+                <th className="w-10">Sel</th>
+                <th>File</th>
+                <th>Record Type</th>
+                <th>Size</th>
+                <th>SHA-256</th>
+                <th>Rows</th>
+                <th>Status</th>
+                <th className="text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody>
               {activeCase.files.map((f) => {
                 const canSelect = f.status === "READY" || f.status === "PARSED";
                 return (
-                  <tr key={f.id} className="hover:bg-[var(--surface-hover)]">
-                    <td className="px-3 py-2.5">
+                  <tr key={f.id}>
+                    <td>
                       <Checkbox
                         disabled={!canSelect || role !== "IO"}
                         checked={selectedIds.includes(f.id)}
@@ -193,11 +198,11 @@ export default function EvidenceIntakeView({
                         aria-label={`Select ${f.fileName}`}
                       />
                     </td>
-                    <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">
-                      <div>{f.fileName}</div>
+                    <td>
+                      <div className="font-semibold text-[var(--text-primary)]">{f.fileName}</div>
                       <div className="font-mono text-[10px] text-[var(--text-muted)]">{f.ingestedAt}</div>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       <SearchableSelect
                         size="sm"
                         disabled={role !== "IO"}
@@ -207,52 +212,50 @@ export default function EvidenceIntakeView({
                         aria-label={`Record type for ${f.fileName}`}
                       />
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
+                    <td className="font-mono tabular-nums text-[var(--text-secondary)]">
                       {(f.sizeBytes / 1024).toFixed(2)} KB
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--info)]" title={f.sha256}>
+                    <td className="font-mono text-[11px] text-[var(--info)]" title={f.sha256}>
                       {shortHash(f.sha256)}
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className="font-semibold text-emerald-400">{f.rowsRead}</span>
+                    <td className="font-mono tabular-nums">
+                      <span className="font-semibold text-[var(--ok)]">{f.rowsRead}</span>
                       {f.rowsRejected.length > 0 && (
-                        <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                        <span className="k-badge k-badge-warn ml-2">
                           {f.rowsRejected.length} rejected
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td>
                       {f.status === "PARSED" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                        <span className="k-badge k-badge-ok">
                           <CheckCircle2 className="h-3 w-3" /> Parsed
                         </span>
                       )}
                       {f.status === "READY" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
-                          Awaiting Confirm
-                        </span>
+                        <span className="k-badge k-badge-warn">Awaiting Confirm</span>
                       )}
                       {f.status === "NEEDS_OCR" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-medium text-purple-300">
+                        <span className="k-badge k-badge-violet">
                           <ScanText className="h-3 w-3" /> Needs OCR
                         </span>
                       )}
                       {f.status === "OCR_COMPLETE" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
+                        <span className="k-badge k-badge-info">
                           OCR ({f.ocrConfidence}%)
                         </span>
                       )}
                       {f.status === "UNSUPPORTED" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-medium text-rose-300">
-                          <XCircle className="h-3 w-3" /> Unsupported (Skipped)
+                        <span className="k-badge k-badge-crit">
+                          <XCircle className="h-3 w-3" /> Unsupported
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td className="text-right">
                       <div className="inline-flex items-center gap-1.5">
                         {f.status === "NEEDS_OCR" && role === "IO" && (
                           <Button size="sm" variant="secondary" onClick={() => onRunOcr(f.id)}>
-                            Run Local OCR
+                            Run OCR
                           </Button>
                         )}
                         <Button
@@ -273,20 +276,22 @@ export default function EvidenceIntakeView({
         </div>
       </div>
 
-      {/* Parse Warnings & Rejected Rows Summary (FR-5.6) */}
+      {/* Parse Warnings & Rejected Rows */}
       {(totalRejected > 0 || activeCase.files.some((f) => f.warnings.length > 0)) && (
-        <div className="rounded-lg border border-amber-500/30 bg-[var(--surface)] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
-            <AlertTriangle className="h-4 w-4" />
-            Import Summary — Warnings & Rejected Rows (FR-5.6: Never Discarded Silently)
+        <div className="k-panel overflow-hidden">
+          <div className="k-panel-head">
+            <span className="k-section-eyebrow text-[var(--warn)]">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Import Warnings & Rejected Rows
+            </span>
           </div>
-          <div className="mt-3 space-y-2 text-xs">
+          <div className="space-y-2 p-4 text-xs">
             {activeCase.files.map((f) => (
               <React.Fragment key={f.id}>
                 {f.warnings.map((w, i) => (
                   <div
                     key={`${f.id}-w-${i}`}
-                    className="rounded border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-[var(--text-secondary)]"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-[var(--text-secondary)]"
                   >
                     <span className="font-mono font-semibold text-[var(--info)]">{f.fileName}:</span>{" "}
                     {w}
@@ -295,12 +300,14 @@ export default function EvidenceIntakeView({
                 {f.rowsRejected.map((r, i) => (
                   <div
                     key={`${f.id}-r-${i}`}
-                    className="rounded border border-[var(--warn)]/30 bg-[var(--warn-soft)] px-3 py-2 text-[var(--warn)]"
+                    className="k-callout k-callout-warn"
                   >
-                    <span className="font-mono font-semibold">
-                      {f.fileName} · Row {r.rowNumber}:
-                    </span>{" "}
-                    {r.reason} — <code className="text-[var(--warn)]">{r.rawSnippet}</code>
+                    <span>
+                      <span className="font-mono font-semibold">
+                        {f.fileName} · Row {r.rowNumber}:
+                      </span>{" "}
+                      {r.reason} — <code className="font-mono text-[11px]">{r.rawSnippet}</code>
+                    </span>
                   </div>
                 ))}
               </React.Fragment>
