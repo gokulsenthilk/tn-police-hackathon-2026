@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { formatIstTime } from "@/lib/crypto";
 import { useAppState } from "@/lib/store";
+import { Button } from "@/components/ui";
 
 export function EcommerceView() {
   const { ecommerceRuns, runEcommerceInspection } = useAppState();
@@ -49,18 +50,15 @@ export function EcommerceView() {
             submitting real PII.
           </p>
         </div>
-        <button
-          onClick={() => handleRun("both")}
+        <Button
+          variant="primary"
           disabled={runningStore !== null}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-4 py-2 text-xs font-bold text-[var(--text-primary)]"
+          loading={runningStore === "both"}
+          icon={<Play className="w-4 h-4" />}
+          onClick={() => handleRun("both")}
         >
-          {runningStore === "both" ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Play className="w-4 h-4" />
-          )}
           Run Adaptive Agent 2 on Both Test Stores
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -103,22 +101,20 @@ export function EcommerceView() {
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{store.desc}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--border)]">
-              <button
-                onClick={() => handleRun(store.id)}
+              <Button
+                variant="primary"
+                size="sm"
                 disabled={runningStore !== null}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 px-3 py-1.5 text-xs font-bold text-[var(--accent-fg)]"
+                loading={runningStore === store.id}
+                icon={<Play className="w-3.5 h-3.5" />}
+                onClick={() => handleRun(store.id)}
               >
-                {runningStore === store.id ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Play className="w-3.5 h-3.5" />
-                )}
                 Inspect with Agent 2
-              </button>
+              </Button>
               <Link
                 href={store.path}
                 target="_blank"
-                className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+                className="ui-btn ui-btn-outline ui-btn-sm"
               >
                 Open Live Storefront <ExternalLink className="w-3.5 h-3.5" />
               </Link>

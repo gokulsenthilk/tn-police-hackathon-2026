@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { HashChip, Panel, RiskBadge, ScoreRing, StatusBadge } from "@/components/AppShell";
+import { Button, Checkbox, SearchableSelect, Textarea } from "@/components/ui";
 import type { Complaint, NoticeDraft, TriageRecord } from "@/lib/types";
 
 const CATEGORIES = ["Phishing website","Fake website","Impersonation website","Fake government website","Fake banking/financial website","Fake investment/trading website","Fake loan website","Fake job/recruitment website","Fake e-commerce/shopping website","Fake customer-care/support website","Fake service-provider website","Fake social-media/login page","Malware/malicious download website","Scam/fraud landing page","Gambling/betting-related website","Illegal content website","Fraudulent payment website","Cryptocurrency/virtual-asset scam website","Other cyber-fraud website","Suspicious website – category undetermined","Benign/legitimate website","Requires Further Examination"];
@@ -142,7 +143,7 @@ export default function RecordPage() {
           {record.risk.flags.map((f) => (
             <li key={f.id} className={`rounded-xl border px-3.5 py-3 text-sm transition ${flags.includes(f.id) ? "border-[rgba(52,211,153,.5)] bg-[rgba(52,211,153,.06)]" : f.triggered ? "border-[rgba(251,146,60,.35)] bg-[var(--surface-inset)]" : "border-[rgba(30,58,92,.6)] bg-[var(--surface-inset)]"}`}>
               <label className="flex cursor-pointer items-start gap-2.5">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-400" checked={flags.includes(f.id)} onChange={(e) => setFlags((c) => e.target.checked ? [...c, f.id] : c.filter((id) => id !== f.id))} />
+                <Checkbox className="mt-0.5" checked={flags.includes(f.id)} onChange={(e) => setFlags((c) => e.target.checked ? [...c, f.id] : c.filter((id) => id !== f.id))} />
                 <span className="flex-1"><span className="flex flex-wrap items-center gap-2"><b>{f.name}</b><span className="chip !py-0">{f.category}</span></span>
                   <span className="mt-1 block text-xs leading-relaxed text-[var(--muted)]">{f.explanation}</span>
                   <span className="mt-2 flex items-center gap-2"><span className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--surface-hover)]"><span className="block h-full rounded-full" style={{ width: `${f.weight * 10}%`, background: f.triggered ? "#fb923c" : "#3fd2ea" }} /></span><span className="mono text-[11px] text-[var(--faint)]">weight {f.weight} · {f.triggered ? "triggered" : "not triggered"}</span></span>
@@ -163,15 +164,15 @@ export default function RecordPage() {
           <span className={`rounded-full border px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider ${locked ? "border-[rgba(245,197,66,.5)] bg-[rgba(245,197,66,.1)] text-[var(--med)]" : "border-[rgba(52,211,153,.5)] bg-[rgba(52,211,153,.12)] text-[var(--ok)]"}`}>{record.review.verification}</span>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-[var(--faint)]">Officer decision<select value={decision} onChange={(e) => setDecision(e.target.value)} className="input mt-1.5"><option value="accept">Accept AI classification</option><option value="reject">Reject AI classification</option><option value="override">Override / select another category</option><option value="further">Requires Further Examination</option><option value="benign">Benign / False Positive</option></select></label>
-          <label className="text-xs font-bold uppercase tracking-wider text-[var(--faint)]">Final category<select value={category} onChange={(e) => setCategory(e.target.value)} className="input mt-1.5">{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label className="text-xs font-bold uppercase tracking-wider text-[var(--faint)]">Officer decision<div className="mt-1.5"><SearchableSelect value={decision} onChange={setDecision} options={[{ value: "accept", label: "Accept AI classification" }, { value: "reject", label: "Reject AI classification" }, { value: "override", label: "Override / select another category" }, { value: "further", label: "Requires Further Examination" }, { value: "benign", label: "Benign / False Positive" }]} aria-label="Officer decision" /></div></label>
+          <label className="text-xs font-bold uppercase tracking-wider text-[var(--faint)]">Final category<div className="mt-1.5"><SearchableSelect value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c, label: c }))} aria-label="Final category" /></div></label>
         </div>
-        <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Officer remarks — grounds observed, evidence relied upon, reasons for override…" className="input mt-3 min-h-24" />
+        <Textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Officer remarks — grounds observed, evidence relied upon, reasons for override…" className="mt-3 min-h-24" />
         <p className="mt-2 text-xs text-[var(--muted)]">{flags.length} risk flag(s) confirmed above · these are recorded with your verification in the audit log.</p>
         <div className="mt-4 flex flex-wrap gap-2.5">
-          <button onClick={() => void verify(false)} className="btn-ghost">Save review</button>
-          <button onClick={() => void verify(true)} className="btn-primary">✓ Confirm verification</button>
-          <button disabled={locked} onClick={() => void draftNotice()} className={locked ? "btn-ghost" : "btn-primary"}>{locked ? "🔒 Draft Section 79(3)(b) Notice — locked" : "📄 Draft Section 79(3)(b) Notice"}</button>
+          <Button variant="outline" onClick={() => void verify(false)}>Save review</Button>
+          <Button variant="primary" onClick={() => void verify(true)}>✓ Confirm verification</Button>
+          <Button variant={locked ? "outline" : "primary"} disabled={locked} onClick={() => void draftNotice()}>{locked ? "🔒 Draft Section 79(3)(b) Notice — locked" : "📄 Draft Section 79(3)(b) Notice"}</Button>
           {data.notice && !locked && <Link href={`/notices/${encodeURIComponent(record.id)}`} className="btn-ghost">View drafted notice →</Link>}
         </div>
         {message && <p className="mt-4 rounded-xl border border-[rgba(63,210,234,.4)] bg-[rgba(63,210,234,.08)] px-3.5 py-2.5 text-sm text-[var(--cyan)]">{message}</p>}

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { shortHash } from "@/lib/crypto";
 import { AuditLogEntry, InvestigationCase, OllamaConfig, UserRole } from "@/lib/types";
+import { Button, Input, Switch } from "@/components/ui";
 
 interface Props {
   auditLog: AuditLogEntry[];
@@ -98,50 +99,47 @@ export default function AuditGovernanceView({
                 <span className="font-semibold text-[var(--text-primary)]">
                   Optional Local Ollama LLM (127.0.0.1 Only)
                 </span>
-                <label className="inline-flex cursor-pointer items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={ollamaConfig.enabled}
-                    onChange={(e) =>
-                      onUpdateOllama({ ...ollamaConfig, enabled: e.target.checked })
-                    }
-                    className="h-4 w-4 accent-[var(--accent)]"
-                  />
-                  <span className="text-[11px] text-[var(--text-secondary)]">
-                    {ollamaConfig.enabled ? "Enabled" : "Disabled (Deterministic Default)"}
-                  </span>
-                </label>
+                <Switch
+                  checked={ollamaConfig.enabled}
+                  onChange={(e) =>
+                    onUpdateOllama({ ...ollamaConfig, enabled: e.target.checked })
+                  }
+                  label={ollamaConfig.enabled ? "Enabled" : "Disabled (Deterministic Default)"}
+                />
               </div>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <input
+                <Input
                   type="text"
+                  fieldSize="sm"
                   value={ollamaConfig.endpoint}
                   onChange={(e) =>
                     onUpdateOllama({ ...ollamaConfig, endpoint: e.target.value })
                   }
-                  className="rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-primary)]"
+                  className="font-mono"
                   placeholder="http://127.0.0.1:11434"
                 />
-                <input
+                <Input
                   type="text"
+                  fieldSize="sm"
                   value={ollamaConfig.modelName}
                   onChange={(e) =>
                     onUpdateOllama({ ...ollamaConfig, modelName: e.target.value })
                   }
-                  className="rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-primary)]"
+                  className="font-mono"
                   placeholder="qwen2.5:7b-instruct-q4_K_M"
                 />
               </div>
               <div className="mt-2 flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  variant="outline"
                   disabled={pinging}
+                  loading={pinging}
+                  icon={<RefreshCw className="h-3 w-3" />}
                   onClick={testOllama}
-                  className="inline-flex items-center gap-1.5 rounded border border-[var(--info)] bg-[var(--info-soft)] px-3 py-1 text-[11px] font-medium text-[var(--info)] hover:bg-[var(--info-soft)]"
                 >
-                  <RefreshCw className={`h-3 w-3 ${pinging ? "animate-spin" : ""}`} />
                   Ping Local Ollama
-                </button>
+                </Button>
                 {pingStatus && <span className="text-[11px] text-[var(--text-secondary)]">{pingStatus}</span>}
               </div>
             </div>
@@ -163,30 +161,30 @@ export default function AuditGovernanceView({
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Button
+              variant="primary"
               disabled={role !== "ADMIN"}
+              icon={<Download className="h-3.5 w-3.5" />}
               onClick={() => onExportAudit("json")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Download className="h-3.5 w-3.5" /> Export Audit Log (JSON)
-            </button>
-            <button
-              type="button"
+              Export Audit Log (JSON)
+            </Button>
+            <Button
+              variant="outline"
               disabled={role !== "ADMIN"}
+              icon={<Download className="h-3.5 w-3.5" />}
               onClick={() => onExportAudit("csv")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-brass-500/50 bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Download className="h-3.5 w-3.5" /> Export Audit Log (CSV)
-            </button>
-            <button
-              type="button"
+              Export Audit Log (CSV)
+            </Button>
+            <Button
+              variant="secondary"
               disabled={role !== "ADMIN"}
+              icon={<Lock className="h-3.5 w-3.5" />}
               onClick={onExportAnonymizedCase}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--info)] bg-[var(--info-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--info)] hover:bg-[var(--info-soft)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Lock className="h-3.5 w-3.5" /> Export Anonymized Case ({activeCase.crimeNumber})
-            </button>
+              Export Anonymized Case ({activeCase.crimeNumber})
+            </Button>
           </div>
           {role !== "ADMIN" && (
             <p className="mt-2.5 text-[11px] text-amber-300">

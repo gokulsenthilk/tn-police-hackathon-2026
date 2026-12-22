@@ -12,6 +12,7 @@ import {
   Square,
   StickyNote,
 } from "lucide-react";
+import { Button, ButtonGroup, Input, SearchableSelect } from "@/components/ui";
 import { deriveLegalProvisions } from "@/lib/analytics";
 import { buildPrintableHtml } from "@/lib/docGenerator";
 import { shortHash } from "@/lib/crypto";
@@ -251,34 +252,36 @@ export default function CoWorkDocsView({
               Case Memory Notes · Isolated to {activeCase.crimeNumber} (FR-11.3)
             </div>
             <div className="mt-3 flex gap-2">
-              <select
+              <SearchableSelect
+                fullWidth={false}
+                className="w-[148px]"
                 value={noteTag}
-                onChange={(e) => setNoteTag(e.target.value as CaseMemoryNote["tag"])}
-                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
-              >
-                <option value="LEAD">LEAD</option>
-                <option value="VERIFIED">VERIFIED</option>
-                <option value="GAP">GAP</option>
-                <option value="SUPERVISOR_NOTE">SUPERVISOR</option>
-              </select>
-              <input
+                onChange={setNoteTag}
+                options={[
+                  { value: "LEAD", label: "LEAD" },
+                  { value: "VERIFIED", label: "VERIFIED" },
+                  { value: "GAP", label: "GAP" },
+                  { value: "SUPERVISOR_NOTE", label: "SUPERVISOR" },
+                ]}
+                aria-label="Note tag"
+              />
+              <Input
                 type="text"
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Add case-specific investigative note..."
-                className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="flex-1"
               />
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 disabled={role !== "IO" || !noteText.trim()}
                 onClick={() => {
                   onAddMemoryNote(noteText.trim(), noteTag);
                   setNoteText("");
                 }}
-                className="rounded-lg bg-[var(--info)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fg)] hover:opacity-90 disabled:opacity-40"
               >
                 Save
-              </button>
+              </Button>
             </div>
             <div className="mt-3 max-h-44 space-y-2 overflow-y-auto">
               {memoryNotes.length === 0 ? (
@@ -337,78 +340,81 @@ export default function CoWorkDocsView({
         <form onSubmit={handleGenerate} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Document Type</label>
-            <select
-              value={docType}
-              onChange={(e) => setDocType(e.target.value as DocTemplateType)}
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
-            >
-              <option value="INVESTIGATION_REPORT">Investigation Summary Report (FR-4.3)</option>
-              <option value="TELECOM_NOTICE_94_BNSS">Section 94 BNSS Telecom Notice</option>
-              <option value="BANK_FREEZE_NOTICE_94_BNSS">Section 94/106 BNSS Bank Freeze</option>
-              <option value="EMAIL_DRAFT">Official Email Draft (Plain Text)</option>
-            </select>
+            <div className="mt-1">
+              <SearchableSelect
+                value={docType}
+                onChange={setDocType}
+                options={[
+                  { value: "INVESTIGATION_REPORT", label: "Investigation Summary Report (FR-4.3)" },
+                  { value: "TELECOM_NOTICE_94_BNSS", label: "Section 94 BNSS Telecom Notice" },
+                  { value: "BANK_FREEZE_NOTICE_94_BNSS", label: "Section 94/106 BNSS Bank Freeze" },
+                  { value: "EMAIL_DRAFT", label: "Official Email Draft (Plain Text)" },
+                ]}
+                aria-label="Document Type"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
               Recipient Nodal Officer / Org
             </label>
-            <input
+            <Input
               type="text"
               value={recipientOrg}
               onChange={(e) => setRecipientOrg(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
             <label className="block text-[11px] font-medium text-[var(--text-secondary)]">
               Target Mobile / Account / UPI
             </label>
-            <input
+            <Input
               type="text"
               value={targetEntity}
               onChange={(e) => setTargetEntity(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
+              className="mt-1"
             />
           </div>
           <div>
             <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Date Range</label>
-            <input
+            <Input
               type="text"
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--text-primary)]"
+              className="mt-1"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-4">
-            <button
+            <Button
               type="submit"
+              variant="primary"
               disabled={role !== "IO"}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-40"
+              icon={<FileText className="h-4 w-4" />}
             >
-              <FileText className="h-4 w-4" />
               Generate Versioned DRAFT Document
-            </button>
+            </Button>
 
             <div className="ml-auto flex items-center gap-2">
-              <input
+              <Input
                 type="text"
                 value={customTplName}
                 onChange={(e) => setCustomTplName(e.target.value)}
                 placeholder="Save current format as reusable template (FR-12.2)..."
-                className="w-64 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                className="w-64"
               />
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 disabled={role !== "IO" || !customTplName.trim()}
+                icon={<BookMarked className="h-3.5 w-3.5" />}
                 onClick={() => {
                   onSaveTemplate(customTplName.trim(), docType, `Custom ${docType} template`);
                   setCustomTplName("");
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40"
               >
-                <BookMarked className="h-3.5 w-3.5" /> Save Template
-              </button>
+                Save Template
+              </Button>
             </div>
           </div>
         </form>
@@ -442,41 +448,44 @@ export default function CoWorkDocsView({
                     SHA-256: {shortHash(d.sha256)} · By: {d.author} · {d.createdAt}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
+                <ButtonGroup>
+                  <Button
+                    size="sm"
+                    variant="ghost"
                     onClick={() => setPreviewDoc(previewDoc?.id === d.id ? null : d)}
-                    className="rounded border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent)]"
                   >
                     {previewDoc?.id === d.id ? "Hide Preview" : "Preview"}
-                  </button>
+                  </Button>
                   {d.format === "EMAIL_PLAIN_TEXT" ? (
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<Download className="h-3 w-3" />}
                       onClick={() => downloadDoc(d, "txt")}
-                      className="inline-flex items-center gap-1 rounded border border-[var(--info)] bg-[var(--info-soft)] px-2.5 py-1 text-[11px] text-[var(--info)] hover:bg-[var(--info-soft)]"
                     >
-                      <Download className="h-3 w-3" /> .TXT
-                    </button>
+                      .TXT
+                    </Button>
                   ) : (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Download className="h-3 w-3" />}
                         onClick={() => downloadDoc(d, "doc")}
-                        className="inline-flex items-center gap-1 rounded border border-[var(--info)] bg-[var(--info-soft)] px-2.5 py-1 text-[11px] text-[var(--info)] hover:bg-[var(--info-soft)]"
                       >
-                        <Download className="h-3 w-3" /> .DOC
-                      </button>
-                      <button
-                        type="button"
+                        .DOC
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        icon={<Printer className="h-3 w-3" />}
                         onClick={() => openPrintView(d)}
-                        className="inline-flex items-center gap-1 rounded border border-brass-500/50 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                       >
-                        <Printer className="h-3 w-3" /> Print / PDF
-                      </button>
+                        Print / PDF
+                      </Button>
                     </>
                   )}
-                </div>
+                </ButtonGroup>
               </div>
             ))}
           </div>

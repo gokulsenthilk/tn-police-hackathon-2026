@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EmptyState, PageHeader, Panel } from "@/components/AppShell";
+import { Button } from "@/components/ui";
 interface AlertItem { id: string; change: string; severity: string; }
 interface Target { domain: string; status: string; ip: string; upiIds: string[]; checks: number; alerts: AlertItem[]; }
 
@@ -22,7 +23,7 @@ export default function MonitoringPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className={`live-dot ${t.alerts.length ? "!bg-[#fb923c]" : ""}`} />
                 <div className="min-w-0 flex-1"><p className="break-all font-extrabold">{t.domain}</p><p className="mono mt-0.5 text-[11px] text-[var(--muted)]">{t.status} · IP {t.ip} · UPI {t.upiIds.join(", ") || "none"} · {t.checks} check{t.checks === 1 ? "" : "s"}</p></div>
-                <button disabled={busy === t.domain} onClick={() => void recheck(t.domain)} className="btn-ghost !py-2 !text-xs">{busy === t.domain ? "Checking…" : "↻ Re-check now"}</button>
+                <Button variant="outline" size="sm" disabled={busy === t.domain} loading={busy === t.domain} onClick={() => void recheck(t.domain)}>{busy === t.domain ? "Checking…" : "↻ Re-check now"}</Button>
               </div>
               {t.alerts.length > 0 && <ul className="mt-3 space-y-1.5">{t.alerts.map((a) => <li key={a.id} className={`flex gap-2.5 rounded-xl px-3.5 py-2.5 text-sm ${a.severity === "critical" ? "border border-[rgba(251,77,94,.4)] bg-[rgba(251,77,94,.08)] text-[var(--crit)]" : "border border-[rgba(245,197,66,.35)] bg-[rgba(245,197,66,.06)] text-[var(--med)]"}`}><span>{a.severity === "critical" ? "⛔" : "⚠"}</span>{a.change}</li>)}</ul>}
             </div>))}

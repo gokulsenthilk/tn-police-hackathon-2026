@@ -12,6 +12,7 @@ import {
 import { formatIstTime } from "@/lib/crypto";
 import { useAppState } from "@/lib/store";
 import { VerificationState } from "@/lib/types";
+import { Button, ButtonGroup, Input, SearchableSelect } from "@/components/ui";
 
 export function ProfilesView() {
   const { profiles, indicators, updateProfileRemarks, exportEvidencePackage } = useAppState();
@@ -49,26 +50,17 @@ export function ProfilesView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => handleExport("html")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] px-3.5 py-2 text-xs font-bold text-[var(--accent-fg)]"
-          >
-            <Download className="w-3.5 h-3.5" /> Export DRAFT HTML Dossier
-          </button>
-          <button
-            onClick={() => handleExport("json")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
-          >
-            <FileCode2 className="w-3.5 h-3.5 text-cyan-400" /> JSON Bundle
-          </button>
-          <button
-            onClick={() => handleExport("csv")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-hover)] hover:bg-[var(--surface-hover)] border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" /> CSV Indicators
-          </button>
-        </div>
+        <ButtonGroup>
+          <Button variant="primary" icon={<Download className="w-3.5 h-3.5" />} onClick={() => handleExport("html")}>
+            Export DRAFT HTML Dossier
+          </Button>
+          <Button variant="ghost" icon={<FileCode2 className="w-3.5 h-3.5" />} onClick={() => handleExport("json")}>
+            JSON Bundle
+          </Button>
+          <Button variant="ghost" icon={<FileSpreadsheet className="w-3.5 h-3.5" />} onClick={() => handleExport("csv")}>
+            CSV Indicators
+          </Button>
+        </ButtonGroup>
       </div>
 
       {lastExport && (
@@ -244,27 +236,27 @@ export function ProfilesView() {
             Investigator Verification &amp; Remarks
           </div>
           <div className="flex flex-wrap gap-3">
-            <select
+            <SearchableSelect
+              fullWidth={false}
+              className="min-w-[240px]"
               value={statusDraft}
-              onChange={(e) => setStatusDraft(e.target.value as VerificationState)}
-              className="rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)]"
-            >
-              <option value="Pending">Pending Verification</option>
-              <option value="Accepted">Accepted as Investigative Lead</option>
-              <option value="Rejected">Rejected / False Positive</option>
-            </select>
-            <input
+              onChange={setStatusDraft}
+              options={[
+                { value: "Pending", label: "Pending Verification" },
+                { value: "Accepted", label: "Accepted as Investigative Lead" },
+                { value: "Rejected", label: "Rejected / False Positive" },
+              ]}
+              aria-label="Verification status"
+            />
+            <Input
               type="text"
               value={remarksDraft}
               onChange={(e) => setRemarksDraft(e.target.value)}
-              className="flex-1 min-w-[240px] rounded-md bg-[var(--bg)] border border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-primary)]"
+              className="flex-1 min-w-[240px]"
             />
-            <button
-              onClick={() => updateProfileRemarks(profile.id, statusDraft, remarksDraft)}
-              className="rounded-md bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-semibold text-[var(--text-primary)]"
-            >
+            <Button variant="primary" onClick={() => updateProfileRemarks(profile.id, statusDraft, remarksDraft)}>
               Save Verification
-            </button>
+            </Button>
           </div>
         </div>
       </div>

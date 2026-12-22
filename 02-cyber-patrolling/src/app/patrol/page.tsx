@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState, PageHeader, Panel } from "@/components/AppShell";
+import { Button } from "@/components/ui";
 
 interface PatrolEvent { id: string; at: string; agent: string; level: string; message: string; }
 
@@ -50,7 +51,7 @@ export default function PatrolPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Step 02 · Live agentic patrol" title="Live agentic patrol pipeline" description="The Orchestrator delegates to six specialist agents. Inspection is a passive sandbox simulation — deterministic SHA-256 evidence, no live-site interaction."
-        action={<button disabled={running} onClick={() => void run()} className="btn-primary !px-5 !py-3 !text-base">{running ? <><span className="blink">●</span> Patrol running…</> : "▶ Run Agentic Patrol"}</button>} />
+        action={<Button variant="primary" size="lg" disabled={running} loading={running} onClick={() => void run()}>{running ? "Patrol running…" : "▶ Run Agentic Patrol"}</Button>} />
 
       {/* Agent flow */}
       <Panel title="Orchestrator → specialist agents" subtitle={running ? "Live — agents are working the batch now." : done ? "Patrol complete. Every agent has reported." : "Idle — run the patrol to watch delegation in real time."}

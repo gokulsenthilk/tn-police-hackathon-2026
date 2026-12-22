@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { EmptyState, HashChip, PageHeader, Panel } from "@/components/AppShell";
+import { Button } from "@/components/ui";
 
 interface Batch { filename: string; fileSha256: string; ingestedAt: string; source: string; accepted: Array<{ complaintId: string; district: string; category: string; crimeAdditionalInfo: string; amountInr: number }>; rejected: Array<{ rowNumber: number; reason: string }>; duplicates: Array<{ rowNumber: number; complaintId: string; reason: string }>; }
 
@@ -20,7 +21,7 @@ export default function IntakePage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Synthetic TN batch" subtitle="Fourteen labelled complaints: fake investments, look-alike bank & government portals, UPI / QR mule checkouts, task & job scams.">
           <div className="flex flex-wrap gap-2">{["Fake investment", "Look-alike bank", "Govt portal clone", "UPI / QR mule", "Task & job scam"].map((t) => <span key={t} className="chip">{t}</span>)}</div>
-          <button disabled={busy} onClick={() => void loadSample()} className="btn-primary mt-5">{busy ? "Loading…" : "▤ Load synthetic NCRP batch"}</button>
+          <Button variant="primary" className="mt-5" disabled={busy} loading={busy} onClick={() => void loadSample()}>{busy ? "Loading…" : "▤ Load synthetic NCRP batch"}</Button>
         </Panel>
 
         <Panel title="Upload CSV / XLSX" subtitle="Download the demo file to exercise hashing, a duplicate Complaint ID, a rejected empty row, and one extra uploaded complaint. Max 2 MB.">
@@ -30,7 +31,7 @@ export default function IntakePage() {
             <p className="mt-2 text-sm font-bold">Drop your NCRP export here</p>
             <p className="mt-1 text-xs text-[var(--muted)]">or</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2.5">
-              <button className="btn-ghost !py-2" onClick={() => fileRef.current?.click()}>{busy ? "Processing…" : "Choose file"}</button>
+              <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? "Processing…" : "Choose file"}</Button>
               <a href="/api/intake/template" className="btn-ghost !py-2">↓ Download demo CSV</a>
             </div>
             <input ref={fileRef} type="file" accept=".csv,.xlsx,text/csv" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
