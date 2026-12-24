@@ -3,8 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase,
+  Building2,
+  Calendar,
   ChevronLeft,
   ChevronRight,
+  Clock,
   FileSearch,
   FolderOpen,
   GitBranch,
@@ -13,10 +16,12 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  Monitor,
   Plus,
   Shield,
   ShieldCheck,
   Sparkles,
+  User,
   X,
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
@@ -850,81 +855,107 @@ export default function KavalInvestigatorApp() {
     return (
       <div className="flex min-h-screen flex-col bg-[var(--bg)]">
         <div className="demo-bar">
-          <span className="font-semibold">OFFLINE DEMO · Synthetic Case Data · AI Output is Decision Support Only · Local Loopback 127.0.0.1:3001</span>
-          <ThemeToggle />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="topbar-badge">
+              <span className="live-dot" />
+              OFFLINE DEMO
+            </span>
+            <span className="hidden text-[11px] font-medium text-[var(--topbar-fg)] sm:inline">
+              Synthetic Case Data
+            </span>
+            <span className="topbar-sep hidden sm:inline-block" />
+            <span className="hidden items-center gap-1.5 text-[11px] text-[var(--topbar-muted)] md:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--topbar-ok)]" />
+              AI Output is Decision Support Only
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="topbar-pill hidden font-mono text-[10px] text-[var(--topbar-muted)] sm:inline-flex">
+              <Monitor className="h-3 w-3 text-[var(--topbar-fg)]" />
+              127.0.0.1:3001
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
-        <div className="flex flex-1 items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--surface)] p-7 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]">
-                <Shield className="h-6 w-6" />
-              </div>
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-[var(--accent)]">
-                  Tamil Nadu Police · Cyber Crime Wing
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="k-panel w-full max-w-[440px] overflow-hidden shadow-[var(--shadow-lg)]">
+            <div className="border-b border-[var(--border)] bg-[var(--surface-inset)] px-7 py-6">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <Shield className="h-5 w-5" />
                 </div>
-                <h1 className="text-xl font-bold text-[var(--text-primary)]">Kaval AI Investigator</h1>
+                <div>
+                  <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                    Tamil Nadu Police · Cyber Crime Wing
+                  </div>
+                  <h1 className="mt-0.5 text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                    Kaval AI Investigator
+                  </h1>
+                </div>
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Offline investigation workstation for digital evidence analysis, link correlation, and case drafting. Sign in with your officer credentials.
+              </p>
             </div>
-            <p className="mt-3 text-xs text-[var(--text-secondary)]">
-              Track 1: Offline Agentic AI Investigation Chat & CoWork System (FR-1.1 – FR-15.12).
-              Sign in with your Investigating Officer or Administrator credentials.
-            </p>
 
-            <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Username</label>
-                <Input
-                  type="text"
-                  value={loginUsername}
-                  onChange={(e) => setLoginUsername(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-medium text-[var(--text-secondary)]">Password</label>
-                <Input
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              {loginError && (
-                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                  {loginError}
+            <div className="p-7">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Username</label>
+                  <Input
+                    type="text"
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    className="mt-1.5"
+                  />
                 </div>
-              )}
-              <Button type="submit" variant="primary" fullWidth>
-                Authenticate & Launch Workstation
-              </Button>
-            </form>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Password</label>
+                  <Input
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    className="mt-1.5"
+                  />
+                </div>
+                {loginError && (
+                  <div className="k-callout k-callout-crit">
+                    <span>{loginError}</span>
+                  </div>
+                )}
+                <Button type="submit" variant="primary" size="lg" fullWidth>
+                  Sign In to Workstation
+                </Button>
+              </form>
 
-            <div className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-[11px] text-[var(--text-secondary)]">
-              <div className="font-semibold text-[var(--text-secondary)]">Quick-Fill Demo Accounts:</div>
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginUsername("io.karthik");
-                    setLoginPassword("tnpolice@2026");
-                  }}
-                  className="flex-1 rounded border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 py-1.5 text-left text-[var(--accent)] hover:bg-[var(--accent-soft)]"
-                >
-                  <div className="font-semibold">IO Role</div>
-                  <div className="font-mono text-[10px]">io.karthik</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLoginUsername("admin.meena");
-                    setLoginPassword("admin@2026");
-                  }}
-                  className="flex-1 rounded border border-purple-500/40 bg-purple-500/10 px-2 py-1.5 text-left text-purple-300 hover:bg-purple-500/20"
-                >
-                  <div className="font-semibold">Admin Role</div>
-                  <div className="font-mono text-[10px]">admin.meena</div>
-                </button>
+              <div className="mt-6 border-t border-[var(--border)] pt-5">
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                  Demo Credentials
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginUsername("io.karthik");
+                      setLoginPassword("tnpolice@2026");
+                    }}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <div className="text-[11px] font-semibold text-[var(--text-primary)]">Investigating Officer</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-[var(--accent)]">io.karthik</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginUsername("admin.meena");
+                      setLoginPassword("admin@2026");
+                    }}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <div className="text-[11px] font-semibold text-[var(--text-primary)]">System Admin</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">admin.meena</div>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -936,23 +967,24 @@ export default function KavalInvestigatorApp() {
   // ==================== APPLICATION LOCK SCREEN (FR-1.4) ====================
   if (isLocked) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-4">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-6">
         <div className="absolute right-4 top-4"><ThemeToggle /></div>
-        <div className="w-full max-w-sm rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-[var(--shadow-lg)]">
-          <Lock className="mx-auto h-10 w-10 text-[var(--accent)]" />
-          <h2 className="mt-3 text-lg font-bold text-[var(--text-primary)]">Workstation Locked (FR-1.4)</h2>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Session for <strong>{user.displayName}</strong> is locked. Re-enter password to resume
-            case access.
+        <div className="k-panel w-full max-w-sm p-7 text-center shadow-[var(--shadow-lg)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Lock className="h-5 w-5" />
+          </div>
+          <h2 className="mt-4 text-base font-bold text-[var(--text-primary)]">Workstation Locked</h2>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            Session for <strong className="text-[var(--text-primary)]">{user.displayName}</strong> is locked. Re-enter your password to resume.
           </p>
-          <form onSubmit={handleUnlock} className="mt-4 space-y-3">
+          <form onSubmit={handleUnlock} className="mt-5 space-y-3">
             <Input
               type="password"
               value={unlockPassword}
               onChange={(e) => setUnlockPassword(e.target.value)}
-              placeholder="Enter password..."
+              placeholder="Enter password"
             />
-            {unlockError && <div className="text-xs text-rose-400">{unlockError}</div>}
+            {unlockError && <div className="text-xs font-medium text-[var(--crit)]">{unlockError}</div>}
             <Button type="submit" variant="primary" fullWidth>
               Unlock Session
             </Button>
@@ -969,96 +1001,216 @@ export default function KavalInvestigatorApp() {
         ?.files.find((f) => f.fileName === inspectedCitation.fileName) || null
     : inspectedFile;
 
-  return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
-      <div className="demo-bar sticky top-0 z-30">
-        <div className="flex items-center gap-2 font-semibold">
-          <button type="button" className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] lg:hidden" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation">
-            <Menu className="h-4 w-4" />
-          </button>
-          <ShieldCheck className="h-3.5 w-3.5 text-[var(--ok)]" />
-          <span>OFFLINE DEMO · Synthetic Case Data · AI Output is Decision Support Only</span>
-        </div>
-        <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--text-secondary)]">
-          <span>{WORKSTATION_ID}</span>
-          <span className="text-[var(--info)]">{istClock}</span>
-        </div>
-      </div>
+  const workspaceNavItems = [
+    { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
+    { id: "EVIDENCE", label: "Evidence Intake", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
+    { id: "ANALYTICS", label: "Graph & Timeline", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
+    { id: "COWORK", label: "CoWork & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
+    { id: "AUDIT", label: "Audit & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
+  ] as const;
 
-      <div className="flex flex-1">
-        {mobileNavOpen && <button aria-label="Close menu" className="fixed inset-0 z-40 bg-[var(--overlay)] lg:hidden" onClick={() => setMobileNavOpen(false)} />}
-        <aside className={`sidebar ${navCollapsed ? "collapsed" : ""} ${mobileNavOpen ? "mobile-open" : ""} lg:sticky lg:top-[33px] lg:h-[calc(100vh-33px)]`}>
-          <div className="sidebar-head flex items-center gap-2.5 border-b border-[var(--border)] px-3 py-3.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Shield className="h-4 w-4" />
-            </div>
-            <div className="brand-copy min-w-0 flex-1">
-              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-                TN Police · CCW
-              </div>
-              <div className="text-sm font-semibold leading-tight text-[var(--text-primary)]">Kaval Investigator</div>
-            </div>
-            <button type="button" className="hidden rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:inline-flex" onClick={toggleNavCollapsed} aria-label={navCollapsed ? "Expand navigation" : "Collapse navigation"}>
-              {navCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-            </button>
-            <button type="button" className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:hidden" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation">
-              <X className="h-4 w-4" />
-            </button>
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)] lg:h-screen lg:overflow-hidden">
+      {/* ==================== FIXED TOP NAVIGATION SHELL ==================== */}
+      <div className="sticky top-0 z-30">
+        {/* System Utility Bar */}
+        <div className="demo-bar">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="topbar-badge">
+              <span className="live-dot" />
+              OFFLINE DEMO
+            </span>
+            <span className="hidden text-[11px] font-medium text-[var(--topbar-fg)] sm:inline">
+              Synthetic Case Data
+            </span>
+            <span className="topbar-sep hidden md:inline-block" />
+            <span className="hidden items-center gap-1.5 text-[11px] text-[var(--topbar-muted)] md:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--topbar-ok)]" />
+              AI Output is Decision Support Only
+            </span>
           </div>
 
-          <nav className="space-y-0.5 border-b border-[var(--border)] p-2">
-            <p className="nav-group-label px-2 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">Workspace</p>
-            {(
-              [
-                { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
-                { id: "EVIDENCE", label: "Evidence Intake & Hash", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
-                { id: "ANALYTICS", label: "Graph, Timeline & Flow", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
-                { id: "COWORK", label: "CoWork, Legal & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
-                { id: "AUDIT", label: "Audit Log & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
-              ] as const
-            ).map((item) => {
+          <div className="flex items-center gap-2.5 font-mono text-[11px]">
+            <div className="topbar-pill" title="Air-gapped local workstation">
+              <Monitor className="h-3 w-3 text-[var(--topbar-muted)]" />
+              <span className="font-semibold text-[var(--topbar-fg)]">TN-CCPS-WS-01</span>
+              <span className="hidden text-[10px] text-[var(--topbar-muted)] sm:inline">127.0.0.1</span>
+            </div>
+            <span className="topbar-sep hidden sm:inline-block" />
+            <div className="flex items-center gap-1.5 tabular-nums text-[var(--topbar-clock)]">
+              <Clock className="h-3 w-3 opacity-80" />
+              <span className="font-medium">{istClock || "—"}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Fixed Primary Top Navbar with Brand + Workspace Tabs + Session Controls */}
+        <div className="k-topnav">
+          {/* Left: Mobile Drawer Button + Brand */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              className="rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] lg:hidden"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open cases sidebar"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Shield className="h-4 w-4" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-[9.5px] font-bold uppercase tracking-[0.15em] text-[var(--accent)]">
+                TN Police · CCW
+              </div>
+              <div className="text-[13px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                Kaval Investigator
+              </div>
+            </div>
+          </div>
+
+          {/* Center: Fixed Horizontal Workspace Tabs */}
+          <nav className="k-topnav-tabs" aria-label="Workspace navigation">
+            {workspaceNavItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  data-tip={item.label}
-                  onClick={() => { setActiveTab(item.id); setMobileNavOpen(false); }}
-                  className={`nav-item ${active ? "active" : ""}`}
+                  title={`${item.label} · ${item.ta}`}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`k-topnav-tab ${active ? "active" : ""}`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <div className="nav-label min-w-0">
-                    <div className="text-[13px] font-semibold">{item.label}</div>
-                    <div className="text-[10px] text-[var(--text-muted)]">{item.ta}</div>
-                  </div>
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="case-copy flex-1 overflow-y-auto p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                <Briefcase className="h-3.5 w-3.5" /> Cases ({cases.length})
+          {/* Right: Role Switcher, Theme, Lock & Sign Out */}
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden md:block">
+              <SegmentedControl
+                ariaLabel="Active role"
+                size="sm"
+                value={user.role}
+                onChange={handleRoleSwitch}
+                options={[
+                  { value: "IO", label: "IO" },
+                  { value: "ADMIN", label: "Admin" },
+                ]}
+              />
+            </div>
+
+            <ThemeToggle compact />
+
+            <span className="hidden h-5 w-px bg-[var(--border)] sm:inline-block" />
+
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<Lock className="h-3.5 w-3.5" />}
+              title="Lock Workstation"
+              onClick={() => {
+                setIsLocked(true);
+                appendAudit({
+                  action: "SCREEN_LOCK",
+                  details: "Officer manually locked application screen (FR-1.4).",
+                });
+              }}
+            >
+              <span className="hidden xl:inline">Lock</span>
+            </Button>
+            <Button
+              variant="icon"
+              size="sm"
+              aria-label="Log out"
+              title="Sign out"
+              onClick={() => {
+                appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
+                setUser(null);
+              }}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== BODY: LEFT CASES SIDEBAR + MAIN WORKSPACE ==================== */}
+      <div className="flex min-h-0 flex-1">
+        {mobileNavOpen && (
+          <button
+            aria-label="Close cases drawer"
+            className="fixed inset-0 z-40 bg-[var(--overlay)] lg:hidden"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
+
+        <aside
+          className={`sidebar ${navCollapsed ? "collapsed" : ""} ${
+            mobileNavOpen ? "mobile-open" : ""
+          } lg:sticky lg:top-[var(--topnav-total-h)] lg:h-[calc(100vh-var(--topnav-total-h))]`}
+        >
+          {/* Left Navbar Header: Cases */}
+          <div className="sidebar-head flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-3">
+            <div className="brand-copy flex min-w-0 items-center gap-2">
+              <Briefcase className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+                Cases
               </span>
-              {user.role === "IO" && (
+              <span className="k-badge font-mono !px-1.5 !py-0 !text-[10px]">
+                {cases.length}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              {user.role === "IO" && !navCollapsed && (
                 <button
                   type="button"
                   onClick={() => setShowNewCaseModal(true)}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--accent)] transition hover:opacity-85"
                 >
                   <Plus className="h-3 w-3" /> New
                 </button>
               )}
+              <button
+                type="button"
+                className="hidden rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:inline-flex"
+                onClick={toggleNavCollapsed}
+                aria-label={navCollapsed ? "Expand cases sidebar" : "Collapse cases sidebar"}
+                title={navCollapsed ? "Expand cases" : "Collapse cases"}
+              >
+                {navCollapsed ? (
+                  <ChevronRight className="h-4 w-4" />
+                ) : (
+                  <ChevronLeft className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:hidden"
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close cases sidebar"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="space-y-1.5">
+          </div>
+
+          {/* Cases List (Expanded vs Collapsed) */}
+          {navCollapsed ? (
+            <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">
               {cases.map((c) => {
                 const isAct = c.id === activeCase.id;
+                const shortNo = c.crimeNumber.replace(/Cr\.\s*No\.\s*/i, "").split("/")[0] || "C";
                 return (
                   <button
                     key={c.id}
                     type="button"
+                    data-tip={`${c.crimeNumber} — ${c.title}`}
                     onClick={() => {
                       setActiveCaseId(c.id);
                       appendAudit({
@@ -1067,36 +1219,92 @@ export default function KavalInvestigatorApp() {
                         details: `Opened case ${c.crimeNumber} (${c.title}).`,
                       });
                     }}
+                    className={`nav-item !h-10 !w-10 !justify-center !p-0 font-mono text-[11px] font-bold ${
+                      isAct ? "active" : ""
+                    }`}
+                  >
+                    #{shortNo}
+                  </button>
+                );
+              })}
+              {user.role === "IO" && (
+                <button
+                  type="button"
+                  data-tip="New Case"
+                  onClick={() => setShowNewCaseModal(true)}
+                  className="nav-item mt-1 !h-9 !w-9 !justify-center border border-dashed border-[var(--border-strong)] !p-0 text-[var(--accent)]"
+                  aria-label="Create new case"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="case-copy flex-1 space-y-1.5 overflow-y-auto p-2.5">
+              {cases.map((c) => {
+                const isAct = c.id === activeCase.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveCaseId(c.id);
+                      setMobileNavOpen(false);
+                      appendAudit({
+                        action: "CASE_ACCESS",
+                        caseId: c.id,
+                        details: `Opened case ${c.crimeNumber} (${c.title}).`,
+                      });
+                    }}
                     className={`w-full rounded-lg border p-2.5 text-left transition ${
                       isAct
-                        ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                        : "border-[var(--border)] bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)]"
+                        ? "border-[var(--accent)]/60 bg-[var(--accent-soft)]"
+                        : "border-[var(--border)] bg-[var(--surface-inset)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      <span className="font-mono text-[11px] font-bold text-[var(--accent)]">
                         {c.crimeNumber}
                       </span>
-                      <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[9px] text-[var(--text-secondary)]">
+                      <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--text-secondary)]">
                         {c.district}
                       </span>
                     </div>
-                    <div className="mt-1 line-clamp-2 text-xs font-medium text-[var(--text-primary)]">
+                    <div className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-[var(--text-primary)]">
                       {c.title}
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--text-secondary)]">
-                      <span>Loss: {formatInr(c.totalLossInr)}</span>
+                    <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                      <span>{formatInr(c.totalLossInr)}</span>
                       <span>{c.files.length} files</span>
                     </div>
                   </button>
                 );
               })}
             </div>
-          </div>
+          )}
 
-          <div className="mt-auto space-y-2 border-t border-[var(--border)] p-3 text-[11px] text-[var(--text-secondary)]">
-            <div className="footer-copy flex items-center justify-between gap-2">
-              <span>Auto-lock</span>
+          {/* Sidebar Footer: Active Officer + Auto-lock */}
+          <div className="mt-auto space-y-2.5 border-t border-[var(--border)] p-3 text-[11px] text-[var(--text-secondary)]">
+            <div className="footer-copy flex items-center gap-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[10.5px] font-bold text-[var(--accent)]">
+                {user.displayName
+                  .split(" ")
+                  .map((p) => p[0])
+                  .slice(0, 2)
+                  .join("")}
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
+                  {user.displayName}
+                </div>
+                <div className="truncate font-mono text-[9.5px] text-[var(--text-muted)]">
+                  {user.badgeId} · {user.role}
+                </div>
+              </div>
+            </div>
+
+            <div className="footer-copy flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+              <span className="text-[10.5px] text-[var(--text-muted)]">Auto-lock</span>
               <SearchableSelect
                 size="sm"
                 fullWidth={false}
@@ -1111,105 +1319,131 @@ export default function KavalInvestigatorApp() {
                 aria-label="Auto-lock timeout"
               />
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <ThemeToggle compact={navCollapsed} />
-              <span className="footer-copy rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px]">{user.role}</span>
-            </div>
-          </div>
-        </aside>
 
-        {/* Main Workspace */}
-        <main className="flex flex-1 flex-col overflow-hidden">
-          {/* Top Header */}
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-[var(--text-primary)]">
-                  {activeCase.crimeNumber} — {activeCase.title}
-                </h1>
-                <span className="rounded-full border border-[var(--info)] bg-[var(--info-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--info)]">
-                  {activeCase.status}
-                </span>
-              </div>
-              <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                {activeCase.station} · Incident: {activeCase.incidentDate} · Complainant:{" "}
-                {activeCase.complainantName} · Loss:{" "}
-                <span className="font-semibold text-[var(--accent)]">
-                  {formatInr(activeCase.totalLossInr)}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Role Switcher (FR-1.2 & FR-1.3) */}
+            <div className="footer-copy md:hidden">
               <SegmentedControl
                 ariaLabel="Active role"
                 size="sm"
                 value={user.role}
                 onChange={handleRoleSwitch}
                 options={[
-                  { value: "IO", label: `IO (${DEMO_USERS[0].username})` },
-                  { value: "ADMIN", label: `Admin (${DEMO_USERS[1].username})` },
+                  { value: "IO", label: "IO" },
+                  { value: "ADMIN", label: "Admin" },
                 ]}
               />
+            </div>
+          </div>
+        </aside>
 
-              <Button
-                variant="outline"
-                size="sm"
-                icon={<Lock className="h-3.5 w-3.5" />}
-                title="Lock Application Screen (FR-1.4)"
-                onClick={() => {
-                  setIsLocked(true);
-                  appendAudit({
-                    action: "SCREEN_LOCK",
-                    details: "Officer manually locked application screen (FR-1.4).",
-                  });
-                }}
-              >
-                Lock
-              </Button>
-              <Button
-                variant="icon"
-                size="sm"
-                aria-label="Log out"
-                onClick={() => {
-                  appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
-                  setUser(null);
-                }}
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </Button>
+        {/* Main Workspace */}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {/* Unified Compact Case Dossier Bar */}
+          <header className="case-header">
+            {/* Left: Accent rail + Case Identity */}
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="hidden h-9 w-[3px] shrink-0 rounded-full bg-[var(--accent)] sm:block" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="case-crime-tag">{activeCase.crimeNumber}</span>
+                  <h1 className="truncate text-[15px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                    {activeCase.title}
+                  </h1>
+                  <span className="k-badge k-badge-info !py-0.5 !text-[9.5px] uppercase tracking-wider">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--info)]" />
+                    {activeCase.status}
+                  </span>
+                </div>
+
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--text-secondary)]">
+                  {activeCase.titleTa && (
+                    <>
+                      <span lang="ta" className="font-ta truncate font-medium text-[var(--text-secondary)]">
+                        {activeCase.titleTa}
+                      </span>
+                      <span className="hidden text-[var(--border-strong)] md:inline">·</span>
+                    </>
+                  )}
+                  <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                    <Building2 className="h-3 w-3" />
+                    {activeCase.station}
+                  </span>
+                  <span className="text-[var(--border-strong)]">·</span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-muted)]">
+                    <Calendar className="h-3 w-3" />
+                    {activeCase.incidentDate}
+                  </span>
+                  <span className="hidden text-[var(--border-strong)] xl:inline">·</span>
+                  <span className="hidden items-center gap-1 text-[var(--text-muted)] xl:inline-flex">
+                    <User className="h-3 w-3" />
+                    {activeCase.complainantName}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Telemetry Stat + Interactive Cross-Case Links */}
+            <div className="case-stat-group shrink-0">
+              <div className="case-stat">
+                <span className="case-stat-label">Reported Loss</span>
+                <span className="case-stat-value text-[var(--accent)]">
+                  {formatInr(activeCase.totalLossInr)}
+                </span>
+              </div>
+
+              {crossCaseMatches.length > 0 && (
+                <>
+                  <span className="h-7 w-px bg-[var(--border)]" />
+                  <div className="cross-link-wrap relative">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("ANALYTICS")}
+                      className="cross-link-trigger"
+                    >
+                      <Link2 className="h-3.5 w-3.5" />
+                      <span>
+                        {crossCaseMatches.length} Cross-Case Link{crossCaseMatches.length > 1 ? "s" : ""}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+                    </button>
+
+                    {/* Hover Peek Popover */}
+                    <div className="cross-link-popover">
+                      <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          Shared Entities Detected
+                        </span>
+                        <span className="font-mono text-[10px] font-semibold text-[var(--accent)]">
+                          Click to open Graph
+                        </span>
+                      </div>
+                      <div className="mt-2 space-y-1.5">
+                        {crossCaseMatches.slice(0, 5).map((m, idx) => (
+                          <div
+                            key={`${m.entityType}-${m.entityValue}-${idx}`}
+                            className="flex items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-[11px]"
+                          >
+                            <span className="font-mono text-[9.5px] font-bold uppercase text-[var(--text-muted)]">
+                              {m.entityType.replace("_", " ")}
+                            </span>
+                            <span className="truncate font-mono font-semibold text-[var(--text-primary)]">
+                              {m.entityValue}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </header>
 
-          {/* Cross-Case Intelligence Banner (FR-2.4) */}
-          {crossCaseMatches.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--accent)]/30 bg-[var(--accent-soft)] px-5 py-2 text-xs text-[var(--accent)]">
-              <div className="flex items-center gap-2">
-                <Link2 className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <span>
-                  <strong>Cross-Case Intelligence (FR-2.4):</strong> {crossCaseMatches.length}{" "}
-                  shared entity match(es) linked with other cases:{" "}
-                  <span className="font-mono text-[var(--accent)]">
-                    {crossCaseMatches
-                      .map((m) => `${m.entityType}:${m.entityValue}`)
-                      .slice(0, 4)
-                      .join(" · ")}
-                  </span>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab("ANALYTICS")}
-                className="rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
-              >
-                Inspect in Graph
-              </button>
-            </div>
-          )}
-
           {/* Active View */}
-          <div className="view-enter flex-1 overflow-y-auto p-5">
+          <div
+            className={`view-enter min-h-0 flex-1 ${
+              activeTab === "CHAT" ? "overflow-hidden p-4" : "overflow-y-auto p-5"
+            }`}
+          >
             {activeTab === "CHAT" && (
               <InvestigationChatView
                 activeCase={activeCase}
@@ -1330,14 +1564,14 @@ export default function KavalInvestigatorApp() {
 
       {/* ==================== CITATION & FILE INSPECTOR DRAWER ==================== */}
       {(inspectedCitation || inspectedFile) && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[var(--overlay)] backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex justify-end bg-[var(--overlay)]">
           <div className="drawer-enter flex h-full w-full max-w-2xl flex-col border-l border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)]">
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
                 <FileSearch className="h-4 w-4 text-[var(--info)]" />
                 {inspectedCitation
-                  ? `Verified Citation: ${inspectedCitation.fileName} (Row ${inspectedCitation.rowNumber})`
-                  : `Raw Evidence File: ${inspectedFile?.fileName}`}
+                  ? `Verified Citation — ${inspectedCitation.fileName} (Row ${inspectedCitation.rowNumber})`
+                  : `Raw Evidence File — ${inspectedFile?.fileName}`}
               </div>
               <button
                 type="button"
@@ -1345,7 +1579,8 @@ export default function KavalInvestigatorApp() {
                   setInspectedCitation(null);
                   setInspectedFile(null);
                 }}
-                className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                className="rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                aria-label="Close inspector"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1353,33 +1588,33 @@ export default function KavalInvestigatorApp() {
 
             <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
               {inspectedSourceFile && (
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-[11px]">
+                <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3.5 font-mono text-[11px]">
                   <div className="text-[var(--text-secondary)]">
                     Read-Only Path:{" "}
                     <span className="text-[var(--info)]">{inspectedSourceFile.readOnlyPath}</span>
                   </div>
                   <div className="mt-1 break-all text-[var(--text-secondary)]">
                     SHA-256:{" "}
-                    <span className="text-emerald-400">{inspectedSourceFile.sha256}</span>
+                    <span className="text-[var(--ok)]">{inspectedSourceFile.sha256}</span>
                   </div>
                 </div>
               )}
 
               {inspectedCitation && (
-                <div className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3">
-                  <div className="text-[10px] font-bold uppercase text-[var(--accent)]">
-                    Cited Excerpt ({inspectedCitation.crimeNumber})
+                <div className="k-callout k-callout-info flex-col gap-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--info)]">
+                    Cited Excerpt · {inspectedCitation.crimeNumber}
                   </div>
-                  <div className="mt-1 font-mono text-xs text-[var(--text-primary)]">
+                  <div className="font-mono text-xs text-[var(--text-primary)]">
                     {inspectedCitation.excerpt}
                   </div>
                 </div>
               )}
 
               {inspectedSourceFile && (
-                <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg)]">
-                  <div className="border-b border-[var(--border)] px-3 py-2 text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
-                    Unaltered Original File Content (Line-Numbered)
+                <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-inset)]">
+                  <div className="border-b border-[var(--border)] px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Unaltered Source Content
                   </div>
                   <div className="max-h-[460px] overflow-auto p-2 font-mono text-[11px]">
                     {inspectedSourceFile.rawContent.split("\n").map((line, idx) => {
@@ -1390,7 +1625,7 @@ export default function KavalInvestigatorApp() {
                           key={rowNum}
                           className={`flex gap-3 px-2 py-0.5 ${
                             isTarget
-                              ? "rounded bg-[var(--accent-soft)] font-bold text-[var(--accent)]"
+                              ? "rounded bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
                               : "text-[var(--text-secondary)]"
                           }`}
                         >
@@ -1409,23 +1644,24 @@ export default function KavalInvestigatorApp() {
         </div>
       )}
 
-      {/* ==================== NEW CASE MODAL (FR-2.1 & FR-2.2) ==================== */}
+      {/* ==================== NEW CASE MODAL ==================== */}
       {showNewCaseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4">
+          <div className="k-panel w-full max-w-lg overflow-hidden shadow-[var(--shadow-lg)]">
+            <div className="k-panel-head">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                Create New Cybercrime Case (FR-2.1 & FR-2.2)
+                Create New Cybercrime Case
               </h3>
               <button
                 type="button"
                 onClick={() => setShowNewCaseModal(false)}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <form onSubmit={handleCreateCase} className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+            <form onSubmit={handleCreateCase} className="grid gap-3 p-5 text-xs sm:grid-cols-2">
               <div>
                 <label className="text-[var(--text-secondary)]">Crime Number</label>
                 <Input
@@ -1492,7 +1728,7 @@ export default function KavalInvestigatorApp() {
               </div>
               <div className="sm:col-span-2">
                 <label className="text-[var(--text-secondary)]">
-                  Manually Assigned Read-Only Evidence Folder (FR-2.2)
+                  Assigned Read-Only Evidence Folder
                 </label>
                 <Input
                   required

@@ -54,7 +54,7 @@ export default function AuditGovernanceView({
       const data = await res.json();
       if (data.ollamaReachable) {
         setPingStatus(
-          `Connected to local Ollama (${data.models?.length || 0} model(s) detected: ${(
+          `Connected to local Ollama (${data.models?.length || 0} model(s): ${(
             data.models || []
           )
             .slice(0, 3)
@@ -62,7 +62,7 @@ export default function AuditGovernanceView({
         );
       } else {
         setPingStatus(
-          "Local Ollama not running at 127.0.0.1:11434 — deterministic offline SQL+Citation engine remains active."
+          "Local Ollama unreachable at 127.0.0.1:11434 — deterministic offline engine active."
         );
       }
     } catch {
@@ -73,47 +73,49 @@ export default function AuditGovernanceView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Top Governance & Local AI Model Registry */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Local Model & Ollama Config (FR-14 & FR-15) */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-              <Cpu className="h-4 w-4" />
-              Local AI Model & Offline Engine (FR-14.1 – FR-15.12)
-            </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-              100% Loopback / Offline
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Local Model & Ollama Config */}
+        <div className="k-panel overflow-hidden">
+          <div className="k-panel-head">
+            <span className="k-section-eyebrow">
+              <Cpu className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Local AI Model & Offline Engine
             </span>
+            <span className="k-badge k-badge-ok">100% Loopback</span>
           </div>
 
-          <div className="mt-3 space-y-3 text-xs">
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-              <div className="text-[10px] uppercase text-[var(--text-secondary)]">Active Engine Manifest (FR-15.9)</div>
-              <div className="mt-0.5 font-semibold text-[var(--text-primary)]">{ollamaConfig.modelVersion}</div>
-              <div className="mt-1 font-mono text-[10px] text-[var(--info)]">
-                Package SHA-256: {shortHash(ollamaConfig.modelSha256)}
+          <div className="space-y-3 p-4 text-xs">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Active Engine Manifest
+              </div>
+              <div className="mt-1 font-semibold text-[var(--text-primary)]">
+                {ollamaConfig.modelVersion}
+              </div>
+              <div className="mt-1 font-mono text-[10.5px] text-[var(--info)]">
+                SHA-256: {shortHash(ollamaConfig.modelSha256)}
               </div>
               <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                <strong>Min Hardware (FR-15.12):</strong> {ollamaConfig.minHardwareSpec}
+                Min Hardware: {ollamaConfig.minHardwareSpec}
               </div>
             </div>
 
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-              <div className="flex items-center justify-between">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3.5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">
-                  Optional Local Ollama LLM (127.0.0.1 Only)
+                  Optional Local Ollama (127.0.0.1)
                 </span>
                 <Switch
                   checked={ollamaConfig.enabled}
                   onChange={(e) =>
                     onUpdateOllama({ ...ollamaConfig, enabled: e.target.checked })
                   }
-                  label={ollamaConfig.enabled ? "Enabled" : "Disabled (Deterministic Default)"}
+                  label={ollamaConfig.enabled ? "Enabled" : "Disabled"}
                 />
               </div>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                 <Input
                   type="text"
                   fieldSize="sm"
@@ -135,7 +137,7 @@ export default function AuditGovernanceView({
                   placeholder="qwen2.5:7b-instruct-q4_K_M"
                 />
               </div>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -146,125 +148,131 @@ export default function AuditGovernanceView({
                 >
                   Ping Local Ollama
                 </Button>
-                {pingStatus && <span className="text-[11px] text-[var(--text-secondary)]">{pingStatus}</span>}
+                {pingStatus && (
+                  <span className="text-[11px] text-[var(--text-secondary)]">{pingStatus}</span>
+                )}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Administrator Governance Controls (FR-13.3 & FR-15.6) */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--info)]">
-            <UserCog className="h-4 w-4" />
-            Administrator Governance & Anonymization (FR-1.2, FR-13.3, FR-15.6)
+        {/* Administrator Governance Controls */}
+        <div className="k-panel overflow-hidden">
+          <div className="k-panel-head">
+            <span className="k-section-eyebrow">
+              <UserCog className="h-3.5 w-3.5 text-[var(--info)]" />
+              Governance & Anonymized Export
+            </span>
           </div>
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">
-            Per <strong>FR-1.3</strong>, Administrators cannot run chat queries, parse case files,
-            or generate notices, and cannot edit or delete audit records (<strong>FR-13.2</strong>).
-            Administrators can export the tamper-evident audit log and produce{" "}
-            <strong>anonymized case bundles</strong> (redacting names, phone numbers, bank accounts,
-            and IPs) before any data leaves the workstation (<strong>FR-15.6</strong>).
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              variant="primary"
-              disabled={role !== "ADMIN"}
-              icon={<Download className="h-3.5 w-3.5" />}
-              onClick={() => onExportAudit("json")}
-            >
-              Export Audit Log (JSON)
-            </Button>
-            <Button
-              variant="outline"
-              disabled={role !== "ADMIN"}
-              icon={<Download className="h-3.5 w-3.5" />}
-              onClick={() => onExportAudit("csv")}
-            >
-              Export Audit Log (CSV)
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={role !== "ADMIN"}
-              icon={<Lock className="h-3.5 w-3.5" />}
-              onClick={onExportAnonymizedCase}
-            >
-              Export Anonymized Case ({activeCase.crimeNumber})
-            </Button>
-          </div>
-          {role !== "ADMIN" && (
-            <p className="mt-2.5 text-[11px] text-amber-300">
-              Switch to <strong>Administrator</strong> role in the top header to enable Audit Export
-              and Anonymized Export controls.
+          <div className="p-4">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Administrators cannot query cases, parse evidence, generate notices, or modify audit
+              records. They can export the tamper-evident audit log and generate{" "}
+              <strong className="text-[var(--text-primary)]">anonymized case bundles</strong>{" "}
+              (redacting names, phone numbers, bank accounts, and IPs) before any data leaves the
+              workstation.
             </p>
-          )}
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                variant="primary"
+                disabled={role !== "ADMIN"}
+                icon={<Download className="h-3.5 w-3.5" />}
+                onClick={() => onExportAudit("json")}
+              >
+                Export Audit (JSON)
+              </Button>
+              <Button
+                variant="outline"
+                disabled={role !== "ADMIN"}
+                icon={<Download className="h-3.5 w-3.5" />}
+                onClick={() => onExportAudit("csv")}
+              >
+                Export Audit (CSV)
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={role !== "ADMIN"}
+                icon={<Lock className="h-3.5 w-3.5" />}
+                onClick={onExportAnonymizedCase}
+              >
+                Anonymized Bundle ({activeCase.crimeNumber})
+              </Button>
+            </div>
+            {role !== "ADMIN" && (
+              <div className="k-callout k-callout-warn mt-3">
+                <span>
+                  Switch to <strong>Admin</strong> in the header to enable audit and anonymized
+                  export controls.
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Hash-Chained Append-Only Audit Trail */}
-      <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            Tamper-Evident Append-Only Audit Log (FR-13.1 & FR-13.2) · {auditLog.length} Entries
-          </div>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
-              chainValid
-                ? "bg-emerald-500/15 text-emerald-300"
-                : "bg-rose-500/20 text-rose-300"
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {chainValid ? "SHA-256 Hash Chain Verified · 0 Tampered Entries" : "Chain Mismatch"}
+      <div className="k-panel overflow-hidden">
+        <div className="k-panel-head">
+          <span className="k-section-eyebrow">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--ok)]" />
+            Append-Only Audit Trail · {auditLog.length} Entries
+          </span>
+          <span className={chainValid ? "k-badge k-badge-ok" : "k-badge k-badge-crit"}>
+            <CheckCircle2 className="h-3 w-3" />
+            {chainValid ? "SHA-256 Chain Verified · 0 Tampered" : "Chain Mismatch"}
           </span>
         </div>
 
         <div className="max-h-[430px] overflow-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-[var(--bg)] text-[10px] uppercase text-[var(--text-secondary)]">
+          <table className="k-table">
+            <thead className="sticky top-0 z-10">
               <tr>
-                <th className="px-3 py-2">#</th>
-                <th className="px-3 py-2">Timestamp (IST)</th>
-                <th className="px-3 py-2">User / Role</th>
-                <th className="px-3 py-2">Action</th>
-                <th className="px-3 py-2">Details & Source Ref</th>
-                <th className="px-3 py-2">Entry Hash (Chained)</th>
+                <th>#</th>
+                <th>Timestamp (IST)</th>
+                <th>User / Role</th>
+                <th>Action</th>
+                <th>Details & Source Ref</th>
+                <th>Entry Hash</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody>
               {[...auditLog].reverse().map((entry) => (
-                <tr key={entry.id} className="hover:bg-[var(--surface-hover)]">
-                  <td className="px-3 py-2 font-mono text-[var(--text-secondary)]">{entry.sequence}</td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                <tr key={entry.id}>
+                  <td className="font-mono tabular-nums text-[var(--text-muted)]">
+                    {entry.sequence}
+                  </td>
+                  <td className="font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
                     {entry.timestamp}
                   </td>
-                  <td className="px-3 py-2">
-                    <span className="font-medium text-[var(--text-primary)]">{entry.username}</span>{" "}
+                  <td>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {entry.username}
+                    </span>{" "}
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                      className={
                         entry.role === "ADMIN"
-                          ? "bg-purple-500/20 text-purple-300"
-                          : "bg-[var(--accent-soft)] text-[var(--accent)]"
-                      }`}
+                          ? "k-badge k-badge-violet ml-1"
+                          : "k-badge k-badge-accent ml-1"
+                      }
                     >
                       {entry.role}
                     </span>
                   </td>
-                  <td className="px-3 py-2 font-mono text-[11px] font-semibold text-[var(--info)]">
+                  <td className="font-mono text-[11px] font-semibold text-[var(--info)]">
                     {entry.action}
                   </td>
-                  <td className="px-3 py-2 text-[var(--text-primary)]">
+                  <td className="text-[var(--text-primary)]">
                     <div>{entry.details}</div>
                     {(entry.sourceRef || entry.modelVersion) && (
-                      <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                      <div className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                         {entry.sourceRef ? `Ref: ${entry.sourceRef}` : ""}
-                        {entry.modelVersion ? ` · Model: ${entry.modelVersion}` : ""}
+                        {entry.modelVersion ? ` · ${entry.modelVersion}` : ""}
                       </div>
                     )}
                   </td>
                   <td
-                    className="px-3 py-2 font-mono text-[10px] text-emerald-400"
+                    className="font-mono text-[10.5px] text-[var(--ok)]"
                     title={`Prev: ${entry.prevHash}\nCurr: ${entry.entryHash}`}
                   >
                     {shortHash(entry.entryHash)}
