@@ -22,7 +22,7 @@ export default function QueuePage() {
       <PageHeader eyebrow="Step 03 · Triage" title="Prioritised triage queue" description="Sorted by weighted risk score, highest first. AI labels remain recommendations until an officer verifies them — click any domain for the full evidence record."
         action={IS_STATIC_EXPORT ? <button onClick={downloadTriageCsv} className="btn-ghost w-full sm:w-auto">↓ Export CSV</button> : <a href="/api/export" className="btn-ghost w-full justify-center sm:w-auto">↓ Export CSV</a>} />
 
-      <div className="grid gap-3 min-[420px]:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[["Total scored", records.length, "var(--cyan)"], ["Critical", counts.Critical, "var(--crit)"], ["High", counts.High, "var(--high)"]].map(([l, v, c]) => (
           <button key={String(l)} onClick={() => setRisk(l === "Total scored" ? "All" : String(l))} className="card card-hover min-h-11 p-4 text-left"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{l}</p><p className="mono mt-1.5 text-3xl font-extrabold" style={{ color: String(c) }}>{v}</p></button>
         ))}

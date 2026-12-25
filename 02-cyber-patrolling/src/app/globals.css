@@ -248,6 +248,16 @@ table.k tbody tr:hover { background: var(--surface-hover); }
   padding-top: max(0.4rem, env(safe-area-inset-top));
   font-size: 0.7rem; color: var(--muted);
 }
+.demo-bar-chip { display: none; }
+.header-status-chip { display: none; }
+.nav-toggle { display: inline-flex; }
+@media (min-width: 640px) {
+  .header-status-chip { display: inline-flex; }
+}
+@media (min-width: 1024px) {
+  .demo-bar-chip { display: inline-flex; }
+  .nav-toggle { display: none; }
+}
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pulseDot {

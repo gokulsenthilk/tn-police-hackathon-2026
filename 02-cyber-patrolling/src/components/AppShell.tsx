@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="live-dot mt-1 shrink-0 sm:mt-0" />
           <span className="min-w-0 leading-snug">DEMO · Synthetic NCRP data · AI output is decision support only</span>
         </div>
-        <span className="chip mono hidden lg:inline-flex">TN Police Hackathon 2026 · Track 2</span>
+        <span className="chip mono demo-bar-chip">TN Police Hackathon 2026 · Track 2</span>
       </div>
 
       <div className="flex min-h-[calc(100dvh-var(--demo-bar-h))]">
@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="app-header no-print sticky top-[var(--demo-bar-h)] z-30 flex flex-wrap items-center gap-2 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-3 py-2.5 backdrop-blur-md sm:gap-3 sm:px-4 sm:py-3 lg:px-7">
-            <button type="button" className="btn-ghost !min-h-11 !min-w-11 !px-2.5 !py-1.5 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}>
+            <button type="button" className="btn-ghost nav-toggle !min-h-11 !min-w-11 !px-2.5 !py-1.5" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen}>
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0 flex-1">
@@ -192,7 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <p className="hidden truncate text-[11px] text-[var(--faint)] sm:block">Cyber Crime Wing · Command console</p>
             </div>
             <Clock />
-            <span className="chip hidden sm:inline-flex"><span className="live-dot" /> Systems nominal</span>
+            <span className="chip header-status-chip"><span className="live-dot" /> Systems nominal</span>
             <button className="btn-ghost !min-h-11 !px-3 !py-1.5 !text-xs" onClick={async () => { await apiFetch("/api/reset", { method: "POST" }); router.push("/"); router.refresh(); }}>Reset demo</button>
           </header>
           <main className="anim-in mx-auto w-full min-w-0 max-w-[1240px] flex-1 px-3 py-5 sm:px-4 sm:py-6 lg:px-7 lg:py-8">{children}</main>

@@ -16,7 +16,7 @@ export default function MonitoringPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Watchlist · Periodic re-checks" title="Monitoring & change alerts" description="Tracked domains are re-checked for availability, UPI rotation and redirect changes. Demo alerts are deterministic — every alert lands in the audit log." />
-      <div className="grid gap-3 min-[420px]:grid-cols-3">{[["Domains watched", targets.length, "var(--cyan)"], ["Total re-checks", targets.reduce((n, t) => n + t.checks, 0), "var(--accent)"], ["Change alerts", alertTotal, "var(--crit)"]].map(([l, v, c]) => <div key={String(l)} className="card min-w-0 p-4"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{l}</p><p className="mono mt-1.5 text-3xl font-extrabold" style={{ color: String(c) }}>{v}</p></div>)}</div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">{[["Domains watched", targets.length, "var(--cyan)"], ["Total re-checks", targets.reduce((n, t) => n + t.checks, 0), "var(--accent)"], ["Change alerts", alertTotal, "var(--crit)"]].map(([l, v, c]) => <div key={String(l)} className="card min-w-0 p-3 sm:p-4"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--faint)] sm:text-[11px] sm:tracking-[0.14em]">{l}</p><p className="mono mt-1.5 text-2xl font-extrabold sm:text-3xl" style={{ color: String(c) }}>{v}</p></div>)}</div>
       <Panel>
         {targets.length === 0 ? <EmptyState title="No watchlist yet" text="Run the agentic patrol first — scored domains are placed under monitoring automatically." action={<Link href="/patrol" className="btn-primary !py-2">Run patrol</Link>} /> : (
           <div className="space-y-3">{targets.map((t) => (
