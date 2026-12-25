@@ -1,5 +1,6 @@
 import { parseEvidenceContent } from "./parser";
 import {
+  BankInfoRequest,
   CaseMemoryNote,
   DocTemplate,
   EvidenceFile,
@@ -122,6 +123,17 @@ HDFC-50200084912044,HDFC Bank,Prakash Traders (Mule A/C),2026-11-14 14:53:29,NEF
 HDFC-50200084912044,HDFC Bank,Prakash Traders (Mule A/C),2026-11-14 14:58:11,IMPS DR TO CRYPTO P2P ESCROW,400000,0,54200,IMPS,YESB-008291044112,IMPS631914581144
 HDFC-50200084912044,HDFC Bank,Prakash Traders (Mule A/C),2026-11-15 02:22:00,ATM CASH WDL TAMBARAM WEST,50000,0,4200,ATM,ATM-TBM-4012,ATM202611150222`;
 
+const NCRP_CASE142 = `Acknowledgement No,Crime No,Layer,Source Account,Source Account Holder,Source Bank,Source IFSC,Beneficiary Account,Account Holder,Bank Name,IFSC,Transaction ID / UTR,Amount,Transaction Date/Time,Mode / Channel,Hold / Freeze Status,Amount Held,Bank Response / Reason,Balance
+31911260048291,142/2026,1,SBI-30918471201,Dr. Ramanathan S,State Bank of India,SBIN0000842,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,UTR20261114008812,850000,2026-11-14 11:39:18,RTGS,PARTIAL_HOLD,42000,Partial lien marked on residual mule balance,54200
+31911260048291,142/2026,1,SBI-30918471201,Dr. Ramanathan S,State Bank of India,SBIN0000842,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,UTR20261114009941,1000000,2026-11-14 14:44:10,RTGS,PARTIAL_HOLD,42000,Partial lien marked on residual mule balance,4200
+31911260048291,142/2026,2,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,AXIS-91902004812910,Senthil Nathan M,Axis Bank,UTIB0000456,IMPS631911480501,500000,2026-11-14 11:48:05,IMPS,FROZEN,200000,Debit freeze confirmed by Axis nodal officer,310000
+31911260048291,142/2026,2,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,ICICI-004105091288,Arun Kumar Enterprises,ICICI Bank,ICIC0000410,IMPS631911514209,300000,2026-11-14 11:51:42,IMPS,PENDING_RESPONSE,0,Hold request sent — awaiting ICICI nodal reply,300000
+31911260048291,142/2026,2,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,AXIS-91902004812910,Senthil Nathan M,Axis Bank,UTIB0000456,NEFT631914532988,600000,2026-11-14 14:53:29,NEFT,FROZEN,200000,Debit freeze confirmed by Axis nodal officer,910000
+31911260048291,142/2026,2,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,YESB-008291044112,Crypto P2P Escrow,Yes Bank,YESB0000082,IMPS631914581144,400000,2026-11-14 14:58:11,IMPS,PENDING_RESPONSE,0,No bank response within 24 hours,400000
+31911260048291,142/2026,2,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,ATM-TBM-4012,ATM Cash Withdrawal,HDFC Bank,HDFC0001234,ATM202611150222,50000,2026-11-15 02:22:00,ATM,NONE,0,Cash withdrawn at Tambaram West — CCTV preservation pending,4200
+31911260048291,142/2026,3,AXIS-91902004812910,Senthil Nathan M,Axis Bank,UTIB0000456,ATM-VLCY-1188,ATM Cash Withdrawal,Axis Bank,UTIB0000456,ATM202611150418,150000,2026-11-15 04:18:22,ATM,NONE,0,Cash withdrawn at Velachery ATM after Layer-2 credit,760000
+31911260048291,142/2026,3,ICICI-004105091288,Arun Kumar Enterprises,ICICI Bank,ICIC0000410,KVB-441209918833,Layer Three Traders,Karur Vysya Bank,KVBL0004412,UPI202611151102,120000,2026-11-15 11:02:40,UPI,HOLD_REQUESTED,0,Layer-3 UPI hop identified — freeze request in draft,180000`;
+
 const FIR_CASE142 = `FIR No. 142/2026 — Central Cyber Crime PS, Chennai — Registered 15 Nov 2026
 Complainant: Dr. Ramanathan S (66), Retired Surgeon, Mylapore, Chennai.
 Modus Operandi: Suspects impersonated TRAI & CBI officers over WhatsApp video call from +91 98401 77219, claiming complainant's Aadhaar was linked to a Mumbai money-laundering case.
@@ -152,6 +164,15 @@ ICICI-009205004812,ICICI Bank,Rajan Enterprises (Mule A/C),2026-11-28 14:20:00,R
 ICICI-009205004812,ICICI Bank,Rajan Enterprises (Mule A/C),2026-11-28 14:29:45,NEFT DR TO HDFC-50200084912044 PRAKASH TRADERS,1200000,0,1232000,NEFT,HDFC-50200084912044,NEFT633314294511
 ICICI-009205004812,ICICI Bank,Rajan Enterprises (Mule A/C),2026-11-29 02:50:12,IMPS DR TO SHENZHEN OTC DESK,1200000,0,32000,IMPS,IDFC-100948120991,IMPS633402501204`;
 
+const NCRP_CASE189 = `Acknowledgement No,Crime No,Layer,Source Account,Source Account Holder,Source Bank,Source IFSC,Beneficiary Account,Account Holder,Bank Name,IFSC,Transaction ID / UTR,Amount,Transaction Date/Time,Mode / Channel,Hold / Freeze Status,Amount Held,Bank Response / Reason,Balance
+31911280077120,189/2026,1,KVB-11201550000841,Karthikeyan V,Karur Vysya Bank,KVBL0001120,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,UTR20261128004122,1500000,2026-11-28 11:02:14,RTGS,PARTIAL_HOLD,32000,Residual balance lien marked,612000
+31911280077120,189/2026,1,KVB-11201550000841,Karthikeyan V,Karur Vysya Bank,KVBL0001120,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,UTR20261128007781,1920000,2026-11-28 14:20:00,RTGS,PARTIAL_HOLD,32000,Residual balance lien marked,32000
+31911280077120,189/2026,2,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,IMPS633311113001,900000,2026-11-28 11:11:30,IMPS,FROZEN,180000,Cross-case mule account freeze confirmed,180000
+31911280077120,189/2026,2,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,AXIS-RAJAN-UPI,rajan.enterprises@okaxis,Axis Bank,UTIB0000UPI,UPI633311150899,100000,2026-11-28 11:15:08,UPI,PENDING_RESPONSE,0,UPI handle freeze awaiting Axis reply,0
+31911280077120,189/2026,2,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,NEFT633314294511,1200000,2026-11-28 14:29:45,NEFT,FROZEN,180000,Cross-case mule account freeze confirmed,180000
+31911280077120,189/2026,2,ICICI-009205004812,Rajan Enterprises,ICICI Bank,ICIC0000920,IDFC-100948120991,Shenzhen OTC Desk,IDFC First Bank,IDFB0001009,IMPS633402501204,1200000,2026-11-29 02:50:12,IMPS,PENDING_RESPONSE,0,No response from IDFC nodal officer,32000
+31911280077120,189/2026,3,HDFC-50200084912044,Prakash Traders,HDFC Bank,HDFC0001234,ATM-CBE-2201,ATM Cash Withdrawal,HDFC Bank,HDFC0001234,ATM202611290311,80000,2026-11-29 03:11:40,ATM,NONE,0,Night ATM withdrawal at Gandhipuram,100000`;
+
 const FIR_CASE189 = `FIR No. 189/2026 — Coimbatore City Cyber Crime PS — Registered 30 Nov 2026
 Complainant: Karthikeyan V (48), Textile Exporter, RS Puram, Coimbatore.
 Modus Operandi: Victim was added to a fraudulent "VIP Institutional IPO Desk" WhatsApp group and induced to install a spoofed trading APK.
@@ -175,6 +196,12 @@ SBI-40192837465,State Bank of India,Vigneshwaran R,2026-12-06 18:27:45,UPI CR FR
 SBI-40192837465,State Bank of India,Vigneshwaran R,2026-12-06 18:34:20,UPI DR TO rajan.enterprises@okaxis,500000,0,148100,UPI,rajan.enterprises@okaxis,UPI634018342088
 SBI-40192837465,State Bank of India,Vigneshwaran R,2026-12-06 18:39:05,ATM CASH WDL KALAVASAL MADURAI,140000,0,8100,ATM,ATM-MDU-2219,ATM202612061839`;
 
+const NCRP_CASE204 = `Acknowledgement No,Crime No,Layer,Source Account,Source Account Holder,Source Bank,Source IFSC,Beneficiary Account,Account Holder,Bank Name,IFSC,Transaction ID / UTR,Amount,Transaction Date/Time,Mode / Channel,Hold / Freeze Status,Amount Held,Bank Response / Reason,Balance
+31912060055102,204/2026,1,meenakshi@oksbi,Meenakshi Sundaram,State Bank of India,SBIN0004410,SBI-40192837465,Vigneshwaran R,State Bank of India,SBIN0004019,UPI634018241011,245000,2026-12-06 18:24:10,UPI,PARTIAL_HOLD,8100,Residual KYC-mule balance held,248100
+31912060055102,204/2026,1,meenakshi@oksbi,Meenakshi Sundaram,State Bank of India,SBIN0004410,SBI-40192837465,Vigneshwaran R,State Bank of India,SBIN0004019,UPI634018274522,400000,2026-12-06 18:27:45,UPI,PARTIAL_HOLD,8100,Residual KYC-mule balance held,8100
+31912060055102,204/2026,2,SBI-40192837465,Vigneshwaran R,State Bank of India,SBIN0004019,AXIS-RAJAN-UPI,rajan.enterprises@okaxis,Axis Bank,UTIB0000UPI,UPI634018342088,500000,2026-12-06 18:34:20,UPI,PENDING_RESPONSE,0,Shared UPI handle — Axis response pending,148100
+31912060055102,204/2026,2,SBI-40192837465,Vigneshwaran R,State Bank of India,SBIN0004019,ATM-MDU-2219,ATM Cash Withdrawal,State Bank of India,SBIN0004019,ATM202612061839,140000,2026-12-06 18:39:05,ATM,NONE,0,ATM cash withdrawal at Kalavasal Madurai,8100`;
+
 function buildFile(params: {
   id: string;
   caseId: string;
@@ -197,7 +224,7 @@ function buildFile(params: {
           recordType: params.recordType,
           rawContent: params.rawContent,
         })
-      : { cdr: [], ipdr: [], caf: [], bank: [], notes: [], rowsRead: 0, rowsRejected: [], warnings: [] };
+      : { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [], rowsRead: 0, rowsRejected: [], warnings: [] };
 
   const file: EvidenceFile = {
     id: params.id,
@@ -228,6 +255,7 @@ export function createInitialCases(): InvestigationCase[] {
     buildFile({ id: "f-142-ipdr", caseId: "case-142", fileName: "IPDR_Case142.csv", folder: c1Folder, recordType: "IPDR", rawContent: IPDR_CASE142, ingestedAt: "2026-11-16 10:05:14 IST" }),
     buildFile({ id: "f-142-caf", caseId: "case-142", fileName: "CAF_Case142.csv", folder: c1Folder, recordType: "CAF", rawContent: CAF_CASE142, ingestedAt: "2026-11-16 10:05:16 IST" }),
     buildFile({ id: "f-142-bank", caseId: "case-142", fileName: "Bank_HDFC_Case142.csv", folder: c1Folder, recordType: "BANK", rawContent: BANK_CASE142, ingestedAt: "2026-11-16 10:05:18 IST" }),
+    buildFile({ id: "f-142-ncrp", caseId: "case-142", fileName: "NCRP_CFCFRMS_Case142.csv", folder: c1Folder, recordType: "NCRP_TRAIL", rawContent: NCRP_CASE142, ingestedAt: "2026-11-16 10:05:19 IST" }),
     buildFile({ id: "f-142-fir", caseId: "case-142", fileName: "FIR_Notes_Case142.txt", folder: c1Folder, recordType: "FIR_NOTES", rawContent: FIR_CASE142, ingestedAt: "2026-11-16 10:05:20 IST" }),
     buildFile({
       id: "f-142-scan",
@@ -258,6 +286,7 @@ export function createInitialCases(): InvestigationCase[] {
     buildFile({ id: "f-189-ipdr", caseId: "case-189", fileName: "IPDR_Case189.csv", folder: c2Folder, recordType: "IPDR", rawContent: IPDR_CASE189, ingestedAt: "2026-12-01 11:20:02 IST" }),
     buildFile({ id: "f-189-caf", caseId: "case-189", fileName: "CAF_Case189.csv", folder: c2Folder, recordType: "CAF", rawContent: CAF_CASE189, ingestedAt: "2026-12-01 11:20:04 IST" }),
     buildFile({ id: "f-189-bank", caseId: "case-189", fileName: "Bank_ICICI_Case189.csv", folder: c2Folder, recordType: "BANK", rawContent: BANK_CASE189, ingestedAt: "2026-12-01 11:20:06 IST" }),
+    buildFile({ id: "f-189-ncrp", caseId: "case-189", fileName: "NCRP_CFCFRMS_Case189.csv", folder: c2Folder, recordType: "NCRP_TRAIL", rawContent: NCRP_CASE189, ingestedAt: "2026-12-01 11:20:07 IST" }),
     buildFile({ id: "f-189-fir", caseId: "case-189", fileName: "Complaint_Case189.txt", folder: c2Folder, recordType: "FIR_NOTES", rawContent: FIR_CASE189, ingestedAt: "2026-12-01 11:20:08 IST" }),
   ];
 
@@ -268,6 +297,7 @@ export function createInitialCases(): InvestigationCase[] {
     buildFile({ id: "f-204-ipdr", caseId: "case-204", fileName: "IPDR_Case204.csv", folder: c3Folder, recordType: "IPDR", rawContent: IPDR_CASE204, ingestedAt: "2026-12-08 09:40:02 IST" }),
     buildFile({ id: "f-204-caf", caseId: "case-204", fileName: "CAF_Case204.csv", folder: c3Folder, recordType: "CAF", rawContent: CAF_CASE204, ingestedAt: "2026-12-08 09:40:04 IST" }),
     buildFile({ id: "f-204-bank", caseId: "case-204", fileName: "Bank_SBI_Case204.csv", folder: c3Folder, recordType: "BANK", rawContent: BANK_CASE204, ingestedAt: "2026-12-08 09:40:06 IST" }),
+    buildFile({ id: "f-204-ncrp", caseId: "case-204", fileName: "NCRP_CFCFRMS_Case204.csv", folder: c3Folder, recordType: "NCRP_TRAIL", rawContent: NCRP_CASE204, ingestedAt: "2026-12-08 09:40:07 IST" }),
   ];
 
   const mergeParsed = (items: typeof c1Files) => ({
@@ -276,6 +306,7 @@ export function createInitialCases(): InvestigationCase[] {
     caf: items.flatMap((x) => x.parsed.caf),
     bank: items.flatMap((x) => x.parsed.bank),
     notes: items.flatMap((x) => x.parsed.notes),
+    ncrp: items.flatMap((x) => x.parsed.ncrp),
   });
 
   return [
@@ -338,6 +369,123 @@ export function createInitialCases(): InvestigationCase[] {
     },
   ];
 }
+
+export const INITIAL_BANK_REQUESTS: BankInfoRequest[] = [
+  {
+    id: "req-142-hdfc",
+    caseId: "case-142",
+    kind: "HOLD",
+    targetLabel: "HDFC Layer-1 mule account",
+    accountNumber: "HDFC-50200084912044",
+    bankName: "HDFC Bank",
+    ifsc: "HDFC0001234",
+    status: "RESPONDED",
+    approvingOfficer: "Insp. Karthik Subramanian",
+    dateSent: "2026-11-15 09:10:00 IST",
+    responseReceived: "2026-11-15 16:40:00 IST",
+    amountHeld: 42000,
+    holdStatus: "PARTIAL_HOLD",
+    notes: "Partial lien on residual Layer-1 balance. DRAFT notice only — no automatic freeze.",
+    draftNotice: "DRAFT Section 94/106 BNSS — for officer review. Not a live freeze instruction.",
+    createdAt: "2026-11-15 08:55:00 IST",
+    updatedAt: "2026-11-15 16:40:00 IST",
+  },
+  {
+    id: "req-142-icici",
+    caseId: "case-142",
+    kind: "HOLD",
+    targetLabel: "ICICI Layer-2 Arun Kumar Enterprises",
+    accountNumber: "ICICI-004105091288",
+    bankName: "ICICI Bank",
+    ifsc: "ICIC0000410",
+    status: "SENT",
+    approvingOfficer: "Insp. Karthik Subramanian",
+    dateSent: "2026-11-15 10:05:00 IST",
+    responseReceived: "",
+    amountHeld: 0,
+    holdStatus: "PENDING_RESPONSE",
+    notes: "Hold request sent. Awaiting ICICI nodal reply.",
+    draftNotice: "DRAFT Section 94/106 BNSS — for officer review. Not a live freeze instruction.",
+    createdAt: "2026-11-15 09:50:00 IST",
+    updatedAt: "2026-11-15 10:05:00 IST",
+  },
+  {
+    id: "req-142-yes",
+    caseId: "case-142",
+    kind: "INFO",
+    targetLabel: "Yes Bank Crypto P2P Escrow KYC + trail",
+    accountNumber: "YESB-008291044112",
+    bankName: "Yes Bank",
+    ifsc: "YESB0000082",
+    status: "SENT",
+    approvingOfficer: "Insp. Karthik Subramanian",
+    dateSent: "2026-11-16 11:20:00 IST",
+    responseReceived: "",
+    amountHeld: 0,
+    holdStatus: "PENDING_RESPONSE",
+    notes: "KYC and Layer-2 statement requested.",
+    draftNotice: "DRAFT Section 94 BNSS information request — for officer review.",
+    createdAt: "2026-11-16 11:00:00 IST",
+    updatedAt: "2026-11-16 11:20:00 IST",
+  },
+  {
+    id: "req-142-telecom",
+    caseId: "case-142",
+    kind: "TELECOM",
+    targetLabel: "Airtel CAF/CDR for +91 73580 44109",
+    accountNumber: "",
+    bankName: "Airtel",
+    ifsc: "",
+    status: "SENT",
+    approvingOfficer: "Insp. Karthik Subramanian",
+    dateSent: "2026-11-16 12:00:00 IST",
+    responseReceived: "",
+    amountHeld: 0,
+    holdStatus: "NONE",
+    notes: "Call-forwarded Layer-2 number. CAF still pending.",
+    draftNotice: "DRAFT Section 94 BNSS telecom requisition — for officer review.",
+    createdAt: "2026-11-16 11:45:00 IST",
+    updatedAt: "2026-11-16 12:00:00 IST",
+  },
+  {
+    id: "req-189-idfc",
+    caseId: "case-189",
+    kind: "HOLD",
+    targetLabel: "IDFC Shenzhen OTC Desk",
+    accountNumber: "IDFC-100948120991",
+    bankName: "IDFC First Bank",
+    ifsc: "IDFB0001009",
+    status: "SENT",
+    approvingOfficer: "Insp. Karthik Subramanian",
+    dateSent: "2026-11-30 10:15:00 IST",
+    responseReceived: "",
+    amountHeld: 0,
+    holdStatus: "PENDING_RESPONSE",
+    notes: "Night IMPS hop. Bank response pending.",
+    draftNotice: "DRAFT Section 94/106 BNSS — for officer review. Not a live freeze instruction.",
+    createdAt: "2026-11-30 10:00:00 IST",
+    updatedAt: "2026-11-30 10:15:00 IST",
+  },
+  {
+    id: "req-204-axis",
+    caseId: "case-204",
+    kind: "HOLD",
+    targetLabel: "Axis UPI rajan.enterprises@okaxis",
+    accountNumber: "AXIS-RAJAN-UPI",
+    bankName: "Axis Bank",
+    ifsc: "UTIB0000UPI",
+    status: "DRAFT",
+    approvingOfficer: "",
+    dateSent: "",
+    responseReceived: "",
+    amountHeld: 0,
+    holdStatus: "HOLD_REQUESTED",
+    notes: "Shared UPI handle across Cr. 189 and Cr. 204. Draft only.",
+    draftNotice: "DRAFT Section 94/106 BNSS — for officer review. Not a live freeze instruction.",
+    createdAt: "2026-12-07 09:30:00 IST",
+    updatedAt: "2026-12-07 09:30:00 IST",
+  },
+];
 
 export const INITIAL_MEMORY_NOTES: CaseMemoryNote[] = [
   {

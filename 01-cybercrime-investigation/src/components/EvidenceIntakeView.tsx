@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   FileCheck2,
   FileSearch,
   FolderLock,
@@ -13,8 +14,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { shortHash } from "@/lib/crypto";
-import { EvidenceFile, EvidenceRecordType, InvestigationCase, UserRole } from "@/lib/types";
+import { downloadSampleNcrpExcel } from "@/lib/excelIntake";
+import { ColumnMapping, EvidenceFile, EvidenceRecordType, InvestigationCase, UserRole } from "@/lib/types";
 import { Button, Checkbox, SearchableSelect } from "@/components/ui";
+import ExcelMappingPanel from "./ExcelMappingPanel";
 
 interface Props {
   activeCase: InvestigationCase;
@@ -24,6 +27,8 @@ interface Props {
   onConfirmParse: (fileIds: string[]) => void;
   onRunOcr: (fileId: string) => void;
   onInspectFile: (file: EvidenceFile) => void;
+  onChangeSheet: (fileId: string, sheetName: string) => void;
+  onChangeMapping: (fileId: string, mapping: ColumnMapping) => void;
 }
 
 const RECORD_TYPES: EvidenceRecordType[] = [
@@ -31,6 +36,7 @@ const RECORD_TYPES: EvidenceRecordType[] = [
   "IPDR",
   "CAF",
   "BANK",
+  "NCRP_TRAIL",
   "FIR_NOTES",
   "SCANNED_PDF",
   "UNSUPPORTED",
@@ -44,6 +50,8 @@ export default function EvidenceIntakeView({
   onConfirmParse,
   onRunOcr,
   onInspectFile,
+  onChangeSheet,
+  onChangeMapping,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -100,11 +108,18 @@ export default function EvidenceIntakeView({
             <input
               ref={inputRef}
               type="file"
-              accept=".csv,.txt,.json"
+              accept=".csv,.txt,.json,.xlsx,.xls"
               multiple
               className="hidden"
               onChange={(e) => handleFiles(e.target.files)}
             />
+            <Button
+              variant="outline"
+              icon={<Download className="h-3.5 w-3.5" />}
+              onClick={() => downloadSampleNcrpExcel()}
+            >
+              Download Sample NCRP Excel (.xlsx)
+            </Button>
             <Button
               variant="primary"
               disabled={role !== "IO" || uploading}
@@ -152,6 +167,19 @@ export default function EvidenceIntakeView({
           </div>
         </div>
       </div>
+
+      {activeCase.files
+        .filter((f) => f.excelSheets && f.excelSheets.length > 0 && f.status === "READY")
+        .map((file) => (
+          <ExcelMappingPanel
+            key={file.id}
+            file={file}
+            disabled={role !== "IO"}
+            onChangeSheet={(sheet) => onChangeSheet(file.id, sheet)}
+            onChangeMapping={(mapping) => onChangeMapping(file.id, mapping)}
+            onConfirmParse={() => onConfirmParse([file.id])}
+          />
+        ))}
 
       {readyToParse.length > 0 && (
         <div className="k-callout k-callout-warn">

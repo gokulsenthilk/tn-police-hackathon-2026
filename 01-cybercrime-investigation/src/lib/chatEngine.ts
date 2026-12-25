@@ -7,7 +7,9 @@ import {
   findCrossCaseLinks,
 } from "./analytics";
 import { formatInr } from "./crypto";
+import { buildFinancialWorkbench, holdBadgeLabel } from "./financialWorkbench";
 import {
+  BankInfoRequest,
   ChatMessage,
   Citation,
   DocTemplateType,
@@ -40,8 +42,9 @@ export function runDeterministicInvestigationQuery(params: {
   activeCase: InvestigationCase;
   allCases: InvestigationCase[];
   previousMessages: ChatMessage[];
+  requests?: BankInfoRequest[];
 }): ChatEngineOutput {
-  const { query, activeCase, allCases, previousMessages } = params;
+  const { query, activeCase, allCases, previousMessages, requests = [] } = params;
   const lang = detectLanguage(query);
   const isTamil = lang === "ta" || lang === "mixed";
   const q = query.toLowerCase();
@@ -308,6 +311,118 @@ export function runDeterministicInvestigationQuery(params: {
       language: lang,
       citations,
       content: `📄 **Processed Extract (OCR) — Confidence: ${ocrFile.ocrConfidence}% (FR-6.5):**\n\n${ocrFile.ocrExtractedText} [File: ${ocrFile.fileName}, Row 1]\n\n*Source notice: Extracted via local OCR engine. Verify flagged fields against the unaltered original scan.*`,
+    };
+  }
+
+  // 7b. Financial trail / ATM / pending bank / missing items
+  const wantsMoneyTrail =
+    q.includes("where did the money") ||
+    q.includes("money go") ||
+    q.includes("money trail") ||
+    q.includes("layer") ||
+    q.includes("பணம் எங்கே") ||
+    q.includes("பணப் பாதை");
+  const wantsAtm =
+    q.includes("atm") ||
+    q.includes("cash withdrawal") ||
+    q.includes("withdraw") ||
+    q.includes("ஏடிஎம்") ||
+    q.includes("பணம் எடுத்த");
+  const wantsPendingBank =
+    q.includes("pending bank") ||
+    q.includes("bank response") ||
+    q.includes("pending response") ||
+    q.includes("வங்கி பதில்") ||
+    q.includes("நிலுவை");
+  const wantsMissing =
+    q.includes("what is missing") ||
+    q.includes("what's missing") ||
+    q.includes("unresolved") ||
+    q.includes("gap") ||
+    q.includes("விடுபட்ட") ||
+    q.includes("என்ன குறை");
+
+  if (wantsMoneyTrail || wantsAtm || wantsPendingBank || wantsMissing) {
+    const model = buildFinancialWorkbench(activeCase, requests);
+    model.transactions.slice(0, 8).forEach((t) => pushCit(t.citation));
+
+    if (wantsAtm && !wantsMoneyTrail) {
+      const withdrawals = model.transactions.filter((t) => t.kind === "WITHDRAWAL");
+      withdrawals.forEach((t) => pushCit(t.citation));
+      if (withdrawals.length === 0) {
+        return {
+          language: lang,
+          citations: [],
+          content: isTamil
+            ? `${activeCase.crimeNumber} வழக்கில் ATM / பணம் எடுத்தல் பதிவுகள் இல்லை.`
+            : `No ATM or cash-withdrawal rows are present in the parsed money trail for ${activeCase.crimeNumber}.`,
+        };
+      }
+      const lines = withdrawals.map(
+        (t) =>
+          `• ${t.dateTime}: ${t.sourceAccount} withdrew ${formatInr(t.amount)} via ${t.mode} at ${t.beneficiaryAccount} [File: ${t.citation.fileName}, Sheet: ${t.citation.sheetName || "n/a"}, Row ${t.citation.rowNumber}]`
+      );
+      return {
+        language: lang,
+        citations,
+        content: isTamil
+          ? `🏧 **ATM / பணம் எடுத்த கணக்குகள் — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}\n\nமொத்த ATM/Cash: **${formatInr(model.kpis.totalAtmCashWithdrawals)}**.`
+          : `🏧 **Accounts with ATM / cash withdrawals — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}\n\nTotal ATM/Cash withdrawals: **${formatInr(model.kpis.totalAtmCashWithdrawals)}**. These amounts are counted once and kept distinct from onward account-to-account transfers.`,
+      };
+    }
+
+    if (wantsPendingBank && !wantsMoneyTrail) {
+      const pending = model.accounts.filter((a) => a.pendingResponse && !a.isCashTerminal);
+      pending.forEach((a) => a.citations.slice(0, 1).forEach(pushCit));
+      if (pending.length === 0) {
+        return {
+          language: lang,
+          citations,
+          content: `No beneficiary accounts are currently marked pending bank response in ${activeCase.crimeNumber}.`,
+        };
+      }
+      const lines = pending.map((a) => {
+        const cit = a.citations[0];
+        return `• **${a.accountNumber}** (${a.accountHolder || "holder unknown"}, ${a.bankName || "bank unknown"}) — ${holdBadgeLabel(a.holdStatus)}. ${a.bankResponse || "No response text."}${cit ? ` [File: ${cit.fileName}, Sheet: ${cit.sheetName || "n/a"}, Row ${cit.rowNumber}]` : ""}`;
+      });
+      return {
+        language: lang,
+        citations,
+        content: isTamil
+          ? `🏦 **வங்கி பதில் நிலுவையில் உள்ள கணக்குகள் — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}`
+          : `🏦 **Accounts pending bank response — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}\n\nHold / freeze actions remain DRAFT for officer review and are never auto-executed.`,
+      };
+    }
+
+    if (wantsMissing && !wantsMoneyTrail) {
+      model.missingItems.forEach((_, i) => {
+        const cit = model.transactions[i]?.citation;
+        if (cit) pushCit(cit);
+      });
+      return {
+        language: lang,
+        citations,
+        content: isTamil
+          ? `❓ **விடுபட்ட / நிலுவை விசாரணை அம்சங்கள் — ${activeCase.crimeNumber}:**\n\n${model.missingItems.map((m) => `• ${m}`).join("\n")}\n\nதீர்வு காணப்படாத இடைவெளி: **${formatInr(model.kpis.unresolvedGap)}** (அறிவிக்கப்பட்ட இழப்பு − நிறுத்தி வைக்கப்பட்ட தொகை).`
+          : `❓ **What is missing — ${activeCase.crimeNumber}:**\n\n${model.missingItems.map((m) => `• ${m}`).join("\n")}\n\nUnresolved gap: **${formatInr(model.kpis.unresolvedGap)}** (reported loss minus amount held/frozen). Report readiness: **${model.kpis.reportReadiness}** — ${model.kpis.reportReadinessLabel}.`,
+      };
+    }
+
+    const layerLines = model.layers.map((bucket) => {
+      const accLines = bucket.accounts
+        .map((a) => {
+          const cit = a.citations[0];
+          return `  - ${a.accountNumber} (${a.accountHolder || "—"}) · received ${formatInr(a.amountReceived)} · onward ${formatInr(a.amountTransferredOnward)} · withdrawn ${formatInr(a.amountWithdrawn)} · held ${formatInr(a.amountHeld)} · ${holdBadgeLabel(a.holdStatus)}${cit ? ` [File: ${cit.fileName}, Sheet: ${cit.sheetName || "n/a"}, Row ${cit.rowNumber}]` : ""}`;
+        })
+        .join("\n");
+      return `**${bucket.label}**\n${accLines}`;
+    });
+    return {
+      language: lang,
+      citations,
+      content: isTamil
+        ? `💸 **அடுக்கு வாரியான பணப் பாதை — ${activeCase.crimeNumber}:**\n\nகண்டறியப்பட்ட வரவு: ${formatInr(model.kpis.totalTracedInflow)} · முதல் அடுக்கு மேல்நோக்கி பரிமாற்றம்: ${formatInr(model.kpis.totalOnwardTransfers)} · ATM/Cash: ${formatInr(model.kpis.totalAtmCashWithdrawals)} · நிறுத்தம்: ${formatInr(model.kpis.amountHeldFrozen)}\n\n${layerLines.join("\n\n")}\n\n*ஒரே பணம் பல அடுக்குகளில் இரட்டிப்பாகக் கணக்கிடப்படவில்லை.*`
+        : `💸 **Where the money went — ${activeCase.crimeNumber}:**\n\nTraced inflow ${formatInr(model.kpis.totalTracedInflow)} · Layer-1 onward transfers ${formatInr(model.kpis.totalOnwardTransfers)} · ATM/Cash ${formatInr(model.kpis.totalAtmCashWithdrawals)} · Held/Frozen ${formatInr(model.kpis.amountHeldFrozen)} · Unresolved gap ${formatInr(model.kpis.unresolvedGap)}.\n\n${layerLines.join("\n\n")}\n\n*Onward-transfer totals count the first dispersion hop once so the same rupees are not added again at every later layer.*`,
     };
   }
 

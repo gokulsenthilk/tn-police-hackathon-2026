@@ -15,9 +15,101 @@ export type EvidenceRecordType =
   | "IPDR"
   | "CAF"
   | "BANK"
+  | "NCRP_TRAIL"
   | "FIR_NOTES"
   | "SCANNED_PDF"
   | "UNSUPPORTED";
+
+export type HoldStatus =
+  | "NONE"
+  | "HOLD_REQUESTED"
+  | "PARTIAL_HOLD"
+  | "FROZEN"
+  | "RELEASED"
+  | "PENDING_RESPONSE";
+
+export type MoneyTrailMode =
+  | "IMPS"
+  | "NEFT"
+  | "RTGS"
+  | "UPI"
+  | "ATM"
+  | "CASH"
+  | "POS"
+  | "OTHER";
+
+export type WorkbenchField =
+  | "acknowledgementNo"
+  | "crimeNo"
+  | "layer"
+  | "sourceAccount"
+  | "sourceHolder"
+  | "sourceBank"
+  | "sourceIfsc"
+  | "beneficiaryAccount"
+  | "accountHolder"
+  | "bankName"
+  | "ifsc"
+  | "transactionId"
+  | "amount"
+  | "dateTime"
+  | "mode"
+  | "holdStatus"
+  | "amountHeld"
+  | "bankResponse"
+  | "balance";
+
+export type ColumnMapping = Record<WorkbenchField, string>;
+
+export interface NcrpTrailRow {
+  caseId: string;
+  fileId: string;
+  fileName: string;
+  sheetName: string;
+  rowNumber: number;
+  acknowledgementNo: string;
+  crimeNo: string;
+  layer: number;
+  sourceAccount: string;
+  sourceHolder: string;
+  sourceBank: string;
+  sourceIfsc: string;
+  beneficiaryAccount: string;
+  accountHolder: string;
+  bankName: string;
+  ifsc: string;
+  transactionId: string;
+  amount: number;
+  dateTime: string;
+  mode: MoneyTrailMode;
+  holdStatus: HoldStatus;
+  amountHeld: number;
+  bankResponse: string;
+  balance: number;
+}
+
+export type BankRequestKind = "HOLD" | "INFO" | "TELECOM";
+export type BankRequestStatus = "DRAFT" | "SENT" | "RESPONDED";
+
+export interface BankInfoRequest {
+  id: string;
+  caseId: string;
+  kind: BankRequestKind;
+  targetLabel: string;
+  accountNumber: string;
+  bankName: string;
+  ifsc: string;
+  status: BankRequestStatus;
+  approvingOfficer: string;
+  dateSent: string;
+  responseReceived: string;
+  amountHeld: number;
+  holdStatus: HoldStatus;
+  notes: string;
+  draftNotice: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export type EvidenceFileStatus =
   | "READY"
@@ -52,6 +144,12 @@ export interface EvidenceFile {
   ocrConfidence?: number;
   ocrReviewed?: boolean;
   ocrExtractedText?: string;
+  sheetName?: string;
+  excelSheets?: string[];
+  excelHeaders?: string[];
+  excelPreview?: string[][];
+  columnMapping?: ColumnMapping;
+  workbookBase64?: string;
 }
 
 export interface CdrRow {
@@ -140,6 +238,7 @@ export interface ParsedCaseData {
   caf: CafRow[];
   bank: BankRow[];
   notes: NoteRow[];
+  ncrp: NcrpTrailRow[];
 }
 
 export interface Citation {
@@ -151,6 +250,7 @@ export interface Citation {
   recordType: EvidenceRecordType;
   excerpt: string;
   fileSha256: string;
+  sheetName?: string;
   isCrossCase?: boolean;
   isOcr?: boolean;
   ocrConfidence?: number;
@@ -270,7 +370,9 @@ export interface AuditLogEntry {
     | "DOC_GENERATE"
     | "AUDIT_EXPORT"
     | "ANONYMIZED_EXPORT"
-    | "RBAC_DENIED";
+    | "RBAC_DENIED"
+    | "EXCEL_MAP"
+    | "BANK_REQUEST";
   caseId?: string;
   sourceRef?: string;
   modelVersion?: string;

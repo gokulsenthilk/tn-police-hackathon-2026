@@ -56,7 +56,9 @@ npm run start
     │       └── health/route.ts     # Offline loopback & optional local Ollama ping
     ├── components/
     │   ├── KavalInvestigatorApp.tsx# Shell, Login, Lock Screen (FR-1.4), Case Switcher, Citation Drawer
-    │   ├── EvidenceIntakeView.tsx  # Read-only intake, SHA-256 hashing, parse gate, OCR & rejected rows
+    │   ├── EvidenceIntakeView.tsx  # Read-only intake, SHA-256 hashing, parse gate, OCR, Excel mapping
+    │   ├── FinancialWorkbenchView.tsx # Layer trail, KPIs, account drill-down, bank/telecom tracker
+    │   ├── ExcelMappingPanel.tsx   # Interactive NCRP column mapping before Confirm & Parse
     │   ├── InvestigationChatView.tsx# Bilingual EN/TA chat, quick prompts, clickable citations
     │   ├── AnalyticsView.tsx       # Entity Graph, Correlated Timeline, Financial & Mule Flow
     │   ├── CoWorkDocsView.tsx      # Next Steps, On-Demand Legal Panel, Case Memory, DRAFT DocGen
@@ -64,7 +66,9 @@ npm run start
     └── lib/
         ├── types.ts                # Strongly typed domain models
         ├── crypto.ts               # Real SHA-256 hashing (Web Crypto / Node) & IST formatting
-        ├── parser.ts               # CDR (preamble-aware), IPDR, CAF, Bank, FIR & JSON parser
+        ├── parser.ts               # CDR (preamble-aware), IPDR, CAF, Bank, NCRP, FIR & JSON parser
+        ├── excelIntake.ts          # Client-side .xlsx/.xls parse, column mapping, sample workbook
+        ├── financialWorkbench.ts   # Layer trail, KPIs without double-counting, account drill-down
         ├── seedData.ts             # 3 realistic synthetic TN cybercrime cases with cross-case links
         ├── analytics.ts            # Cross-case linkage, rankings, timeline, graph, steps & legal maps
         ├── chatEngine.ts           # Bilingual EN/TA grounded query engine & FR-7.4 refusal guard
