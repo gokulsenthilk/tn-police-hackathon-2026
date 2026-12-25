@@ -54,6 +54,7 @@ html[data-theme="light"] {
   --kind-redir: #c2410c;
   --sidebar-w: 248px;
   --sidebar-w-collapsed: 72px;
+  --demo-bar-h: 33px;
 }
 
 html[data-theme="dark"] {
@@ -108,6 +109,7 @@ html[data-theme="dark"] {
   --kind-redir: #fb923c;
   --sidebar-w: 248px;
   --sidebar-w-collapsed: 72px;
+  --demo-bar-h: 33px;
 }
 
 @theme inline {
@@ -120,6 +122,8 @@ html[data-theme="dark"] {
 * { box-sizing: border-box; }
 html, body { min-height: 100%; background: var(--bg); color: var(--text); }
 body { font-family: var(--font-geist-sans), "Segoe UI", sans-serif; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+.break-anywhere { overflow-wrap: anywhere; word-break: break-word; }
 ::selection { background: var(--accent-soft); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -180,7 +184,9 @@ button:disabled { cursor: not-allowed; }
   border: 1px solid var(--line); background: var(--surface-inset);
   border-radius: 999px; padding: 0.18rem 0.6rem; font-size: 0.72rem; color: var(--muted);
 }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.mobile-card-list { display: none; }
+.desktop-table { display: block; }
 table.k { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
 table.k thead th {
   font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint);
@@ -204,6 +210,7 @@ table.k tbody tr:hover { background: var(--surface-hover); }
 
 .nav-item {
   position: relative; display: flex; width: 100%; align-items: center; gap: 0.65rem;
+  min-height: 44px;
   border-radius: 8px; padding: 0.55rem 0.7rem; color: var(--muted); text-align: left;
   transition: background 0.16s ease, color 0.16s ease;
 }
@@ -238,6 +245,7 @@ table.k tbody tr:hover { background: var(--surface-hover); }
 .demo-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
   border-bottom: 1px solid var(--line); background: var(--panel); padding: 0.4rem 1rem;
+  padding-top: max(0.4rem, env(safe-area-inset-top));
   font-size: 0.7rem; color: var(--muted);
 }
 
@@ -268,10 +276,34 @@ table.k tbody tr:hover { background: var(--surface-hover); }
 .stagger > *:nth-child(6) { animation-delay: 0.2s; }
 .gate-unlock { animation: gateUnlock 0.4s ease both; }
 
+.graph-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+.graph-scroll svg { max-width: none; }
+
 @media (max-width: 1023px) {
+  .demo-bar {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
   .sidebar {
-    position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(86vw, 280px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(86vw, 280px);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
     transform: translateX(-105%);
+    box-shadow: var(--shadow-lg);
   }
   .sidebar.mobile-open { transform: none; }
   .sidebar.collapsed { width: min(86vw, 280px); }
@@ -279,6 +311,20 @@ table.k tbody tr:hover { background: var(--surface-hover); }
   .sidebar.collapsed .brand-copy,
   .sidebar.collapsed .footer-copy,
   .sidebar.collapsed .nav-group-label { display: initial; }
+  .sidebar.collapsed .nav-item { justify-content: flex-start; padding-inline: 0.7rem; }
+  .sidebar.collapsed .sidebar-head { flex-direction: row; align-items: center; gap: 0.75rem; padding-inline: 0.75rem; }
+  .sidebar .nav-label,
+  .sidebar .brand-copy,
+  .sidebar .footer-copy,
+  .sidebar .nav-group-label { display: initial; }
+  .app-header { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+  .btn-primary, .btn-ghost, .btn-danger { min-height: 44px; }
+  .mobile-card-list { display: grid; gap: 0.75rem; }
+  .desktop-table { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .graph-scroll svg { width: 920px; min-width: 920px; height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

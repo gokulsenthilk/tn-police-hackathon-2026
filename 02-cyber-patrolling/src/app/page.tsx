@@ -29,28 +29,28 @@ export default function CommandPage() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="card relative overflow-hidden p-6 sm:p-8">
+      <section className="card relative overflow-hidden p-4 sm:p-8">
         <div className="relative flex flex-wrap items-start justify-between gap-6">
-          <div className="max-w-2xl">
+          <div className="min-w-0 max-w-2xl">
             <p className="eyebrow">TN Police Hackathon 2026 · Track 2 · Cyber Crime Wing</p>
-            <h2 className="mt-3 text-[32px] font-semibold leading-[1.08] tracking-tight sm:text-[38px]">Cyber patrolling,<br /><span className="text-[var(--accent)]">run by agents. Decided by officers.</span></h2>
+            <h2 className="mt-3 text-[26px] font-semibold leading-[1.08] tracking-tight sm:text-[38px]">Cyber patrolling,<br /><span className="text-[var(--accent)]">run by agents. Decided by officers.</span></h2>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--muted)]">Ingest the daily NCRP export, let specialist agents extract, correlate, inspect, enrich and score every suspect website — then keep each classification behind a mandatory officer verification gate.</p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <Link href="/intake" className="btn-primary">Start with NCRP intake →</Link>
-              <Link href="/patrol" className="btn-ghost">◎ Watch live patrol</Link>
-              <Link href="/queue" className="btn-ghost">Triage queue</Link>
+            <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row min-[420px]:flex-wrap">
+              <Link href="/intake" className="btn-primary w-full justify-center min-[420px]:w-auto">Start with NCRP intake →</Link>
+              <Link href="/patrol" className="btn-ghost w-full justify-center min-[420px]:w-auto">◎ Watch live patrol</Link>
+              <Link href="/queue" className="btn-ghost w-full justify-center min-[420px]:w-auto">Triage queue</Link>
             </div>
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-2.5">
+          <div className="grid w-full min-w-0 grid-cols-2 gap-2.5 sm:w-auto sm:shrink-0">
             {[["6", "Specialist agents"], ["16", "Payment red flags"], ["79(3)(b)", "Draft notices"], ["100%", "Human-gated"]].map(([v, l]) => (
-              <div key={l} className="rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] px-4 py-3.5 text-center"><p className="mono text-lg font-extrabold text-[var(--brass2)]">{v}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--faint)]">{l}</p></div>
+              <div key={l} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] px-3 py-3.5 text-center sm:px-4"><p className="mono text-lg font-extrabold text-[var(--brass2)]">{v}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--faint)]">{l}</p></div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Stats */}
-      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="stagger grid gap-3 min-[420px]:grid-cols-2 xl:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="card card-hover p-5">
             <div className="flex items-center justify-between"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{s.label}</p><span className="h-2 w-2 rounded-full" style={{ background: s.accent, boxShadow: `0 0 10px ${s.accent}` }} /></div>
@@ -64,10 +64,10 @@ export default function CommandPage() {
         <Panel title="Judge demo — three steps" subtitle="The full story in under three minutes.">
           <ol className="space-y-3">
             {STEPS.map((s, i) => (
-              <li key={s.n} className="flex gap-4 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4">
+              <li key={s.n} className="flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4 sm:flex-row sm:gap-4">
                 <span className={`mono grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${started && i === 0 ? "bg-[rgba(52,211,153,.15)] text-[var(--ok)]" : "bg-[var(--surface-hover)] text-[var(--brass2)]"}`}>{started && i === 0 ? "✓" : s.n}</span>
                 <div className="min-w-0 flex-1"><p className="font-bold">{s.t}</p><p className="mt-0.5 text-sm leading-relaxed text-[var(--muted)]">{s.d}</p></div>
-                <Link href={s.href} className="btn-ghost shrink-0 self-center !px-3 !py-1.5 !text-xs">{s.cta} →</Link>
+                <Link href={s.href} className="btn-ghost w-full justify-center self-center !px-3 !py-1.5 !text-xs sm:w-auto sm:shrink-0">{s.cta} →</Link>
               </li>
             ))}
           </ol>
@@ -78,10 +78,10 @@ export default function CommandPage() {
           {records.length === 0 ? <EmptyState title="No scored websites yet" text="Load the synthetic NCRP batch, then run the agentic patrol to populate this queue." action={<Link href="/intake" className="btn-primary !py-2">Load a batch</Link>} /> : (
             <ul className="divide-y divide-[rgba(30,58,92,.6)]">
               {records.map((r, i) => (
-                <li key={r.id}><Link href={detailHref("queue", r.id)} className="group flex items-center gap-3 py-3">
+                <li key={r.id}><Link href={detailHref("queue", r.id)} className="group flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
                   <span className="mono w-6 text-center text-xs font-extrabold text-[var(--faint)]">{String(i + 1).padStart(2, "0")}</span>
                   <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-[var(--cyan)] group-hover:underline">{r.domain}</span><span className="block truncate text-[11px] text-[var(--faint)]">{r.risk.fraudType} · {r.review.verification}</span></span>
-                  <span className="w-28 shrink-0"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} /></span>
+                  <span className="w-full min-w-0 sm:w-28 sm:shrink-0"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} /></span>
                   <RiskBadge level={r.risk.riskLevel} />
                 </Link></li>
               ))}

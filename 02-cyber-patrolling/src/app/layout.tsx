@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { THEME_BOOT_SCRIPT } from "@/components/ThemeToggle";
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   title: "Kaval AI Patrol",
   description:
     "Agentic AI cyber patrolling and digital intelligence demo for the Tamil Nadu Police Hackathon 2026.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
