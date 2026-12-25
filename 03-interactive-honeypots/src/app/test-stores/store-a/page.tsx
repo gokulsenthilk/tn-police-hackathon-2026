@@ -30,8 +30,8 @@ export default function TestStoreAPage() {
   const [enquirySent, setEnquirySent] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
-      <div className="bg-[var(--accent)]/15 border-b border-amber-500/40 px-4 py-2.5 text-center text-xs font-medium text-amber-200 flex flex-wrap items-center justify-center gap-3">
+    <div className="min-h-screen min-w-0 bg-[var(--bg)] text-[var(--text-primary)]">
+      <div className="flex flex-wrap items-center justify-center gap-3 border-b border-amber-500/40 bg-[var(--accent)]/15 px-3 py-2.5 text-center text-xs font-medium text-amber-200 sm:px-4">
         <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
           <ShieldAlert className="w-4 h-4" />
           AUTHORISED HACKATHON TEST STOREFRONT A (MULTI-STEP LAYOUT)
@@ -39,25 +39,27 @@ export default function TestStoreAPage() {
         <span>· Synthetic Fraud Simulation for Agent 2 Passive Inspection · Do Not Send Real Money</span>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 rounded bg-[var(--surface)] px-2.5 py-1 text-amber-300 border border-amber-500/40 hover:bg-[var(--surface-hover)]"
+          className="inline-flex min-h-11 items-center gap-1 rounded border border-amber-500/40 bg-[var(--surface)] px-2.5 py-1 text-amber-300 hover:bg-[var(--surface-hover)] sm:min-h-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Return to Kaval AI Command Center
         </Link>
       </div>
 
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               Chennai Electronics Mega Deal
             </h1>
             <p className="text-xs text-[var(--text-secondary)]">
               Direct Customs &amp; Warehouse Clearance · T. Nagar, Chennai · Domain: chennai-megadeal.shop
             </p>
           </div>
+          <div className="max-w-full overflow-x-auto">
           <SegmentedControl
             ariaLabel="Checkout step"
             size="sm"
+            className="min-w-max"
             value={String(step) as "1" | "2" | "3"}
             onChange={(next) => setStep(Number(next) as 1 | 2 | 3)}
             options={[
@@ -66,10 +68,11 @@ export default function TestStoreAPage() {
               { value: "3", label: "Step 3: UPI / Bank Checkout" },
             ]}
           />
+          </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           {/* Step 1: Catalog */}
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-5">
@@ -97,7 +100,7 @@ export default function TestStoreAPage() {
                       setSelectedProduct(p);
                       setStep(2);
                     }}
-                    className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold text-xs py-2"
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-[var(--accent)] py-2 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
                   >
                     <ShoppingCart className="w-3.5 h-3.5" /> Add to Cart &amp; Lock Stock
                   </button>
@@ -111,12 +114,12 @@ export default function TestStoreAPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
               Step 2 &amp; 3 — Cart Summary &amp; Direct UPI / Bank Settlement Checkout
             </h2>
-            <div className="rounded-lg bg-[var(--bg)] border border-[var(--border)] p-4 text-sm space-y-2">
-              <div className="flex justify-between">
+            <div className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+              <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
                 <span className="text-[var(--text-secondary)]">Selected Item</span>
                 <span className="font-medium text-[var(--text-primary)]">{selectedProduct.name}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
                 <span className="text-[var(--text-secondary)]">Booking Advance Required Today</span>
                 <span className="font-bold text-amber-300">{selectedProduct.advance}</span>
               </div>

@@ -289,7 +289,10 @@
 .ui-search-clear:hover { background: var(--surface-hover); color: var(--text-primary); }
 
 .ui-combo { position: relative; display: inline-flex; width: 100%; min-width: 0; }
-.ui-combo .ui-combo-trigger { min-width: 148px; }
+.ui-combo .ui-combo-trigger { min-width: 0; }
+@media (min-width: 640px) {
+  .ui-combo .ui-combo-trigger { min-width: 148px; }
+}
 .ui-combo-trigger {
   display: inline-flex;
   align-items: center;

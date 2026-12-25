@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AppStateProvider } from "@/lib/store";
 import { TopBanner } from "@/components/TopBanner";
-import { NavTab, Sidebar, useSidebarState } from "@/components/Sidebar";
+import { MobileWorkspaceNav, NavTab, Sidebar, useSidebarState } from "@/components/Sidebar";
 import { OverviewView } from "@/components/OverviewView";
 import { ConversationsView } from "@/components/ConversationsView";
 import { EcommerceView } from "@/components/EcommerceView";
@@ -17,9 +17,10 @@ function CommandCenterShell() {
   const { collapsed, mobileOpen, setMobileOpen, toggleCollapsed } = useSidebarState();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+    <div className="flex min-h-screen min-w-0 flex-col bg-[var(--bg)]">
       <TopBanner onOpenNav={() => setMobileOpen(true)} />
-      <div className="flex flex-1">
+      <MobileWorkspaceNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <div className="flex min-w-0 flex-1">
         <Sidebar
           activeTab={activeTab}
           onSelectTab={setActiveTab}
@@ -28,7 +29,7 @@ function CommandCenterShell() {
           mobileOpen={mobileOpen}
           onCloseMobile={() => setMobileOpen(false)}
         />
-        <main className="view-enter flex-1 p-6 max-w-[1440px] w-full mx-auto overflow-x-hidden">
+        <main className="app-main view-enter mx-auto w-full min-w-0 max-w-[1440px] flex-1 overflow-x-hidden">
           {activeTab === "overview" && <OverviewView onSelectTab={setActiveTab} />}
           {activeTab === "conversations" && <ConversationsView />}
           {activeTab === "ecommerce" && <EcommerceView />}

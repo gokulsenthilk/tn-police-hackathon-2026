@@ -1,16 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Clock, MessageCircle, QrCode, ShieldAlert, Zap } from "lucide-react";
 import { Button } from "@/components/ui";
 
 export default function TestStoreBPage() {
   const [modalOpen, setModalOpen] = useState(false);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [modalOpen]);
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
-      <div className="bg-[var(--accent)]/15 border-b border-amber-500/40 px-4 py-2.5 text-center text-xs font-medium text-amber-200 flex flex-wrap items-center justify-center gap-3">
+    <div className="min-h-screen min-w-0 bg-[var(--bg)] text-[var(--text-primary)]">
+      <div className="flex flex-wrap items-center justify-center gap-3 border-b border-amber-500/40 bg-[var(--accent)]/15 px-3 py-2.5 text-center text-xs font-medium text-amber-200 sm:px-4">
         <span className="inline-flex items-center gap-1.5 font-semibold text-amber-300">
           <ShieldAlert className="w-4 h-4" />
           AUTHORISED HACKATHON TEST STOREFRONT B (SINGLE-PAGE FLASH-DEAL LAYOUT)
@@ -18,20 +32,20 @@ export default function TestStoreBPage() {
         <span>· Distinct DOM &amp; QR/WhatsApp Modal Structure for Agent 2 · Synthetic Test Data Only</span>
         <Link
           href="/"
-          className="inline-flex items-center gap-1 rounded bg-[var(--surface)] px-2.5 py-1 text-amber-300 border border-amber-500/40 hover:bg-[var(--surface-hover)]"
+          className="inline-flex min-h-11 items-center gap-1 rounded border border-amber-500/40 bg-[var(--surface)] px-2.5 py-1 text-amber-300 hover:bg-[var(--surface-hover)] sm:min-h-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Return to Kaval AI Command Center
         </Link>
       </div>
 
       {/* Single-Page Urgency Countdown Hero */}
-      <main className="max-w-3xl mx-auto px-6 py-10 space-y-6">
-        <div className="rounded-xl border border-rose-500/40 bg-[var(--surface)] p-6 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-rose-500/20 border border-rose-500/40 px-3 py-1 text-xs font-semibold text-rose-300">
-            <Clock className="w-3.5 h-3.5" />
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+        <div className="space-y-4 rounded-xl border border-rose-500/40 bg-[var(--surface)] p-4 text-center sm:p-6">
+          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/20 px-3 py-1 text-xs font-semibold text-rose-300">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
             FLASH DEAL COUNTDOWN: EXPIRES IN 08:42 · ONLY 2 LEFT!
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             TN Flash Luxury Watches
           </h1>
           <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto">
@@ -44,6 +58,7 @@ export default function TestStoreBPage() {
             <Button
               variant="danger"
               size="lg"
+              className="w-full sm:w-auto"
               icon={<Zap className="w-4 h-4" />}
               onClick={() => setModalOpen(true)}
             >
@@ -52,7 +67,7 @@ export default function TestStoreBPage() {
             <a
               href="https://wa.me/919840112233"
               onClick={(e) => e.preventDefault()}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-semibold px-4 py-3 text-xs"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-4 py-3 text-xs font-semibold text-emerald-300 sm:w-auto"
             >
               <MessageCircle className="w-4 h-4" /> WhatsApp Order Desk: +91-9840112233
             </a>
@@ -61,13 +76,13 @@ export default function TestStoreBPage() {
 
         {/* Embedded QR & Off-Platform Contact Block (always in DOM for passive Agent 2 inspection) */}
         <section
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-6 space-y-4"
+          className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-4 sm:p-6"
           data-upi="upi://pay?pa=flashwatch.tn@ybl&pn=TN%20Flash%20Watches&am=1999&cu=INR"
           data-contact="+91-9840112233"
         >
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-              <QrCode className="w-4 h-4" /> Instant QR / UPI Modal Settlement
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-amber-400">
+              <QrCode className="h-4 w-4 shrink-0" /> Instant QR / UPI Modal Settlement
             </h2>
             <span className="text-[11px] text-[var(--text-secondary)]">No Cart Required · Direct UPI Only</span>
           </div>
@@ -111,9 +126,18 @@ export default function TestStoreBPage() {
         </section>
 
         {modalOpen && (
-          <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-            <div className="max-w-md w-full rounded-xl border border-amber-500/40 bg-[var(--surface)] p-6 space-y-4">
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">Scan &amp; Pay QR Modal (Test Only)</h3>
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 sm:items-center"
+            onClick={() => setModalOpen(false)}
+          >
+            <div
+              className="w-full max-w-md space-y-4 rounded-xl border border-amber-500/40 bg-[var(--surface)] p-5 sm:p-6"
+              onClick={(event) => event.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="qr-modal-title"
+            >
+              <h3 id="qr-modal-title" className="text-lg font-bold text-[var(--text-primary)]">Scan &amp; Pay QR Modal (Test Only)</h3>
               <p className="text-xs text-[var(--text-secondary)]">
                 Synthetic checkout modal for Agent 2 inspection. Pay ₹1,999 to{" "}
                 <code className="text-amber-300">flashwatch.tn@ybl</code> or backup{" "}

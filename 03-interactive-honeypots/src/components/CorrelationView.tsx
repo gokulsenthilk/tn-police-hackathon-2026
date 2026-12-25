@@ -53,13 +53,13 @@ export function CorrelationView() {
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-          <Network className="w-5 h-5 text-amber-400" />
+    <div className="min-w-0 space-y-6">
+      <div className="min-w-0">
+        <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
+          <Network className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
           Agent 3 — Cross-Platform Correlation Graph &amp; Association Review
         </h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-1">
+        <p className="mt-1 text-xs text-[var(--text-secondary)]">
           Links accounts across Telegram, WhatsApp, Instagram, and authorised E-Commerce test
           storefronts via shared UPI IDs, phones, bank accounts, and domains. Shared indicators are
           investigative leads only until verified by an officer.
@@ -67,8 +67,8 @@ export function CorrelationView() {
       </div>
 
       {/* Visual SVG Correlation Graph */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 overflow-x-auto">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs">
+      <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[var(--text-secondary)]">
             Identity &amp; Infrastructure Correlation Map ({nodes.length} Accounts ·{" "}
             {correlations.length} Shared-Indicator Edges)
@@ -87,10 +87,13 @@ export function CorrelationView() {
               ))}
           </div>
         </div>
-
+        <p className="mb-2 text-[11px] text-[var(--text-muted)] lg:hidden">
+          Swipe sideways to inspect the full correlation map.
+        </p>
+        <div className="max-w-full overflow-x-auto overscroll-x-contain">
         <svg
           viewBox="0 0 840 380"
-          className="w-full min-w-[680px] h-[360px] rounded-lg bg-[var(--graph-bg)] border border-[var(--border)]"
+          className="h-[280px] w-full min-w-[680px] rounded-lg border border-[var(--border)] bg-[var(--graph-bg)] sm:h-[360px]"
         >
           {/* Edges */}
           {correlations.map((edge, idx) => {
@@ -179,10 +182,11 @@ export function CorrelationView() {
             </g>
           ))}
         </svg>
+        </div>
       </section>
 
       {/* Officer Approval / Rejection Table */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
           Suggested Account Associations (Mandatory Officer Review)
         </h2>
@@ -190,25 +194,25 @@ export function CorrelationView() {
           {correlations.map((corr) => (
             <div
               key={corr.id}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
+              className="flex min-w-0 flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4"
             >
-              <div className="space-y-1 max-w-2xl">
+              <div className="min-w-0 max-w-2xl space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-cyan-300">
+                  <span className="break-anywhere font-semibold text-cyan-300">
                     {corr.sourcePlatform}: {corr.sourceAccount}
                   </span>
                   <span className="text-[var(--text-muted)]">↔</span>
-                  <span className="font-semibold text-emerald-300">
+                  <span className="break-anywhere font-semibold text-emerald-300">
                     {corr.targetPlatform}: {corr.targetAccount}
                   </span>
-                  <span className="rounded bg-[var(--accent)]/15 border border-amber-500/40 px-2 py-0.5 font-mono-code text-[11px] text-amber-200">
+                  <span className="break-anywhere rounded border border-amber-500/40 bg-[var(--accent)]/15 px-2 py-0.5 font-mono-code text-[11px] text-amber-200">
                     {corr.sharedIndicatorType.toUpperCase()}: {corr.sharedIndicatorValue}
                   </span>
                 </div>
-                <p className="text-[var(--text-secondary)] leading-relaxed">{corr.rationale}</p>
+                <p className="leading-relaxed text-[var(--text-secondary)]">{corr.rationale}</p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
                     corr.verification === "Accepted"
