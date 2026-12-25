@@ -37,6 +37,7 @@ const RECORD_TYPES: EvidenceRecordType[] = [
   "CAF",
   "BANK",
   "NCRP_TRAIL",
+  "CRYPTO",
   "FIR_NOTES",
   "SCANNED_PDF",
   "UNSUPPORTED",

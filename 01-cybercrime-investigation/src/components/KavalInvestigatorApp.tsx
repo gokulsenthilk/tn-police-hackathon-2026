@@ -18,11 +18,13 @@ import {
   Menu,
   MessageSquareText,
   Monitor,
+  PhoneCall,
   Plus,
   Shield,
   ShieldCheck,
   Sparkles,
   User,
+  Wallet,
   X,
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
@@ -79,8 +81,22 @@ import AnalyticsView from "./AnalyticsView";
 import CoWorkDocsView from "./CoWorkDocsView";
 import AuditGovernanceView from "./AuditGovernanceView";
 import FinancialWorkbenchView from "./FinancialWorkbenchView";
+import CaseDashboardView from "./CaseDashboardView";
+import CryptoWorkbenchView from "./CryptoWorkbenchView";
+import TelecomWorkbenchView from "./TelecomWorkbenchView";
+import CourtReportView from "./CourtReportView";
 
-type NavTab = "CHAT" | "EVIDENCE" | "FINANCIAL" | "ANALYTICS" | "COWORK" | "AUDIT";
+type NavTab =
+  | "DASHBOARD"
+  | "CHAT"
+  | "EVIDENCE"
+  | "FINANCIAL"
+  | "CRYPTO"
+  | "TELECOM"
+  | "REPORT"
+  | "ANALYTICS"
+  | "COWORK"
+  | "AUDIT";
 
 interface AuthUser {
   username: string;
@@ -108,7 +124,7 @@ export default function KavalInvestigatorApp() {
   // Core App State
   const [cases, setCases] = useState<InvestigationCase[]>(() => createInitialCases());
   const [activeCaseId, setActiveCaseId] = useState<string>("case-142");
-  const [activeTab, setActiveTab] = useState<NavTab>("CHAT");
+  const [activeTab, setActiveTab] = useState<NavTab>("DASHBOARD");
   const [istClock, setIstClock] = useState<string>("");
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -446,7 +462,13 @@ export default function KavalInvestigatorApp() {
       try {
         const view = inspectWorkbook(bytes);
         rawContent = sheetMatrixToCsv(view.headers, view.allRows);
-        detectedType = "NCRP_TRAIL";
+        const headerBlob = view.headers.join(" ").toLowerCase();
+        detectedType =
+          /crypto|usdt/i.test(file.name) ||
+          headerBlob.includes("tx_hash") ||
+          headerBlob.includes("from_wallet")
+            ? "CRYPTO"
+            : "NCRP_TRAIL";
         excelFields = {
           sheetName: view.selectedSheet,
           excelSheets: view.sheets,
@@ -660,6 +682,7 @@ export default function KavalInvestigatorApp() {
         let nextBank = [...c.parsed.bank];
         let nextNotes = [...c.parsed.notes];
         let nextNcrp = [...(c.parsed.ncrp || [])];
+        let nextCrypto = [...(c.parsed.crypto || [])];
 
         const nextFiles = c.files.map((f) => {
           if (!fileIds.includes(f.id)) return f;
@@ -670,6 +693,7 @@ export default function KavalInvestigatorApp() {
           nextBank = nextBank.filter((r) => r.fileId !== f.id);
           nextNotes = nextNotes.filter((r) => r.fileId !== f.id);
           nextNcrp = nextNcrp.filter((r) => r.fileId !== f.id);
+          nextCrypto = nextCrypto.filter((r) => r.fileId !== f.id);
 
           let res = parseEvidenceContent({
             caseId: c.id,
@@ -721,6 +745,7 @@ export default function KavalInvestigatorApp() {
           nextBank.push(...res.bank);
           nextNotes.push(...res.notes);
           nextNcrp.push(...res.ncrp);
+          nextCrypto.push(...(res.crypto || []));
 
           appendAudit({
             action: "FILE_PARSE",
@@ -748,6 +773,7 @@ export default function KavalInvestigatorApp() {
             bank: nextBank,
             notes: nextNotes,
             ncrp: nextNcrp,
+            crypto: nextCrypto,
           },
         };
       })
@@ -1084,6 +1110,8 @@ export default function KavalInvestigatorApp() {
     const created: InvestigationCase = {
       id,
       crimeNumber: newCaseForm.crimeNumber.trim() || `Cr. No. ${Math.floor(300 + Math.random() * 600)}/2026`,
+      ncrpId: "Not Available / Pending",
+      investigator: user.displayName,
       title: newCaseForm.title.trim() || "New Cybercrime Investigation",
       titleTa: "புதிய சைபர் குற்ற விசாரணை",
       incidentDate: newCaseForm.incidentDate,
@@ -1097,7 +1125,7 @@ export default function KavalInvestigatorApp() {
       outputFolder: `${newCaseForm.assignedFolder.trim().replace(/\\Evidence$/i, "")}\\_KavalOutput`,
       lastActivity: formatIstTimestamp(new Date()),
       files: [],
-      parsed: { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [] },
+      parsed: { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [], crypto: [] },
     };
     setCases((prev) => [created, ...prev]);
     setActiveCaseId(id);
@@ -1263,9 +1291,13 @@ export default function KavalInvestigatorApp() {
     : inspectedFile;
 
   const workspaceNavItems = [
+    { id: "DASHBOARD", label: "Case Dashboard", ta: "வழக்கு பலகை", icon: Briefcase },
     { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
     { id: "EVIDENCE", label: "Evidence Intake", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
     { id: "FINANCIAL", label: "Financial Workbench", ta: "நிதி விசாரணை பணிமனை", icon: Landmark },
+    { id: "CRYPTO", label: "Crypto / USDT", ta: "கிரிப்டோ", icon: Wallet },
+    { id: "TELECOM", label: "Telecom", ta: "தொலைத்தொடர்பு", icon: PhoneCall },
+    { id: "REPORT", label: "Court Report", ta: "நீதிமன்ற அறிக்கை", icon: FileSearch },
     { id: "ANALYTICS", label: "Graph & Timeline", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
     { id: "COWORK", label: "CoWork & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
     { id: "AUDIT", label: "Audit & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
@@ -1706,6 +1738,18 @@ export default function KavalInvestigatorApp() {
               activeTab === "CHAT" ? "view-shell-chat overflow-hidden p-4" : "view-shell-scroll overflow-y-auto p-5"
             }`}
           >
+            {activeTab === "DASHBOARD" && (
+              <CaseDashboardView
+                cases={cases}
+                requests={bankRequests}
+                onOpenCase={(caseId) => {
+                  setActiveCaseId(caseId);
+                  setActiveTab("CHAT");
+                  setMobileNavOpen(false);
+                }}
+              />
+            )}
+
             {activeTab === "CHAT" && (
               <InvestigationChatView
                 activeCase={activeCase}
@@ -1763,6 +1807,42 @@ export default function KavalInvestigatorApp() {
                 }}
                 onCreateHoldRequest={handleCreateHoldRequest}
                 onUpdateRequest={handleUpdateRequest}
+              />
+            )}
+
+            {activeTab === "CRYPTO" && (
+              <CryptoWorkbenchView
+                activeCase={activeCase}
+                role={user.role}
+                onUploadFile={handleUploadFile}
+                onSelectCitation={(cit) => {
+                  setInspectedFile(null);
+                  setInspectedCitation(cit);
+                }}
+              />
+            )}
+
+            {activeTab === "TELECOM" && (
+              <TelecomWorkbenchView
+                activeCase={activeCase}
+                onSelectCitation={(cit) => {
+                  setInspectedFile(null);
+                  setInspectedCitation(cit);
+                }}
+              />
+            )}
+
+            {activeTab === "REPORT" && (
+              <CourtReportView
+                activeCase={activeCase}
+                allCases={cases}
+                requests={bankRequests}
+                officerName={user.displayName}
+                role={user.role}
+                onSelectCitation={(cit) => {
+                  setInspectedFile(null);
+                  setInspectedCitation(cit);
+                }}
               />
             )}
 

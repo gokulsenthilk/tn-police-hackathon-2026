@@ -1,3 +1,4 @@
+import { SAMPLE_CRYPTO_CSV } from "./cryptoWorkbench";
 import { parseEvidenceContent } from "./parser";
 import {
   BankInfoRequest,
@@ -224,7 +225,7 @@ function buildFile(params: {
           recordType: params.recordType,
           rawContent: params.rawContent,
         })
-      : { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [], rowsRead: 0, rowsRejected: [], warnings: [] };
+      : { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [], crypto: [], rowsRead: 0, rowsRejected: [], warnings: [] };
 
   const file: EvidenceFile = {
     id: params.id,
@@ -287,6 +288,7 @@ export function createInitialCases(): InvestigationCase[] {
     buildFile({ id: "f-189-caf", caseId: "case-189", fileName: "CAF_Case189.csv", folder: c2Folder, recordType: "CAF", rawContent: CAF_CASE189, ingestedAt: "2026-12-01 11:20:04 IST" }),
     buildFile({ id: "f-189-bank", caseId: "case-189", fileName: "Bank_ICICI_Case189.csv", folder: c2Folder, recordType: "BANK", rawContent: BANK_CASE189, ingestedAt: "2026-12-01 11:20:06 IST" }),
     buildFile({ id: "f-189-ncrp", caseId: "case-189", fileName: "NCRP_CFCFRMS_Case189.csv", folder: c2Folder, recordType: "NCRP_TRAIL", rawContent: NCRP_CASE189, ingestedAt: "2026-12-01 11:20:07 IST" }),
+    buildFile({ id: "f-189-crypto", caseId: "case-189", fileName: "Crypto_USDT_Case189.csv", folder: c2Folder, recordType: "CRYPTO", rawContent: SAMPLE_CRYPTO_CSV, ingestedAt: "2026-12-01 11:20:09 IST" }),
     buildFile({ id: "f-189-fir", caseId: "case-189", fileName: "Complaint_Case189.txt", folder: c2Folder, recordType: "FIR_NOTES", rawContent: FIR_CASE189, ingestedAt: "2026-12-01 11:20:08 IST" }),
   ];
 
@@ -307,12 +309,15 @@ export function createInitialCases(): InvestigationCase[] {
     bank: items.flatMap((x) => x.parsed.bank),
     notes: items.flatMap((x) => x.parsed.notes),
     ncrp: items.flatMap((x) => x.parsed.ncrp),
+    crypto: items.flatMap((x) => x.parsed.crypto),
   });
 
   return [
     {
       id: "case-142",
       crimeNumber: "Cr. No. 142/2026",
+      ncrpId: "31911260048291",
+      investigator: "Insp. Karthik Subramanian",
       title: "Digital Arrest & Fake CBI/TRAI Extortion Ring",
       titleTa: "டிஜிட்டல் அரெஸ்ட் மற்றும் போலி சிபிஐ/டிராய் மிரட்டல் கும்பல்",
       incidentDate: "2026-11-14",
@@ -332,6 +337,8 @@ export function createInitialCases(): InvestigationCase[] {
     {
       id: "case-189",
       crimeNumber: "Cr. No. 189/2026",
+      ncrpId: "31911280077120",
+      investigator: "Insp. Karthik Subramanian",
       title: "WhatsApp VIP Stock Investment & Mule Network",
       titleTa: "வாட்ஸ்அப் விஐபி பங்கு முதலீட்டு மோசடி மற்றும் மியூல் வலைப்பின்னல்",
       incidentDate: "2026-11-28",
@@ -351,6 +358,8 @@ export function createInitialCases(): InvestigationCase[] {
     {
       id: "case-204",
       crimeNumber: "Cr. No. 204/2026",
+      ncrpId: "31912060055102",
+      investigator: "Insp. Karthik Subramanian",
       title: "TANGEDCO / SBI KYC UPI Phishing Ring",
       titleTa: "மின்சார வாரியம் / எஸ்பிஐ கேஒய்சி யுபிஐ பிஷிங் கும்பல்",
       incidentDate: "2026-12-06",

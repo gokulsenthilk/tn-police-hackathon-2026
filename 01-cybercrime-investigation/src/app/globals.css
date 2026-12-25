@@ -479,7 +479,7 @@ button:disabled {
   gap: 0.15rem;
   min-width: 0;
   flex: 1 1 auto;
-  justify-content: center;
+  justify-content: flex-start;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
