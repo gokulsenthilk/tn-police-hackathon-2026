@@ -37,20 +37,20 @@ export function ProfilesView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <FileText className="w-5 h-5 text-amber-400" />
+    <div className="min-w-0 space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
+            <FileText className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
             Agent 4 — Suspect Dossiers &amp; SHA-256 Evidence Preservation
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Unified evidence-linked intelligence dossiers. Treated as investigative intelligence only
             — not conclusive identification without statutory KYC/CDR verification.
           </p>
         </div>
 
-        <ButtonGroup>
+        <ButtonGroup className="w-full lg:w-auto">
           <Button variant="primary" icon={<Download className="w-3.5 h-3.5" />} onClick={() => handleExport("html")}>
             Export DRAFT HTML Dossier
           </Button>
@@ -64,12 +64,12 @@ export function ProfilesView() {
       </div>
 
       {lastExport && (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-emerald-300 font-semibold">
-            <CheckCircle2 className="w-4 h-4" />
-            Exported {lastExport.filename} (Watermarked DRAFT)
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-4 text-xs">
+          <div className="flex min-w-0 items-center gap-2 font-semibold text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span className="break-anywhere">Exported {lastExport.filename} (Watermarked DRAFT)</span>
           </div>
-          <div className="font-mono-code text-[11px] text-[var(--text-secondary)] break-all">
+          <div className="break-anywhere font-mono-code text-[11px] text-[var(--text-secondary)]">
             SHA-256: {lastExport.sha256}
           </div>
         </div>
@@ -85,7 +85,7 @@ export function ProfilesView() {
               setRemarksDraft(p.officerRemarks);
               setStatusDraft(p.verificationStatus);
             }}
-            className={`rounded-lg border px-4 py-2 text-xs font-semibold transition ${
+            className={`min-h-11 w-full rounded-lg border px-4 py-2 text-left text-xs font-semibold transition sm:w-auto ${
               p.id === profile.id
                 ? "border-amber-500/60 bg-[var(--accent)]/15 text-amber-200"
                 : "border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
@@ -97,24 +97,24 @@ export function ProfilesView() {
       </div>
 
       {/* Active Dossier Card */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-6">
+      <div className="min-w-0 space-y-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <span className="font-mono-code text-xs text-amber-400 font-bold">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-code text-xs font-bold text-amber-400">
                 {profile.dossierCode}
               </span>
-              <span className="rounded-full bg-[var(--accent)]/15 border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
+              <span className="rounded-full border border-amber-500/40 bg-[var(--accent)]/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
                 Verification: {profile.verificationStatus}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">{profile.primaryAlias}</h2>
+            <h2 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">{profile.primaryAlias}</h2>
             <div className="text-xs text-[var(--text-secondary)]">
               Cases: {profile.caseRefs.join(", ")} · Updated: {formatIstTime(profile.updatedAt)}
             </div>
           </div>
 
-          <div className="rounded-xl bg-[var(--surface)] border border-amber-500/40 px-5 py-3 text-center">
+          <div className="w-full rounded-xl border border-amber-500/40 bg-[var(--surface)] px-5 py-3 text-center sm:w-auto">
             <div className="text-2xl font-extrabold text-amber-400">
               {profile.confidenceScore}%
             </div>
@@ -134,7 +134,7 @@ export function ProfilesView() {
               {profile.platforms.map((pl, idx) => (
                 <span
                   key={idx}
-                  className="rounded-md bg-[var(--surface)] border border-[var(--border-strong)] px-2.5 py-1 font-mono-code text-cyan-300"
+                  className="break-anywhere rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 font-mono-code text-cyan-300"
                 >
                   {pl.platform}: {pl.handle}
                 </span>
@@ -200,8 +200,21 @@ export function ProfilesView() {
           <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Evidence-Linked Indicators ({relatedIndicators.length})
           </div>
-          <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
-            <table className="w-full text-left text-xs">
+          <div className="space-y-2 md:hidden">
+            {relatedIndicators.map((ind) => (
+              <div key={ind.id} className="min-w-0 space-y-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase text-cyan-300">{ind.type}</span>
+                  <span className="text-amber-300">{ind.verification}</span>
+                </div>
+                <div className="break-anywhere font-mono-code text-[var(--text-primary)]">{ind.value}</div>
+                <div className="text-[var(--text-secondary)]">{ind.sourcePlatform}</div>
+                <div className="text-[var(--text-secondary)]">{ind.sourceExcerpt}</div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto rounded-lg border border-[var(--border)] md:block">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="bg-[var(--surface)] text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-3 py-2">Type</th>
@@ -235,10 +248,10 @@ export function ProfilesView() {
           <div className="font-semibold text-amber-300">
             Investigator Verification &amp; Remarks
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <SearchableSelect
               fullWidth={false}
-              className="min-w-[240px]"
+              className="w-full min-w-0 sm:min-w-[240px] sm:w-auto"
               value={statusDraft}
               onChange={setStatusDraft}
               options={[
@@ -252,9 +265,9 @@ export function ProfilesView() {
               type="text"
               value={remarksDraft}
               onChange={(e) => setRemarksDraft(e.target.value)}
-              className="flex-1 min-w-[240px]"
+              className="min-w-0 flex-1 sm:min-w-[240px]"
             />
-            <Button variant="primary" onClick={() => updateProfileRemarks(profile.id, statusDraft, remarksDraft)}>
+            <Button className="w-full sm:w-auto" variant="primary" onClick={() => updateProfileRemarks(profile.id, statusDraft, remarksDraft)}>
               Save Verification
             </Button>
           </div>

@@ -49,30 +49,30 @@ export function CasesConnectorsView({
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-          <Briefcase className="w-5 h-5 text-amber-400" />
+    <div className="min-w-0 space-y-6">
+      <div className="min-w-0">
+        <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
+          <Briefcase className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
           Case Intake &amp; 6-Platform Connector Architecture
         </h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-1">
+        <p className="mt-1 text-xs text-[var(--text-secondary)]">
           Create investigator-approved honeypot cases and inspect standardized connector status,
           live webhook routes, and platform API limitations (Section B(c), B(n), D.10).
         </p>
       </div>
 
       {/* Case Creation Form */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <section className="min-w-0 space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
           <PlusCircle className="w-4 h-4" /> New Case &amp; Suspect Lead Intake
         </h2>
 
         {createdBanner && (
-          <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-200 flex items-center justify-between">
-            <span>{createdBanner}</span>
+          <div className="flex flex-col gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs text-emerald-200 sm:flex-row sm:items-center sm:justify-between">
+            <span className="min-w-0">{createdBanner}</span>
             <button
               onClick={() => onSelectTab("conversations")}
-              className="font-bold text-amber-300 underline"
+              className="min-h-11 shrink-0 font-bold text-amber-300 underline sm:min-h-0"
             >
               Open in Live Chats →
             </button>
@@ -141,14 +141,14 @@ export function CasesConnectorsView({
             placeholder="Approved Engagement Objective"
             className="md:col-span-2"
           />
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" className="w-full md:w-auto">
             Create Case (Pending Approval)
           </Button>
         </form>
       </section>
 
       {/* Active Cases List */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Registered Investigation Cases ({cases.length})
         </h2>
@@ -158,7 +158,7 @@ export function CasesConnectorsView({
               key={c.id}
               className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 space-y-1.5"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono-code font-bold text-amber-400">{c.caseRef}</span>
                 <span className="rounded bg-[var(--surface-hover)] px-2 py-0.5 text-[10px] text-emerald-300">
                   {c.status}
@@ -166,7 +166,7 @@ export function CasesConnectorsView({
               </div>
               <div className="font-semibold text-[var(--text-primary)]">{c.title}</div>
               <div className="text-[var(--text-secondary)]">{c.fraudCategory} · {c.platform}</div>
-              <div className="font-mono-code text-[11px] text-cyan-300">{c.leadIdentifier}</div>
+              <div className="break-anywhere font-mono-code text-[11px] text-cyan-300">{c.leadIdentifier}</div>
               <p className="text-[var(--text-secondary)] line-clamp-2 pt-1">{c.background}</p>
             </div>
           ))}
@@ -174,9 +174,9 @@ export function CasesConnectorsView({
       </section>
 
       {/* 6-Platform Connector Registry */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2">
-          <Plug className="w-4 h-4 text-cyan-400" />
+      <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+        <h2 className="flex items-start gap-2 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <Plug className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
           Standardized Platform Connectors (Simulated vs Live Readiness)
         </h2>
         <div className="space-y-3">
@@ -186,9 +186,9 @@ export function CasesConnectorsView({
               className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-4 text-xs space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="text-sm font-bold text-[var(--text-primary)] mr-2">{conn.platform}</span>
-                  <span className="font-mono-code text-cyan-300">{conn.accountHandle}</span>
+                <div className="min-w-0">
+                  <span className="mr-2 text-sm font-bold text-[var(--text-primary)]">{conn.platform}</span>
+                  <span className="break-anywhere font-mono-code text-cyan-300">{conn.accountHandle}</span>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
@@ -204,10 +204,10 @@ export function CasesConnectorsView({
                   {conn.status}
                 </span>
               </div>
-              <div className="text-[var(--text-secondary)]">
+              <div className="break-anywhere text-[var(--text-secondary)]">
                 <strong>API Spec:</strong> {conn.apiSpec}
                 {conn.webhookPath && (
-                  <span className="ml-3 font-mono-code text-amber-300">
+                  <span className="mt-1 block font-mono-code text-amber-300 sm:ml-3 sm:mt-0 sm:inline">
                     Endpoint: {conn.webhookPath}
                   </span>
                 )}

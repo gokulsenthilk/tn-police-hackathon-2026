@@ -37,14 +37,14 @@ export function EcommerceView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <Globe className="w-5 h-5 text-emerald-400" />
+    <div className="min-w-0 space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
+            <Globe className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400 sm:mt-0" />
             Agent 2 — Adaptive E-Commerce Interaction Runner
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Dynamically inspects two differently structured authorised test storefronts to extract
             payment rails, QR payloads, and off-platform support handles without making payments or
             submitting real PII.
@@ -52,6 +52,7 @@ export function EcommerceView() {
         </div>
         <Button
           variant="primary"
+          className="w-full sm:w-auto"
           disabled={runningStore !== null}
           loading={runningStore === "both"}
           icon={<Play className="w-4 h-4" />}
@@ -87,23 +88,24 @@ export function EcommerceView() {
         ].map((store) => (
           <div
             key={store.id}
-            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4"
+            className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
           >
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                   Authorised Built-In Test Store
                 </span>
-                <span className="font-mono-code text-[11px] text-cyan-300">{store.path}</span>
+                <span className="break-anywhere font-mono-code text-[11px] text-cyan-300">{store.path}</span>
               </div>
               <h2 className="text-base font-bold text-[var(--text-primary)]">{store.name}</h2>
               <div className="text-[11px] font-medium text-amber-300">{store.layout}</div>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{store.desc}</p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--border)]">
+            <div className="flex flex-col gap-2.5 border-t border-[var(--border)] pt-2 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 variant="primary"
                 size="sm"
+                className="w-full sm:w-auto"
                 disabled={runningStore !== null}
                 loading={runningStore === store.id}
                 icon={<Play className="w-3.5 h-3.5" />}
@@ -114,7 +116,7 @@ export function EcommerceView() {
               <Link
                 href={store.path}
                 target="_blank"
-                className="ui-btn ui-btn-outline ui-btn-sm"
+                className="ui-btn ui-btn-outline ui-btn-sm w-full sm:w-auto"
               >
                 Open Live Storefront <ExternalLink className="w-3.5 h-3.5" />
               </Link>
@@ -136,22 +138,22 @@ export function EcommerceView() {
           {ecommerceRuns.map((run) => (
             <section
               key={run.id}
-              className="rounded-xl border border-emerald-500/35 bg-[var(--surface)] p-5 space-y-4"
+              className="min-w-0 space-y-4 rounded-xl border border-emerald-500/35 bg-[var(--surface)] p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-base font-bold text-[var(--text-primary)]">{run.storeName}</h3>
-                    <span className="rounded-full bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 text-[10px] font-semibold">
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
                       {run.status}
                     </span>
                   </div>
-                  <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  <div className="mt-0.5 break-anywhere text-xs text-[var(--text-secondary)]">
                     URL: <span className="font-mono-code text-cyan-300">{run.storeUrl}</span> ·
                     Detected Layout: <span className="text-amber-300">{run.layoutType}</span>
                   </div>
                 </div>
-                <div className="text-right text-[11px] font-mono-code text-[var(--text-secondary)]">
+                <div className="break-anywhere text-left text-[11px] font-mono-code text-[var(--text-secondary)] sm:text-right">
                   <div>Completed: {formatIstTime(run.completedAt)}</div>
                   <div>Snapshot SHA: {run.pageSnapshotHash.slice(0, 20)}...</div>
                 </div>
@@ -185,11 +187,11 @@ export function EcommerceView() {
                       key={st.stepNumber}
                       className="rounded-lg bg-[var(--surface-inset)] border border-[var(--border)] p-3 text-xs space-y-1"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <span className="font-semibold text-amber-300">
                           Step {st.stepNumber} · {st.phase}
                         </span>
-                        <span className="text-[10px] font-mono-code text-[var(--text-muted)]">
+                        <span className="break-anywhere text-[10px] font-mono-code text-[var(--text-muted)]">
                           {st.selectorOrMechanism}
                         </span>
                       </div>
@@ -211,7 +213,7 @@ export function EcommerceView() {
                     {run.extractedIndicators.map((ind) => (
                       <div
                         key={ind.id}
-                        className="rounded-lg bg-[var(--surface-inset)] border border-[var(--border)] p-2.5 text-xs flex items-center justify-between gap-3"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-2.5 text-xs"
                       >
                         <div className="min-w-0">
                           <span className="uppercase text-[10px] font-bold text-cyan-300 bg-cyan-500/15 px-1.5 py-0.5 rounded mr-2">

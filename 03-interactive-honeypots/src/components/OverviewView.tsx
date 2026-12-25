@@ -75,25 +75,25 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
   const pendingCorrs = correlations.filter((c) => c.verification === "Pending");
 
   return (
-    <div className="stagger space-y-6">
+    <div className="stagger min-w-0 space-y-6">
       {/* Hero Banner */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 relative overflow-hidden">
+      <section className="relative min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)]/15 border border-amber-500/40 px-3 py-1 text-[11px] font-semibold text-amber-300">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              TN POLICE HACKATHON 2026 · TRACK 3 COMMAND CENTER
+          <div className="min-w-0 max-w-2xl space-y-2">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-amber-500/40 bg-[var(--accent)]/15 px-3 py-1 text-[11px] font-semibold text-amber-300">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>TN POLICE HACKATHON 2026 · TRACK 3 COMMAND CENTER</span>
             </div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
               Kaval AI Honeypot — Interactive Suspect Identification &amp; Profiling
             </h1>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
               Four coordinated AI agents manage investigator-approved honeypot conversations across
               messaging platforms and fraudulent e-commerce storefronts, extracting verifiable
               payment &amp; identity leads while enforcing strict non-entrapment and human takeover controls.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 text-center min-w-[230px]">
+          <div className="grid w-full min-w-0 grid-cols-2 gap-3 text-center sm:w-auto sm:min-w-[230px]">
             <div className="rounded-xl bg-[var(--surface-inset)] border border-[var(--border)] p-3">
               <div className="text-2xl font-bold text-amber-400">{indicators.length}</div>
               <div className="text-[11px] text-[var(--text-secondary)]">Extracted Indicators</div>
@@ -108,9 +108,9 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
 
       {/* 4 Coordinated Honeypot Agents */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2">
-            <Bot className="w-4 h-4 text-amber-400" />
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <Bot className="h-4 w-4 shrink-0 text-amber-400" />
             Four Coordinated Honeypot Agents
           </h2>
           <span className="text-xs text-[var(--text-secondary)]">
@@ -123,25 +123,25 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
             return (
               <div
                 key={ag.num}
-                className={`rounded-xl border p-5 flex flex-col justify-between gap-4 ${ag.accent}`}
+                className={`flex min-w-0 flex-col justify-between gap-4 rounded-xl border p-4 sm:p-5 ${ag.accent}`}
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ag.badgeColor}`}
                     >
-                      <Icon className="w-3.5 h-3.5" /> {ag.num}
+                      <Icon className="h-3.5 w-3.5" /> {ag.num}
                     </span>
-                    <span className="text-xs font-mono-code text-[var(--text-secondary)]">{ag.metric}</span>
+                    <span className="font-mono-code text-xs text-[var(--text-secondary)]">{ag.metric}</span>
                   </div>
                   <h3 className="text-base font-semibold text-[var(--text-primary)]">{ag.name}</h3>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{ag.role}</p>
                 </div>
                 <button
                   onClick={() => onSelectTab(ag.tab)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 self-start"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start text-xs font-semibold text-amber-300 hover:text-amber-200 sm:min-h-0"
                 >
-                  Open {ag.num} Workspace <ArrowRight className="w-3.5 h-3.5" />
+                  Open {ag.num} Workspace <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             );
@@ -150,7 +150,7 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
       </section>
 
       {/* 3-Step Judge Demo Flow */}
-      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
           3-Minute Hackathon Judge Demo Flow
         </h2>
@@ -190,14 +190,14 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
 
       {/* Platform Connectors & Pending Approvals */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-          <div className="flex items-center justify-between">
+        <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               6-Platform Integration Status
             </h2>
             <button
               onClick={() => onSelectTab("cases")}
-              className="text-xs text-amber-300 hover:underline"
+              className="min-h-11 text-xs text-amber-300 hover:underline sm:min-h-0"
             >
               Manage Connectors
             </button>
@@ -206,14 +206,14 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
             {connectors.map((conn) => (
               <div
                 key={conn.id}
-                className="flex items-center justify-between rounded-lg bg-[var(--surface-inset)] border border-[var(--border)] px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-xs"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="font-semibold text-[var(--text-primary)]">{conn.platform}</div>
-                  <div className="text-[11px] text-[var(--text-secondary)]">{conn.accountHandle}</div>
+                  <div className="break-anywhere text-[11px] text-[var(--text-secondary)]">{conn.accountHandle}</div>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     conn.status === "Live Connected"
                       ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
                       : conn.status === "Connected (Test Harness)"
@@ -230,7 +230,7 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
           </div>
         </section>
 
-        <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Investigator Alerts &amp; Pending Reviews
           </h2>
@@ -238,11 +238,11 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
             {escalatedConvs.map((c) => (
               <div
                 key={c.id}
-                className="rounded-lg border border-rose-500/40 bg-rose-950/20 p-3 flex items-start gap-2.5"
+                className="flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-950/20 p-3"
               >
-                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="font-semibold text-rose-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <div className="min-w-0 space-y-1">
+                  <div className="break-anywhere font-semibold text-rose-200">
                     Safety Auto-Pause: {c.platform} ({c.suspectHandle})
                   </div>
                   <div className="text-[var(--text-secondary)]">{c.escalationAlert}</div>
@@ -258,11 +258,11 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
             {pendingCorrs.slice(0, 2).map((corr) => (
               <div
                 key={corr.id}
-                className="rounded-lg border border-amber-500/35 bg-amber-950/15 p-3 flex items-start gap-2.5"
+                className="flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-950/15 p-3"
               >
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="font-semibold text-amber-200">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <div className="min-w-0 space-y-1">
+                  <div className="break-anywhere font-semibold text-amber-200">
                     Pending Association Review ({corr.sharedIndicatorValue})
                   </div>
                   <div className="text-[var(--text-secondary)]">
