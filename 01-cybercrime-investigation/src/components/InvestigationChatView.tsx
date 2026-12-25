@@ -118,7 +118,7 @@ function renderInlineTokens(
             key={`c-${match.index}`}
             type="button"
             onClick={() => onSelectCitation(matched)}
-            className="ml-1.5 inline-flex items-center rounded border border-[var(--info)]/30 bg-[var(--info-soft)] px-1.5 py-0.5 align-baseline font-mono text-[10px] font-medium text-[var(--info)] transition hover:border-[var(--info)]"
+            className="ml-1.5 inline-flex max-w-full items-center break-all rounded border border-[var(--info)]/30 bg-[var(--info-soft)] px-1.5 py-0.5 align-baseline font-mono text-[10px] font-medium text-[var(--info)] transition hover:border-[var(--info)]"
             title={`Inspect ${fileName} row ${rowNum}`}
           >
             {fileName}:{rowNum}
@@ -253,7 +253,7 @@ function FormattedBrief({
 
         // Regular paragraph
         return (
-          <p key={idx} className="text-[var(--text-primary)]">
+          <p key={idx} className="break-words text-[var(--text-primary)]">
             {renderInlineTokens(line, citations, onSelectCitation)}
           </p>
         );
@@ -276,6 +276,7 @@ export default function InvestigationChatView({
   const feedEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (messages.length === 0 && !isSending) return;
     feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, isSending]);
 
@@ -288,10 +289,10 @@ export default function InvestigationChatView({
   };
 
   return (
-    <div className="k-panel flex h-full min-h-0 flex-col overflow-hidden">
+    <div className="k-panel flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       {/* Slim Workspace Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="k-section-eyebrow">
             <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
             Investigation Chat
@@ -306,7 +307,7 @@ export default function InvestigationChatView({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           {messages.length > 0 && (
             <Button
               variant="ghost"
@@ -325,7 +326,7 @@ export default function InvestigationChatView({
 
       {/* Admin RBAC Notice */}
       {role === "ADMIN" && (
-        <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+        <div className="border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
           <div className="k-callout k-callout-crit mx-auto max-w-4xl">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crit)]" />
             <span>
@@ -338,7 +339,7 @@ export default function InvestigationChatView({
 
       {/* Optional compact prompt drawer when conversation is active */}
       {messages.length > 0 && showPrompts && (
-        <div className="border-b border-[var(--border)] bg-[var(--surface-inset)] px-4 py-2.5">
+        <div className="border-b border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2.5 sm:px-4">
           <div className="mx-auto flex max-w-4xl flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((p) => (
               <button
@@ -356,7 +357,7 @@ export default function InvestigationChatView({
                 </span>
                 <span
                   lang={p.lang === "TA" ? "ta" : "en"}
-                  className={`max-w-[240px] truncate ${p.lang === "TA" ? "font-ta" : ""}`}
+                  className={`max-w-[min(240px,70vw)] truncate ${p.lang === "TA" ? "font-ta" : ""}`}
                 >
                   {p.label}
                 </span>
@@ -367,30 +368,30 @@ export default function InvestigationChatView({
       )}
 
       {/* Centered Reading Canvas */}
-      <div className="flex-1 overflow-y-auto bg-[var(--surface-inset)] px-4 py-5 sm:px-6">
-        <div className="mx-auto max-w-4xl space-y-5">
+      <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--surface-inset)] px-3 py-4 sm:px-6 sm:py-5">
+        <div className="mx-auto min-w-0 max-w-4xl space-y-5">
           {messages.length === 0 ? (
-            <div className="mx-auto flex max-w-2xl flex-col items-center py-6">
+            <div className="mx-auto flex w-full min-w-0 max-w-2xl flex-col items-center py-4 sm:py-6">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)]">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 text-sm font-bold text-[var(--text-primary)]">
+              <h3 className="mt-3 text-center text-sm font-bold text-[var(--text-primary)]">
                 Query {activeCase.crimeNumber} Evidence
               </h3>
-              <p className="mt-1 max-w-md text-center text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 w-full max-w-md px-1 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
                 Ask in <strong className="text-[var(--text-primary)]">English</strong>,{" "}
                 <strong lang="ta" className="font-ta text-[var(--text-primary)]">தமிழ்</strong>, or Tanglish.
                 Every finding links directly to its verified source row.
               </p>
 
-              <div className="mt-6 grid w-full gap-2 sm:grid-cols-2">
+              <div className="mt-5 grid w-full min-w-0 gap-2 sm:mt-6 sm:grid-cols-2">
                 {QUICK_PROMPTS.map((p) => (
                   <button
                     key={p.label}
                     type="button"
                     disabled={isSending}
                     onClick={() => onSendMessage(p.label)}
-                    className="group flex items-start justify-between gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left shadow-[var(--shadow)] transition hover:border-[var(--accent)] disabled:opacity-50"
+                    className="group flex min-h-11 w-full min-w-0 items-start justify-between gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left shadow-[var(--shadow)] transition hover:border-[var(--accent)] disabled:opacity-50"
                   >
                     <div className="min-w-0 flex-1">
                       <span className={p.lang === "TA" ? "k-badge k-badge-accent !px-1.5 !py-0 !text-[9px]" : "k-badge k-badge-info !px-1.5 !py-0 !text-[9px]"}>
@@ -398,7 +399,7 @@ export default function InvestigationChatView({
                       </span>
                       <div
                         lang={p.lang === "TA" ? "ta" : "en"}
-                        className={`mt-1.5 text-xs font-medium text-[var(--text-primary)] ${p.lang === "TA" ? "font-ta" : "leading-snug"}`}
+                        className={`mt-1.5 break-words text-xs font-medium text-[var(--text-primary)] ${p.lang === "TA" ? "font-ta" : "leading-snug"}`}
                       >
                         {p.label}
                       </div>
@@ -412,8 +413,8 @@ export default function InvestigationChatView({
             messages.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[78%] rounded-xl rounded-tr-sm border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-2.5 shadow-[var(--shadow)]">
-                    <div className="mb-1 flex items-center justify-end gap-2 text-[10px] text-[var(--text-muted)]">
+                  <div className="max-w-[92%] rounded-xl rounded-tr-sm border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-3 py-2.5 shadow-[var(--shadow)] sm:max-w-[78%] sm:px-4">
+                    <div className="mb-1 flex flex-wrap items-center justify-end gap-2 text-[10px] text-[var(--text-muted)]">
                       <span className="font-bold uppercase tracking-wider text-[var(--accent)]">
                         Investigating Officer
                       </span>
@@ -422,7 +423,7 @@ export default function InvestigationChatView({
                     </div>
                     <div
                       lang={m.language === "ta" ? "ta" : "en"}
-                      className={`text-[13px] font-medium text-[var(--text-primary)] ${
+                      className={`break-words text-[13px] font-medium text-[var(--text-primary)] ${
                         m.language === "ta" ? "font-ta" : ""
                       }`}
                     >
@@ -440,7 +441,7 @@ export default function InvestigationChatView({
                   }`}
                 >
                   {/* Brief Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-inset)]/60 px-4 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-inset)]/60 px-3 py-2 sm:px-4">
                     <div className="flex items-center gap-2">
                       <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
                         <Sparkles className="h-3 w-3" />
@@ -460,7 +461,7 @@ export default function InvestigationChatView({
                   </div>
 
                   {/* Structured Body */}
-                  <div className="px-4 py-3.5">
+                  <div className="min-w-0 px-3 py-3.5 sm:px-4">
                     <FormattedBrief
                       content={m.content}
                       citations={m.citations}
@@ -484,8 +485,8 @@ export default function InvestigationChatView({
 
                   {/* Verified Sources Footer */}
                   {m.citations.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)]/50 px-4 py-2.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)]/50 px-3 py-2.5 sm:px-4">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                           <BookOpen className="h-3 w-3 text-[var(--info)]" />
                           Sources
@@ -495,7 +496,7 @@ export default function InvestigationChatView({
                             key={c.id}
                             type="button"
                             onClick={() => onSelectCitation(c)}
-                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium transition hover:opacity-85 ${
+                            className={`inline-flex max-w-full items-center gap-1 break-all rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium transition hover:opacity-85 ${
                               c.isCrossCase
                                 ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]"
                                 : "border-[var(--info)]/35 bg-[var(--info-soft)] text-[var(--info)]"
@@ -522,15 +523,15 @@ export default function InvestigationChatView({
       {/* Anchored Modern Composer */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3"
+        className="border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4 sm:py-3"
       >
-        <div className="mx-auto flex max-w-4xl items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] p-1.5 pl-3 transition-within focus-within:border-[var(--accent)]">
+        <div className="mx-auto flex min-w-0 max-w-4xl items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] p-1.5 pl-3 transition-within focus-within:border-[var(--accent)]">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
-            className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <Button
             type="submit"

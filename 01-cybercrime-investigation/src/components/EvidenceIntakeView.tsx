@@ -73,12 +73,12 @@ export default function EvidenceIntakeView({
   const readyToParse = activeCase.files.filter((f) => f.status === "READY");
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Folder Summary & KPI Strip */}
       <div className="k-panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <div className="k-section-eyebrow">
+            <div className="k-section-eyebrow flex-wrap">
               <FolderLock className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Evidence Intake</span>
               <span className="text-[var(--border-strong)]">·</span>
@@ -86,17 +86,17 @@ export default function EvidenceIntakeView({
                 ஆதார கோப்பு சேகரிப்பு
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-[var(--text-secondary)]">
-              <span>
+            <div className="mt-2 flex min-w-0 flex-col gap-1 font-mono text-[11px] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+              <span className="min-w-0 break-all">
                 Source: <span className="text-[var(--info)]">{activeCase.assignedFolder}</span>
               </span>
-              <span className="text-[var(--text-muted)]">
+              <span className="min-w-0 break-all text-[var(--text-muted)]">
                 Output: {activeCase.outputFolder}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <input
               ref={inputRef}
               type="file"
@@ -145,9 +145,9 @@ export default function EvidenceIntakeView({
           </div>
           <div className="k-kpi-cell">
             <div className="k-kpi-label">Hash Integrity</div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--ok)]">
-              <ShieldCheck className="h-4 w-4" />
-              100% SHA-256 Verified
+            <div className="mt-1.5 flex items-start gap-1.5 text-xs font-bold text-[var(--ok)]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>100% SHA-256 Verified</span>
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function EvidenceIntakeView({
             Read-only ingest · SHA-256 on raw bytes
           </span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="k-table">
             <thead>
               <tr>
@@ -199,7 +199,7 @@ export default function EvidenceIntakeView({
                       />
                     </td>
                     <td>
-                      <div className="font-semibold text-[var(--text-primary)]">{f.fileName}</div>
+                      <div className="break-all font-semibold text-[var(--text-primary)]">{f.fileName}</div>
                       <div className="font-mono text-[10px] text-[var(--text-muted)]">{f.ingestedAt}</div>
                     </td>
                     <td>
@@ -306,7 +306,7 @@ export default function EvidenceIntakeView({
                       <span className="font-mono font-semibold">
                         {f.fileName} · Row {r.rowNumber}:
                       </span>{" "}
-                      {r.reason} — <code className="font-mono text-[11px]">{r.rawSnippet}</code>
+                      {r.reason} — <code className="break-all font-mono text-[11px]">{r.rawSnippet}</code>
                     </span>
                   </div>
                 ))}
