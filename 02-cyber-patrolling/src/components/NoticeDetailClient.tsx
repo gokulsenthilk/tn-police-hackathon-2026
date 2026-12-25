@@ -44,25 +44,25 @@ export default function NoticeDetailClient({ id }: { id: string }) {
             <p className="mt-1 text-sm text-[var(--muted)]">DRAFT watermarked throughout. This is a draft for authorised review — it is not issued until signed through official channels.</p>
           </div>
         </div>
-        <div className="relative mt-5 flex flex-wrap gap-2.5">
-          <Button variant="primary" onClick={() => window.print()}>🖨 Print / Save as PDF</Button>
+        <div className="relative mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <Button variant="primary" className="w-full sm:w-auto" onClick={() => window.print()}>🖨 Print / Save as PDF</Button>
           {IS_STATIC_EXPORT ? (
             <>
-              <Button variant="outline" onClick={() => downloadNotice(id, "html")}>↓ Download HTML</Button>
-              <Button variant="outline" onClick={() => downloadNotice(id, "doc")}>↓ Download DOC</Button>
+              <Button variant="outline" className="w-full sm:w-auto" onClick={() => downloadNotice(id, "html")}>↓ Download HTML</Button>
+              <Button variant="outline" className="w-full sm:w-auto" onClick={() => downloadNotice(id, "doc")}>↓ Download DOC</Button>
             </>
           ) : (
             <>
-              <a href={`/api/notice?id=${encodeURIComponent(id)}&format=html`} className="ui-btn ui-btn-outline">↓ Download HTML</a>
-              <a href={`/api/notice?id=${encodeURIComponent(id)}&format=doc`} className="ui-btn ui-btn-outline">↓ Download DOC</a>
+              <a href={`/api/notice?id=${encodeURIComponent(id)}&format=html`} className="ui-btn ui-btn-outline w-full sm:w-auto">↓ Download HTML</a>
+              <a href={`/api/notice?id=${encodeURIComponent(id)}&format=doc`} className="ui-btn ui-btn-outline w-full sm:w-auto">↓ Download DOC</a>
             </>
           )}
-          <Link href={detailHref("queue", id)} className="ui-btn ui-btn-ghost">← Evidence record</Link>
+          <Link href={detailHref("queue", id)} className="ui-btn ui-btn-ghost w-full sm:w-auto">← Evidence record</Link>
         </div>
       </section>
       <div className="relative">
         <span className="no-print pointer-events-none absolute -top-3 left-5 z-10 rounded-full border border-[rgba(251,77,94,.55)] bg-[var(--crit-soft)] px-3 py-1 text-[10px] font-extrabold tracking-[0.2em] text-[var(--crit)]">DRAFT — NOT ISSUED</span>
-        <iframe title="Draft notice preview" srcDoc={html} className="print-sheet h-[82vh] w-full rounded-xl border border-[var(--line2)] bg-white shadow-[0_30px_70px_-30px_rgba(0,0,0,.9)]" />
+        <iframe title="Draft notice preview" srcDoc={html} className="print-sheet h-[min(82dvh,720px)] min-h-[420px] w-full max-w-full rounded-xl border border-[var(--line2)] bg-white shadow-[0_30px_70px_-30px_rgba(0,0,0,.9)]" />
       </div>
     </div>
   );

@@ -79,15 +79,21 @@ export function SearchableSelect<T extends string | number>({
     const pop = popRef.current;
     if (!trigger) return;
     const r = trigger.getBoundingClientRect();
-    const popH = pop?.offsetHeight ?? 280;
-    const popW = Math.max(r.width, 220);
-    const spaceBelow = window.innerHeight - r.bottom - 8;
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const maxW = Math.max(160, viewportW - 16);
+    const popW = Math.min(Math.max(r.width, Math.min(220, maxW)), maxW);
+    const maxH = Math.min(320, viewportH - 16);
+    const popH = Math.min(pop?.offsetHeight ?? 280, maxH);
+    const spaceBelow = viewportH - r.bottom - 8;
     const spaceAbove = r.top - 8;
     const side: Pos["side"] = spaceBelow < popH && spaceAbove > spaceBelow ? "top" : "bottom";
     let left = r.left;
-    if (left + popW > window.innerWidth - 8) left = Math.max(8, window.innerWidth - popW - 8);
+    if (left + popW > viewportW - 8) left = Math.max(8, viewportW - popW - 8);
     if (left < 8) left = 8;
-    const top = side === "bottom" ? r.bottom + 6 : Math.max(8, r.top - popH - 6);
+    let top = side === "bottom" ? r.bottom + 6 : Math.max(8, r.top - popH - 6);
+    if (top + popH > viewportH - 8) top = Math.max(8, viewportH - popH - 8);
+    if (top < 8) top = 8;
     setPos({ top, left, width: popW, side });
   }, []);
 
@@ -125,6 +131,8 @@ export function SearchableSelect<T extends string | number>({
     }
     const idx = Math.max(0, filtered.findIndex((o) => o.value === value));
     setActive(idx === -1 ? 0 : idx);
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    if (coarse) return;
     const id = window.setTimeout(() => searchRef.current?.focus(), 0);
     return () => window.clearTimeout(id);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -221,6 +229,8 @@ export function SearchableSelect<T extends string | number>({
                 top: pos?.top ?? -9999,
                 left: pos?.left ?? -9999,
                 width: pos?.width ?? 220,
+                maxWidth: "calc(100vw - 16px)",
+                maxHeight: "min(320px, calc(100dvh - 16px))",
               }}
             >
               <div className="ui-combo-search-wrap">

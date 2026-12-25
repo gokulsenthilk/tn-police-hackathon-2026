@@ -13,19 +13,19 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Accountability · Append-only" title="Immutable audit log" description="Every intake, agent step, officer verification and notice draft — hash-chained so any tampering breaks the chain. Nothing here can be edited or deleted." />
-      <Panel action={<SearchInput value={q} onChange={setQ} placeholder="Filter actor, action, detail…" className="!w-64" />}>
+      <Panel action={<SearchInput value={q} onChange={setQ} placeholder="Filter actor, action, detail…" className="w-full min-w-0 sm:!w-64" />}>
         {entries.length === 0 ? <EmptyState title="Audit chain is empty" text="Load a batch or run the patrol — the first entry starts the chain." /> : filtered.length === 0 ? <EmptyState title="No matching entries" text="Clear the filter to see the full chain." /> : (
-          <ol className="relative ml-2 space-y-3 border-l border-[var(--line2)] pl-6">
+          <ol className="relative ml-1 space-y-3 border-l border-[var(--line2)] pl-4 sm:ml-2 sm:pl-6">
             {filtered.map((e, i) => (
-              <li key={e.id} className="feed-in relative rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4">
-                <span className="absolute -left-[31px] top-5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)]" style={{ background: actorColor(e.actor) }} />
+              <li key={e.id} className="feed-in relative min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-3.5 sm:p-4">
+                <span className="absolute -left-[23px] top-5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)] sm:-left-[31px]" style={{ background: actorColor(e.actor) }} />
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold" style={{ color: actorColor(e.actor), background: "var(--surface-hover)", border: "1px solid var(--line2)" }}>{e.actor}</span>
-                  <span className="text-sm font-extrabold">{e.action}</span><span className="mono text-xs text-[var(--muted)]">{e.entity}</span>
-                  <span className="mono ml-auto text-[11px] text-[var(--faint)]">#{entries.length - i} · {new Date(e.at).toLocaleString("en-IN")}</span>
+                  <span className="text-sm font-extrabold">{e.action}</span><span className="mono break-anywhere text-xs text-[var(--muted)]">{e.entity}</span>
+                  <span className="mono w-full text-[11px] text-[var(--faint)] sm:ml-auto sm:w-auto">#{entries.length - i} · {new Date(e.at).toLocaleString("en-IN")}</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{e.detail}</p>
-                <div className="mt-3"><HashChip value={e.hash} label="ENTRY HASH" /></div>
+                <p className="mt-2 break-anywhere text-sm leading-relaxed text-[var(--muted)]">{e.detail}</p>
+                <div className="mt-3 max-w-full"><HashChip value={e.hash} label="ENTRY HASH" /></div>
               </li>
             ))}
           </ol>

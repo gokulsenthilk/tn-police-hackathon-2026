@@ -21,6 +21,7 @@ export function buildNotice(record: TriageRecord, complaint: Complaint | undefin
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DRAFT Section 79(3)(b) Notice — ${escapeHtml(record.domain)}</title>
   <style>
     body { font-family: Georgia, serif; color: #111; margin: 40px; position: relative; }
@@ -28,8 +29,24 @@ export function buildNotice(record: TriageRecord, complaint: Complaint | undefin
     h1 { font-size: 20px; margin-bottom: 4px; }
     .meta { color: #444; font-size: 13px; }
     table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-    td, th { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; }
+    td, th { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; overflow-wrap: anywhere; word-break: break-word; }
     .draft { border: 2px solid #a00; color: #a00; display: inline-block; padding: 2px 8px; font-weight: 700; }
+    @media (max-width: 640px) {
+      body { margin: 16px; }
+      .watermark { inset: 36% 4%; font-size: 48px; }
+      h1 { font-size: 17px; line-height: 1.3; }
+      .meta, p, li { font-size: 14px; line-height: 1.5; }
+      table, tbody, tr, th, td { display: block; width: 100%; }
+      tr { margin-bottom: 10px; border: 1px solid #ccc; }
+      th, td { border: 0; padding: 6px 10px; }
+      th { background: #f4f4f4; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    }
+    @media print {
+      body { margin: 40px; }
+      table, tbody, tr, th, td { display: revert; width: auto; }
+      tr { margin: 0; border: 0; }
+      th, td { border: 1px solid #ccc; padding: 6px 8px; background: transparent; font-size: 13px; text-transform: none; letter-spacing: 0; }
+    }
   </style>
 </head>
 <body>
