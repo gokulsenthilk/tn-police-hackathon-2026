@@ -34,6 +34,22 @@ interface Props {
 const QUICK_PROMPTS = [
   {
     lang: "EN",
+    label: "Where did the money go?",
+  },
+  {
+    lang: "EN",
+    label: "Which accounts had ATM withdrawals?",
+  },
+  {
+    lang: "EN",
+    label: "Which accounts are pending bank response?",
+  },
+  {
+    lang: "EN",
+    label: "What is missing?",
+  },
+  {
+    lang: "EN",
     label: "Show top contacted numbers and mule bank transfers",
   },
   {

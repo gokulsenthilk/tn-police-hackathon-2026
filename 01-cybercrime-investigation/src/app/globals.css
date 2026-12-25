@@ -305,6 +305,28 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.k-kpi-strip-workbench {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 768px) {
+  .k-kpi-strip-workbench {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.k-kpi-strip-workbench .k-kpi-cell {
+  border-bottom: 1px solid var(--border);
+}
+.k-kpi-strip-workbench .k-kpi-cell:nth-child(2n) {
+  border-right: none;
+}
+@media (min-width: 768px) {
+  .k-kpi-strip-workbench .k-kpi-cell:nth-child(2n) {
+    border-right: 1px solid var(--border);
+  }
+  .k-kpi-strip-workbench .k-kpi-cell:nth-child(5n) {
+    border-right: none;
+  }
+}
 .k-kpi-cell {
   padding: 0.85rem 1.15rem;
   border-right: 1px solid var(--border);

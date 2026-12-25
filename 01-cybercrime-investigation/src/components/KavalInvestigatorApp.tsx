@@ -11,6 +11,7 @@ import {
   FileSearch,
   FolderOpen,
   GitBranch,
+  Landmark,
   Link2,
   Lock,
   LogOut,
@@ -35,22 +36,38 @@ import { formatInr, formatIstTimestamp, sha256Hex } from "@/lib/crypto";
 import { generateCaseDocument, validateMandatoryFields } from "@/lib/docGenerator";
 import { detectRecordType, parseEvidenceContent } from "@/lib/parser";
 import {
+  autoDetectMapping,
+  base64ToBytes,
+  bytesToBase64,
+  inspectWorkbook,
+  isExcelFileName,
+  parseMappedTrailRows,
+  parseNcrpCsvContent,
+  sheetMatrixToCsv,
+} from "@/lib/excelIntake";
+import { WorkbenchAccount } from "@/lib/financialWorkbench";
+import {
   createInitialCases,
   DEFAULT_OLLAMA_CONFIG,
   DEFAULT_TEMPLATES,
   DEMO_USERS,
+  INITIAL_BANK_REQUESTS,
   INITIAL_MEMORY_NOTES,
 } from "@/lib/seedData";
 import {
   AuditLogEntry,
+  BankInfoRequest,
+  BankRequestStatus,
   CaseMemoryNote,
   ChatMessage,
   Citation,
+  ColumnMapping,
   DocTemplate,
   DocTemplateType,
   EvidenceFile,
   EvidenceRecordType,
   GeneratedDocument,
+  HoldStatus,
   InvestigationCase,
   InvestigativeStep,
   OllamaConfig,
@@ -61,8 +78,9 @@ import InvestigationChatView from "./InvestigationChatView";
 import AnalyticsView from "./AnalyticsView";
 import CoWorkDocsView from "./CoWorkDocsView";
 import AuditGovernanceView from "./AuditGovernanceView";
+import FinancialWorkbenchView from "./FinancialWorkbenchView";
 
-type NavTab = "CHAT" | "EVIDENCE" | "ANALYTICS" | "COWORK" | "AUDIT";
+type NavTab = "CHAT" | "EVIDENCE" | "FINANCIAL" | "ANALYTICS" | "COWORK" | "AUDIT";
 
 interface AuthUser {
   username: string;
@@ -106,6 +124,8 @@ export default function KavalInvestigatorApp() {
   >({});
   const [legalUnlockedByCase, setLegalUnlockedByCase] = useState<Record<string, boolean>>({});
   const [memoryNotes, setMemoryNotes] = useState<CaseMemoryNote[]>(INITIAL_MEMORY_NOTES);
+  const [bankRequests, setBankRequests] = useState<BankInfoRequest[]>(INITIAL_BANK_REQUESTS);
+  const [excelFocusFileId, setExcelFocusFileId] = useState<string | null>(null);
   const [generatedDocs, setGeneratedDocs] = useState<GeneratedDocument[]>([]);
   const [templates, setTemplates] = useState<DocTemplate[]>(DEFAULT_TEMPLATES);
   const [initialDocType, setInitialDocType] = useState<DocTemplateType>("INVESTIGATION_REPORT");
@@ -314,6 +334,11 @@ export default function KavalInvestigatorApp() {
     });
   }, [activeCase, crossCaseMatches, stepApprovals]);
 
+  const mappingFile =
+    activeCase.files.find((f) => f.id === excelFocusFileId && f.excelSheets?.length) ||
+    activeCase.files.find((f) => f.status === "READY" && f.excelSheets?.length) ||
+    null;
+
   // Handlers
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -408,10 +433,55 @@ export default function KavalInvestigatorApp() {
 
   const handleUploadFile = async (file: File) => {
     if (!user || user.role !== "IO") return;
-    const rawContent = await file.text();
-    const sha256 = await sha256Hex(rawContent);
-    const detectedType = detectRecordType(file.name, rawContent);
     const ext = file.name.split(".").pop()?.toLowerCase() || "txt";
+    const excel = isExcelFileName(file.name);
+    let rawContent = "";
+    let sha256 = "";
+    let detectedType: EvidenceRecordType = "UNSUPPORTED";
+    let excelFields: Partial<EvidenceFile> = {};
+
+    if (excel) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      sha256 = await sha256Hex(bytes);
+      try {
+        const view = inspectWorkbook(bytes);
+        rawContent = sheetMatrixToCsv(view.headers, view.allRows);
+        detectedType = "NCRP_TRAIL";
+        excelFields = {
+          sheetName: view.selectedSheet,
+          excelSheets: view.sheets,
+          excelHeaders: view.headers,
+          excelPreview: view.previewRows,
+          columnMapping: view.mapping,
+          workbookBase64: bytesToBase64(bytes),
+        };
+      } catch {
+        rawContent = "";
+        detectedType = "UNSUPPORTED";
+      }
+    } else {
+      rawContent = await file.text();
+      sha256 = await sha256Hex(rawContent);
+      detectedType = detectRecordType(file.name, rawContent);
+      if (detectedType === "NCRP_TRAIL") {
+        const parsed = parseNcrpCsvContent({
+          caseId: activeCase.id,
+          fileId: "preview",
+          fileName: file.name,
+          rawContent,
+        });
+        excelFields = {
+          sheetName: "CSV",
+          excelSheets: ["CSV"],
+          excelHeaders: parsed.headers,
+          excelPreview: rawContent
+            .split("\n")
+            .slice(1, 9)
+            .map((line) => line.split(",")),
+          columnMapping: autoDetectMapping(parsed.headers),
+        };
+      }
+    }
 
     const newFile: EvidenceFile = {
       id: `f-up-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -428,7 +498,8 @@ export default function KavalInvestigatorApp() {
       rawContent,
       rowsRead: 0,
       rowsRejected: [],
-      warnings: [],
+      warnings: excel && detectedType === "UNSUPPORTED" ? ["Unable to read workbook. Save as .xlsx and retry."] : [],
+      ...excelFields,
     };
 
     setCases((prev) =>
@@ -436,12 +507,130 @@ export default function KavalInvestigatorApp() {
         c.id === activeCase.id ? { ...c, files: [...c.files, newFile] } : c
       )
     );
+    if (excel || detectedType === "NCRP_TRAIL") setExcelFocusFileId(newFile.id);
 
     appendAudit({
       action: "FOLDER_SCAN",
       caseId: activeCase.id,
       sourceRef: file.name,
       details: `Scanned & hashed ${file.name} (SHA-256: ${sha256.slice(0, 16)}…, type: ${detectedType}). Awaiting IO parse confirmation (FR-3.3).`,
+    });
+  };
+
+  const handleChangeSheet = (fileId: string, sheetName: string) => {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id !== activeCase.id) return c;
+        return {
+          ...c,
+          files: c.files.map((f) => {
+            if (f.id !== fileId || !f.workbookBase64) return f;
+            const view = inspectWorkbook(base64ToBytes(f.workbookBase64), sheetName);
+            return {
+              ...f,
+              sheetName: view.selectedSheet,
+              excelHeaders: view.headers,
+              excelPreview: view.previewRows,
+              columnMapping: view.mapping,
+              rawContent: sheetMatrixToCsv(view.headers, view.allRows),
+              status: "READY",
+            };
+          }),
+        };
+      })
+    );
+    appendAudit({
+      action: "EXCEL_MAP",
+      caseId: activeCase.id,
+      sourceRef: fileId,
+      details: `Selected worksheet "${sheetName}" for column mapping.`,
+    });
+  };
+
+  const handleChangeMapping = (fileId: string, mapping: ColumnMapping) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === activeCase.id
+          ? {
+              ...c,
+              files: c.files.map((f) => (f.id === fileId ? { ...f, columnMapping: mapping } : f)),
+            }
+          : c
+      )
+    );
+  };
+
+  const handleCreateHoldRequest = (account: WorkbenchAccount) => {
+    if (!user || user.role !== "IO") return;
+    const now = formatIstTimestamp(new Date());
+    const req: BankInfoRequest = {
+      id: `req-${Date.now()}`,
+      caseId: activeCase.id,
+      kind: "HOLD",
+      targetLabel: `${account.bankName || "Bank"} ${account.accountNumber}`,
+      accountNumber: account.accountNumber,
+      bankName: account.bankName,
+      ifsc: account.ifsc,
+      status: "DRAFT",
+      approvingOfficer: "",
+      dateSent: "",
+      responseReceived: "",
+      amountHeld: account.amountHeld,
+      holdStatus: "HOLD_REQUESTED",
+      notes: "Created from Financial Workbench drill-down. DRAFT only — accounts are never auto-frozen.",
+      draftNotice:
+        "DRAFT Section 94/106 BNSS Bank Hold / Info Request — for officer review. This does not freeze the account.",
+      createdAt: now,
+      updatedAt: now,
+    };
+    setBankRequests((prev) => [req, ...prev]);
+    appendAudit({
+      action: "BANK_REQUEST",
+      caseId: activeCase.id,
+      sourceRef: account.accountNumber,
+      details: `Created DRAFT Section 94/106 BNSS hold/info request for ${account.accountNumber}. No account was frozen.`,
+    });
+  };
+
+  const handleUpdateRequest = (
+    requestId: string,
+    patch: Partial<
+      Pick<
+        BankInfoRequest,
+        | "status"
+        | "approvingOfficer"
+        | "dateSent"
+        | "responseReceived"
+        | "amountHeld"
+        | "holdStatus"
+        | "notes"
+      >
+    >
+  ) => {
+    if (!user || user.role !== "IO") return;
+    const now = formatIstTimestamp(new Date());
+    setBankRequests((prev) =>
+      prev.map((r) => {
+        if (r.id !== requestId) return r;
+        const nextStatus = (patch.status || r.status) as BankRequestStatus;
+        return {
+          ...r,
+          ...patch,
+          approvingOfficer:
+            nextStatus !== "DRAFT" ? r.approvingOfficer || user.displayName : r.approvingOfficer,
+          dateSent: nextStatus !== "DRAFT" ? r.dateSent || now : r.dateSent,
+          responseReceived:
+            nextStatus === "RESPONDED" ? patch.responseReceived || r.responseReceived || now : r.responseReceived,
+          holdStatus: (patch.holdStatus || r.holdStatus) as HoldStatus,
+          updatedAt: now,
+        };
+      })
+    );
+    appendAudit({
+      action: "BANK_REQUEST",
+      caseId: activeCase.id,
+      sourceRef: requestId,
+      details: `Updated bank/telecom request ${requestId}${patch.status ? ` to ${patch.status}` : ""}.`,
     });
   };
 
@@ -470,6 +659,7 @@ export default function KavalInvestigatorApp() {
         let nextCaf = [...c.parsed.caf];
         let nextBank = [...c.parsed.bank];
         let nextNotes = [...c.parsed.notes];
+        let nextNcrp = [...(c.parsed.ncrp || [])];
 
         const nextFiles = c.files.map((f) => {
           if (!fileIds.includes(f.id)) return f;
@@ -479,19 +669,58 @@ export default function KavalInvestigatorApp() {
           nextCaf = nextCaf.filter((r) => r.fileId !== f.id);
           nextBank = nextBank.filter((r) => r.fileId !== f.id);
           nextNotes = nextNotes.filter((r) => r.fileId !== f.id);
+          nextNcrp = nextNcrp.filter((r) => r.fileId !== f.id);
 
-          const res = parseEvidenceContent({
+          let res = parseEvidenceContent({
             caseId: c.id,
             fileId: f.id,
             fileName: f.fileName,
             recordType: f.assignedType,
             rawContent: f.rawContent,
           });
+
+          if (f.workbookBase64 && f.columnMapping && f.assignedType === "NCRP_TRAIL") {
+            const view = inspectWorkbook(base64ToBytes(f.workbookBase64), f.sheetName);
+            const mapped = parseMappedTrailRows({
+              caseId: c.id,
+              fileId: f.id,
+              fileName: f.fileName,
+              sheetName: view.selectedSheet,
+              headers: view.headers,
+              rows: view.allRows,
+              mapping: f.columnMapping,
+            });
+            res = {
+              ...res,
+              ncrp: mapped.rows,
+              rowsRead: mapped.rows.length,
+              rowsRejected: mapped.rejected,
+              warnings: mapped.warnings,
+            };
+          } else if (f.assignedType === "NCRP_TRAIL" && f.columnMapping) {
+            const mapped = parseNcrpCsvContent({
+              caseId: c.id,
+              fileId: f.id,
+              fileName: f.fileName,
+              rawContent: f.rawContent,
+              mapping: f.columnMapping,
+              sheetName: f.sheetName,
+            });
+            res = {
+              ...res,
+              ncrp: mapped.rows,
+              rowsRead: mapped.rows.length,
+              rowsRejected: mapped.rejected,
+              warnings: mapped.warnings,
+            };
+          }
+
           nextCdr.push(...res.cdr);
           nextIpdr.push(...res.ipdr);
           nextCaf.push(...res.caf);
           nextBank.push(...res.bank);
           nextNotes.push(...res.notes);
+          nextNcrp.push(...res.ncrp);
 
           appendAudit({
             action: "FILE_PARSE",
@@ -518,6 +747,7 @@ export default function KavalInvestigatorApp() {
             caf: nextCaf,
             bank: nextBank,
             notes: nextNotes,
+            ncrp: nextNcrp,
           },
         };
       })
@@ -607,6 +837,7 @@ export default function KavalInvestigatorApp() {
             activeCase,
             allCases: cases,
             previousMessages: prevMsgs,
+            requests: bankRequests,
           });
           data = {
             ok: true,
@@ -627,6 +858,7 @@ export default function KavalInvestigatorApp() {
             allCases: cases,
             previousMessages: prevMsgs,
             ollama: ollamaConfig,
+            requests: bankRequests,
           }),
         });
         status = res.status;
@@ -865,7 +1097,7 @@ export default function KavalInvestigatorApp() {
       outputFolder: `${newCaseForm.assignedFolder.trim().replace(/\\Evidence$/i, "")}\\_KavalOutput`,
       lastActivity: formatIstTimestamp(new Date()),
       files: [],
-      parsed: { cdr: [], ipdr: [], caf: [], bank: [], notes: [] },
+      parsed: { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: [] },
     };
     setCases((prev) => [created, ...prev]);
     setActiveCaseId(id);
@@ -1033,6 +1265,7 @@ export default function KavalInvestigatorApp() {
   const workspaceNavItems = [
     { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
     { id: "EVIDENCE", label: "Evidence Intake", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
+    { id: "FINANCIAL", label: "Financial Workbench", ta: "நிதி விசாரணை பணிமனை", icon: Landmark },
     { id: "ANALYTICS", label: "Graph & Timeline", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
     { id: "COWORK", label: "CoWork & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
     { id: "AUDIT", label: "Audit & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
@@ -1509,6 +1742,27 @@ export default function KavalInvestigatorApp() {
                   setInspectedCitation(null);
                   setInspectedFile(f);
                 }}
+                onChangeSheet={handleChangeSheet}
+                onChangeMapping={handleChangeMapping}
+              />
+            )}
+
+            {activeTab === "FINANCIAL" && (
+              <FinancialWorkbenchView
+                activeCase={activeCase}
+                role={user.role}
+                requests={bankRequests}
+                mappingFile={mappingFile}
+                onUploadFile={handleUploadFile}
+                onChangeSheet={handleChangeSheet}
+                onChangeMapping={handleChangeMapping}
+                onConfirmParse={handleConfirmParse}
+                onSelectCitation={(cit) => {
+                  setInspectedFile(null);
+                  setInspectedCitation(cit);
+                }}
+                onCreateHoldRequest={handleCreateHoldRequest}
+                onUpdateRequest={handleUpdateRequest}
               />
             )}
 
@@ -1612,7 +1866,7 @@ export default function KavalInvestigatorApp() {
                 <FileSearch className="mt-0.5 h-4 w-4 shrink-0 text-[var(--info)]" />
                 <span>
                   {inspectedCitation
-                    ? `Verified Citation — ${inspectedCitation.fileName} (Row ${inspectedCitation.rowNumber})`
+                    ? `Verified Citation — ${inspectedCitation.fileName}${inspectedCitation.sheetName ? ` · Sheet ${inspectedCitation.sheetName}` : ""} (Row ${inspectedCitation.rowNumber})`
                     : `Raw Evidence File — ${inspectedFile?.fileName}`}
                 </span>
               </div>

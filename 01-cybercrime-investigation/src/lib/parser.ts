@@ -1,9 +1,11 @@
+import { isExcelFileName, parseNcrpCsvContent } from "./excelIntake";
 import {
   BankRow,
   CafRow,
   CdrRow,
   EvidenceRecordType,
   IpdrRow,
+  NcrpTrailRow,
   NoteRow,
   RejectedRow,
 } from "./types";
@@ -40,6 +42,9 @@ export function detectRecordType(
   if (lower.endsWith(".pdf") && content.includes("[SCANNED_IMAGE_PDF_NO_TEXT_LAYER]")) {
     return "SCANNED_PDF";
   }
+  if (isExcelFileName(fileName) || lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+    return "NCRP_TRAIL";
+  }
   if (
     !lower.endsWith(".csv") &&
     !lower.endsWith(".txt") &&
@@ -49,6 +54,17 @@ export function detectRecordType(
     return "UNSUPPORTED";
   }
   const sample = content.slice(0, 1500).toLowerCase();
+  if (
+    sample.includes("beneficiary account") ||
+    sample.includes("beneficiary_account") ||
+    sample.includes("acknowledgement") ||
+    sample.includes("acknowledgment") ||
+    (sample.includes("layer") && sample.includes("source account")) ||
+    lower.includes("ncrp") ||
+    lower.includes("cfcfrm")
+  ) {
+    return "NCRP_TRAIL";
+  }
   if (
     sample.includes("calling_number") ||
     sample.includes("callingnumber") ||
@@ -102,6 +118,7 @@ export interface ParseResult {
   caf: CafRow[];
   bank: BankRow[];
   notes: NoteRow[];
+  ncrp: NcrpTrailRow[];
   rowsRead: number;
   rowsRejected: RejectedRow[];
   warnings: string[];
@@ -120,11 +137,12 @@ export function parseEvidenceContent(params: {
   const caf: CafRow[] = [];
   const bank: BankRow[] = [];
   const notes: NoteRow[] = [];
+  const ncrp: NcrpTrailRow[] = [];
   const rowsRejected: RejectedRow[] = [];
   const warnings: string[] = [];
 
   if (recordType === "UNSUPPORTED" || recordType === "SCANNED_PDF") {
-    return { cdr, ipdr, caf, bank, notes, rowsRead: 0, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
   }
 
   // Handle JSON upload gracefully
@@ -147,6 +165,7 @@ export function parseEvidenceContent(params: {
         caf,
         bank,
         notes,
+        ncrp,
         rowsRead: arr.length,
         rowsRejected,
         warnings,
@@ -157,7 +176,7 @@ export function parseEvidenceContent(params: {
         reason: "Invalid JSON syntax",
         rawSnippet: rawContent.slice(0, 80),
       });
-      return { cdr, ipdr, caf, bank, notes, rowsRead: 0, rowsRejected, warnings };
+      return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
     }
   }
 
@@ -180,7 +199,27 @@ export function parseEvidenceContent(params: {
         });
       }
     });
-    return { cdr, ipdr, caf, bank, notes, rowsRead: readCount, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: readCount, rowsRejected, warnings };
+  }
+
+  if (recordType === "NCRP_TRAIL") {
+    const parsed = parseNcrpCsvContent({
+      caseId,
+      fileId,
+      fileName,
+      rawContent,
+    });
+    return {
+      cdr,
+      ipdr,
+      caf,
+      bank,
+      notes,
+      ncrp: parsed.rows,
+      rowsRead: parsed.rows.length,
+      rowsRejected: parsed.rejected,
+      warnings: parsed.warnings,
+    };
   }
 
   if (recordType === "CDR") {
@@ -243,7 +282,7 @@ export function parseEvidenceContent(params: {
         towerLocation: cols[iTower >= 0 ? iTower : 8] || "Tamil Nadu Circle",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, rowsRead: cdr.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: cdr.length, rowsRejected, warnings };
   }
 
   if (recordType === "IPDR") {
@@ -294,7 +333,7 @@ export function parseEvidenceContent(params: {
         protocol: cols[iProto >= 0 ? iProto : 9] || "TCP",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, rowsRead: ipdr.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: ipdr.length, rowsRejected, warnings };
   }
 
   if (recordType === "CAF") {
@@ -330,7 +369,7 @@ export function parseEvidenceContent(params: {
         circle: cols[11] || "Tamil Nadu",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, rowsRead: caf.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: caf.length, rowsRejected, warnings };
   }
 
   if (recordType === "BANK") {
@@ -374,8 +413,8 @@ export function parseEvidenceContent(params: {
         referenceNo: cols[10] || "",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, rowsRead: bank.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: bank.length, rowsRejected, warnings };
   }
 
-  return { cdr, ipdr, caf, bank, notes, rowsRead: 0, rowsRejected, warnings };
+  return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
 }

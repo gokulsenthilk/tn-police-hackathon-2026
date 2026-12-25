@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runDeterministicInvestigationQuery } from "@/lib/chatEngine";
-import { ChatMessage, InvestigationCase, OllamaConfig, UserRole } from "@/lib/types";
+import { BankInfoRequest, ChatMessage, InvestigationCase, OllamaConfig, UserRole } from "@/lib/types";
 
 function isLoopbackUrl(raw: string): boolean {
   try {
@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
     const activeCase = body?.activeCase as InvestigationCase | undefined;
     const allCases = (body?.allCases as InvestigationCase[]) || [];
     const previousMessages = (body?.previousMessages as ChatMessage[]) || [];
+    const requests = (body?.requests as BankInfoRequest[]) || [];
     const ollama = body?.ollama as OllamaConfig | undefined;
 
     if (!query || !activeCase) {
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
       activeCase,
       allCases,
       previousMessages,
+      requests,
     });
 
     let finalContent = deterministic.content;
