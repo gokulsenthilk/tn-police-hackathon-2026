@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, JetBrains_Mono, Noto_Sans_Tamil } from "next/font/google";
 import { THEME_BOOT_SCRIPT } from "@/components/ThemeToggle";
 import "./globals.css";
@@ -28,6 +28,12 @@ export const metadata: Metadata = {
   title: "Kaval AI Investigator | TN Police Cyber Crime Wing — Track 1",
   description:
     "Offline Agentic AI Investigation Chat & CoWork System for Tamil Nadu Police Cyber Crime Wing (TN Police Hackathon 2026).",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

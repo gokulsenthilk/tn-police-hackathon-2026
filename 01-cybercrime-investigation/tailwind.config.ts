@@ -33,12 +33,14 @@ const config: Config = {
         sans: [
           "var(--font-sans-en)",
           "var(--font-sans-ta)",
+          "Noto Sans Tamil",
           "system-ui",
           "-apple-system",
           "sans-serif",
         ],
         tamil: [
           "var(--font-sans-ta)",
+          "Noto Sans Tamil",
           "var(--font-sans-en)",
           "system-ui",
           "sans-serif",

@@ -73,9 +73,9 @@ export default function AuditGovernanceView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Top Governance & Local AI Model Registry */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         {/* Local Model & Ollama Config */}
         <div className="k-panel overflow-hidden">
           <div className="k-panel-head">
@@ -91,20 +91,20 @@ export default function AuditGovernanceView({
               <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 Active Engine Manifest
               </div>
-              <div className="mt-1 font-semibold text-[var(--text-primary)]">
+              <div className="mt-1 break-words font-semibold text-[var(--text-primary)]">
                 {ollamaConfig.modelVersion}
               </div>
-              <div className="mt-1 font-mono text-[10.5px] text-[var(--info)]">
+              <div className="mt-1 break-all font-mono text-[10.5px] text-[var(--info)]">
                 SHA-256: {shortHash(ollamaConfig.modelSha256)}
               </div>
-              <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+              <div className="mt-1 break-words text-[11px] text-[var(--text-secondary)]">
                 Min Hardware: {ollamaConfig.minHardwareSpec}
               </div>
             </div>
 
             <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--text-primary)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0 break-words font-semibold text-[var(--text-primary)]">
                   Optional Local Ollama (127.0.0.1)
                 </span>
                 <Switch
@@ -149,7 +149,7 @@ export default function AuditGovernanceView({
                   Ping Local Ollama
                 </Button>
                 {pingStatus && (
-                  <span className="text-[11px] text-[var(--text-secondary)]">{pingStatus}</span>
+                  <span className="min-w-0 break-words text-[11px] text-[var(--text-secondary)]">{pingStatus}</span>
                 )}
               </div>
             </div>
@@ -224,7 +224,7 @@ export default function AuditGovernanceView({
           </span>
         </div>
 
-        <div className="max-h-[430px] overflow-auto">
+        <div className="table-scroll max-h-[430px] overflow-auto">
           <table className="k-table">
             <thead className="sticky top-0 z-10">
               <tr>
@@ -262,10 +262,10 @@ export default function AuditGovernanceView({
                   <td className="font-mono text-[11px] font-semibold text-[var(--info)]">
                     {entry.action}
                   </td>
-                  <td className="text-[var(--text-primary)]">
-                    <div>{entry.details}</div>
+                  <td className="min-w-[12rem] text-[var(--text-primary)]">
+                    <div className="break-words">{entry.details}</div>
                     {(entry.sourceRef || entry.modelVersion) && (
-                      <div className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                      <div className="mt-0.5 break-all font-mono text-[10px] text-[var(--text-muted)]">
                         {entry.sourceRef ? `Ref: ${entry.sourceRef}` : ""}
                         {entry.modelVersion ? ` · ${entry.modelVersion}` : ""}
                       </div>

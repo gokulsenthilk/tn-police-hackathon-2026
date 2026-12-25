@@ -63,21 +63,23 @@ export default function AnalyticsView({
   }, [graph.nodes]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Sub-navigation + Judicial Safeguard */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SegmentedControl
-          ariaLabel="Analytics view"
-          value={subTab}
-          onChange={setSubTab}
-          options={[
-            { value: "GRAPH", label: "Entity Link Graph" },
-            { value: "TIMELINE", label: `Crime Timeline (${timeline.events.length})` },
-            { value: "FINANCIAL", label: "Financial & Mule Flow" },
-          ]}
-        />
-        <div className="flex items-center gap-2 text-[11.5px] text-[var(--text-secondary)]">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
+        <div className="seg-scroll w-full max-w-full sm:w-auto">
+          <SegmentedControl
+            ariaLabel="Analytics view"
+            value={subTab}
+            onChange={setSubTab}
+            options={[
+              { value: "GRAPH", label: "Entity Link Graph" },
+              { value: "TIMELINE", label: `Crime Timeline (${timeline.events.length})` },
+              { value: "FINANCIAL", label: "Financial & Mule Flow" },
+            ]}
+          />
+        </div>
+        <div className="flex min-w-0 items-start gap-2 text-[11.5px] text-[var(--text-secondary)]">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
           <span>
             <strong className="text-[var(--text-primary)]">Investigative Indicators Only:</strong>{" "}
             Graphs and correlations require IO verification and are not conclusions of guilt.
@@ -88,7 +90,7 @@ export default function AnalyticsView({
       {/* SUBTAB 1: ENTITY RELATIONSHIP GRAPH */}
       {subTab === "GRAPH" && (
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="k-panel overflow-hidden lg:col-span-2">
+          <div className="k-panel min-w-0 overflow-hidden lg:col-span-2">
             <div className="k-panel-head">
               <div className="k-section-eyebrow">
                 <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
@@ -107,8 +109,8 @@ export default function AnalyticsView({
               </div>
             </div>
 
-            <div className="overflow-x-auto bg-[var(--graph-bg)] p-3">
-              <svg viewBox="0 0 1000 500" className="h-[440px] w-full min-w-[780px]">
+            <div className="table-scroll bg-[var(--graph-bg)] p-3">
+              <svg viewBox="0 0 1000 500" className="h-[320px] w-full min-w-[640px] sm:h-[440px] sm:min-w-[780px]">
                 {/* Column headers */}
                 {[
                   { x: 105, t: "SUBSCRIBERS" },
@@ -243,7 +245,7 @@ export default function AnalyticsView({
                       <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                         {selectedNode.kind}
                       </div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-[var(--text-primary)]">
+                      <div className="mt-0.5 break-all font-mono text-sm font-bold text-[var(--text-primary)]">
                         {selectedNode.label}
                       </div>
                       <div className="mt-1 text-[var(--text-secondary)]">{selectedNode.sublabel}</div>
@@ -286,7 +288,7 @@ export default function AnalyticsView({
                 {rankings.slice(0, 4).map((r) => (
                   <div key={r.number} className="p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-semibold text-[var(--text-primary)]">
+                      <span className="min-w-0 break-all font-mono font-semibold text-[var(--text-primary)]">
                         {r.number}
                       </span>
                       <span className="k-badge k-badge-info font-mono">
@@ -333,7 +335,7 @@ export default function AnalyticsView({
                 minutes of a telecom event.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
               <span className="text-[var(--text-muted)]">Window</span>
               <SegmentedControl
                 ariaLabel="Correlation window"
@@ -349,7 +351,7 @@ export default function AnalyticsView({
             </div>
           </div>
 
-          <div className="p-5">
+          <div className="p-3 sm:p-5">
             <div className="relative space-y-3 border-l-2 border-[var(--border)] pl-5">
               {timeline.events.map((ev) => (
                 <div
@@ -385,7 +387,7 @@ export default function AnalyticsView({
                     <button
                       type="button"
                       onClick={() => onSelectCitation(ev.citation)}
-                      className="font-mono text-[10.5px] text-[var(--info)] hover:underline"
+                      className="max-w-full break-all text-left font-mono text-[10.5px] text-[var(--info)] hover:underline"
                     >
                       {ev.citation.fileName}:{ev.citation.rowNumber}
                     </button>
@@ -431,7 +433,7 @@ export default function AnalyticsView({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="table-scroll">
               <table className="k-table">
                 <thead>
                   <tr>
@@ -445,7 +447,7 @@ export default function AnalyticsView({
                 <tbody>
                   {financial.counterparties.map((cp) => (
                     <tr key={cp.counterparty}>
-                      <td className="font-mono font-medium text-[var(--text-primary)]">
+                      <td className="break-all font-mono font-medium text-[var(--text-primary)]">
                         {cp.counterparty}
                       </td>
                       <td className="text-[var(--text-secondary)]">{cp.modes.join(", ")}</td>
@@ -482,8 +484,8 @@ export default function AnalyticsView({
               {financial.indicators.map((ind) => (
                 <div key={ind.id} className="p-4 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--text-primary)]">{ind.label}</span>
-                    <span className="font-mono font-bold tabular-nums text-[var(--warn)]">
+                    <span className="min-w-0 break-words font-semibold text-[var(--text-primary)]">{ind.label}</span>
+                    <span className="shrink-0 font-mono font-bold tabular-nums text-[var(--warn)]">
                       {formatInr(ind.amountInr)}
                     </span>
                   </div>
@@ -494,7 +496,7 @@ export default function AnalyticsView({
                         key={c.id}
                         type="button"
                         onClick={() => onSelectCitation(c)}
-                        className="rounded border border-[var(--info)]/35 bg-[var(--info-soft)] px-2 py-0.5 font-mono text-[10px] text-[var(--info)] hover:opacity-85"
+                        className="max-w-full break-all rounded border border-[var(--info)]/35 bg-[var(--info-soft)] px-2 py-0.5 font-mono text-[10px] text-[var(--info)] hover:opacity-85"
                       >
                         {c.fileName}:{c.rowNumber}
                       </button>
