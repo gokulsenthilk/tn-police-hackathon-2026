@@ -7,6 +7,8 @@ import {
   FileText,
   Languages,
   Link2,
+  Mic,
+  MicOff,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -25,11 +27,25 @@ interface Props {
   activeCase: InvestigationCase;
   messages: ChatMessage[];
   role: UserRole;
+  uiLang?: "en" | "ta";
   isSending: boolean;
   onSendMessage: (query: string) => Promise<void>;
   onSelectCitation: (citation: Citation) => void;
   onOpenDocDraft: (type: DocTemplateType) => void;
 }
+
+interface BrowserSpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionCtor = new () => BrowserSpeechRecognition;
 
 const QUICK_PROMPTS = [
   {
@@ -312,6 +328,7 @@ export default function InvestigationChatView({
   activeCase,
   messages,
   role,
+  uiLang = "en",
   isSending,
   onSendMessage,
   onSelectCitation,
@@ -320,11 +337,80 @@ export default function InvestigationChatView({
   const [input, setInput] = useState("");
   const [showPrompts, setShowPrompts] = useState(false);
   const [showAllStarters, setShowAllStarters] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<"en-IN" | "ta-IN">(uiLang === "ta" ? "ta-IN" : "en-IN");
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const feedEndRef = useRef<HTMLDivElement>(null);
   const visibleStarters = showAllStarters
     ? QUICK_PROMPTS
     : QUICK_PROMPTS.filter((p) => p.featured);
   const extraCount = QUICK_PROMPTS.length - QUICK_PROMPTS.filter((p) => p.featured).length;
+
+  useEffect(() => {
+    setVoiceLang(uiLang === "ta" ? "ta-IN" : "en-IN");
+  }, [uiLang]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    setVoiceSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  const toggleVoiceInput = () => {
+    setVoiceError(null);
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) return;
+
+    try {
+      const rec = new Ctor();
+      rec.lang = voiceLang;
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0]?.transcript || "";
+        }
+        if (transcript.trim()) {
+          setInput(transcript.trim());
+        }
+      };
+      rec.onerror = (event) => {
+        setIsListening(false);
+        if (event.error === "not-allowed") {
+          setVoiceError("Microphone access was blocked. Allow microphone permission in your browser to speak questions.");
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          setVoiceError("Could not capture voice. Please try speaking again or type your question.");
+        }
+      };
+      rec.onend = () => {
+        setIsListening(false);
+      };
+      recognitionRef.current = rec;
+      setIsListening(true);
+      rec.start();
+    } catch {
+      setIsListening(false);
+      setVoiceError("Voice input could not start on this browser.");
+    }
+  };
 
   useEffect(() => {
     if (messages.length === 0 && !isSending) return;
@@ -587,29 +673,66 @@ export default function InvestigationChatView({
         </div>
       </div>
 
-      {/* Anchored Modern Composer */}
+      {/* Anchored Modern Composer with Optional Voice Input */}
       <form
         onSubmit={handleSubmit}
         className="border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4 sm:py-3"
       >
-        <div className="mx-auto flex min-w-0 max-w-4xl items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] p-1.5 pl-3 transition-within focus-within:border-[var(--accent)]">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask in English or தமிழ் (e.g., 'Where did the money go?', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
-            className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            disabled={isSending || !input.trim()}
-            loading={isSending}
-            icon={<Send className="h-3.5 w-3.5" />}
-          >
-            {isSending ? "Analyzing..." : "Ask"}
-          </Button>
+        <div className="mx-auto max-w-4xl space-y-1.5">
+          {isListening && (
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--crit)]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--crit)]" />
+              <span>
+                Listening ({voiceLang === "ta-IN" ? "தமிழ்" : "English"})… speak your question, then tap Ask.
+              </span>
+            </div>
+          )}
+          {voiceError && (
+            <div className="text-[11px] text-[var(--warn)]">{voiceError}</div>
+          )}
+          <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-inset)] p-1.5 pl-3 transition-within focus-within:border-[var(--accent)]">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask in English or தமிழ் (e.g., 'Where did the money go?', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            />
+            {voiceSupported && role === "IO" && (
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setVoiceLang((l) => (l === "en-IN" ? "ta-IN" : "en-IN"))}
+                  title="Switch voice dictation language (English / Tamil)"
+                  aria-label="Switch voice language"
+                  className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-1 text-[10px] font-bold text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  {voiceLang === "ta-IN" ? "த" : "EN"}
+                </button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isListening ? "danger" : "outline"}
+                  onClick={toggleVoiceInput}
+                  title={isListening ? "Stop voice input" : `Speak question (${voiceLang === "ta-IN" ? "Tamil" : "English"})`}
+                  aria-label={isListening ? "Stop voice input" : "Speak question"}
+                  icon={isListening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                >
+                  <span className="hidden sm:inline">{isListening ? "Stop" : "Speak"}</span>
+                </Button>
+              </div>
+            )}
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={isSending || !input.trim()}
+              loading={isSending}
+              icon={<Send className="h-3.5 w-3.5" />}
+            >
+              {isSending ? "Analyzing..." : "Ask"}
+            </Button>
+          </div>
         </div>
       </form>
     </div>

@@ -31,6 +31,8 @@ interface Props {
   onLoadNcrp: (request: NcrpLoadRequest) => Promise<void> | void;
   onOpenCase: (caseId: string) => void;
   onStartTour?: () => void;
+  onOpenEntityFinder?: () => void;
+  uiLang?: "en" | "ta";
   onOpenWalletIntel: (caseId: string) => void;
   onDismissLoadResult?: () => void;
 }
@@ -47,6 +49,8 @@ export default function CaseDashboardView({
   onLoadNcrp,
   onOpenCase,
   onStartTour,
+  onOpenEntityFinder,
+  uiLang = "en",
   onOpenWalletIntel,
   onDismissLoadResult,
 }: Props) {
@@ -76,10 +80,10 @@ export default function CaseDashboardView({
           <div className="min-w-0 flex-1">
             <div className="k-section-eyebrow flex-wrap">
               <Briefcase className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Case Management Dashboard</span>
+              <span>{uiLang === "ta" ? "வழக்கு மேலாண்மை பலகை" : "Case Management Dashboard"}</span>
               <span className="text-[var(--border-strong)]">·</span>
-              <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
-                வழக்கு மேலாண்மை பலகை
+              <span lang={uiLang === "ta" ? "en" : "ta"} className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+                {uiLang === "ta" ? "Case Management Dashboard" : "வழக்கு மேலாண்மை பலகை"}
               </span>
             </div>
             <p className="mt-2 text-xs text-[var(--text-secondary)]">
@@ -216,13 +220,29 @@ export default function CaseDashboardView({
         </div>
       )}
 
-      <div className="k-panel overflow-hidden p-4">
-        <SearchInput
-          value={query}
-          onChange={setQuery}
-          placeholder="Filter by FIR, NCRP ID, title, investigator, or status"
-          aria-label="Filter cases"
-        />
+      <div className="k-panel flex flex-col gap-2 overflow-hidden p-4 sm:flex-row sm:items-center">
+        <div className="min-w-0 flex-1">
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder={
+              uiLang === "ta"
+                ? "FIR, NCRP எண், வழக்கு தலைப்பு அல்லது அதிகாரி பெயரால் வடிகட்டவும்"
+                : "Filter cases by FIR, NCRP ID, title, investigator, or status"
+            }
+            aria-label="Filter cases"
+          />
+        </div>
+        {onOpenEntityFinder && (
+          <Button
+            variant="outline"
+            className="w-full shrink-0 sm:w-auto"
+            icon={<Search className="h-3.5 w-3.5" />}
+            onClick={onOpenEntityFinder}
+          >
+            {uiLang === "ta" ? "எண் / கணக்கு தேடு" : "Find Phone / Account / Wallet"}
+          </Button>
+        )}
       </div>
 
       <div className="hidden min-w-0 lg:block">

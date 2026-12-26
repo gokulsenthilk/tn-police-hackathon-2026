@@ -10,6 +10,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Copy,
   FileSearch,
   FileText,
   FolderOpen,
@@ -54,7 +56,7 @@ import {
   parseNcrpCsvContent,
   sheetMatrixToCsv,
 } from "@/lib/excelIntake";
-import { WorkbenchAccount } from "@/lib/financialWorkbench";
+import { buildFinancialWorkbench, WorkbenchAccount } from "@/lib/financialWorkbench";
 import {
   createInitialCases,
   DEFAULT_OLLAMA_CONFIG,
@@ -97,6 +99,7 @@ import TelecomWorkbenchView from "./TelecomWorkbenchView";
 import CourtReportView from "./CourtReportView";
 import HelpGuideView from "./HelpGuideView";
 import GuidedTourOverlay, { GUIDED_TOUR_STEPS } from "./GuidedTourOverlay";
+import GlobalEntityFinderModal from "./GlobalEntityFinderModal";
 
 type NavTab =
   | "DASHBOARD"
@@ -182,12 +185,16 @@ export default function KavalInvestigatorApp() {
   const [chainValid, setChainValid] = useState(true);
   const [ollamaConfig, setOllamaConfig] = useState<OllamaConfig>(DEFAULT_OLLAMA_CONFIG);
 
-  // Inspector Drawer, Guided Tour, Account Menu, Toast & New Case Modal
+  // Inspector Drawer, Guided Tour, Entity Finder, Language, Text Size, Account Menu, Toast & New Case Modal
   const [inspectedCitation, setInspectedCitation] = useState<Citation | null>(null);
   const [inspectedFile, setInspectedFile] = useState<EvidenceFile | null>(null);
   const [showNewCaseModal, setShowNewCaseModal] = useState(false);
   const [showNcrpUploadModal, setShowNcrpUploadModal] = useState(false);
+  const [showEntityFinder, setShowEntityFinder] = useState(false);
   const [tourStepIndex, setTourStepIndex] = useState<number | null>(null);
+  const [showWelcomeTourBanner, setShowWelcomeTourBanner] = useState(false);
+  const [uiLang, setUiLang] = useState<"en" | "ta">("en");
+  const [textScale, setTextScale] = useState<"normal" | "large">("normal");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -204,9 +211,53 @@ export default function KavalInvestigatorApp() {
   }, []);
 
   useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem("kaval-ui-lang");
+      if (savedLang === "en" || savedLang === "ta") setUiLang(savedLang);
+      const savedScale = localStorage.getItem("kaval-text-scale");
+      if (savedScale === "normal" || savedScale === "large") {
+        setTextScale(savedScale);
+        document.documentElement.dataset.textScale = savedScale;
+      }
+      if (localStorage.getItem("kaval-tour-seen") !== "1") {
+        setShowWelcomeTourBanner(true);
+      }
+    } catch {
+      /* ignore */
+    }
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
+  }, []);
+
+  const handleChangeUiLang = (next: "en" | "ta") => {
+    setUiLang(next);
+    try {
+      localStorage.setItem("kaval-ui-lang", next);
+    } catch {
+      /* ignore */
+    }
+    showToast(next === "ta" ? "தமிழ் இடைமுகம் செயல்படுத்தப்பட்டது." : "Interface switched to English.");
+  };
+
+  const handleChangeTextScale = (next: "normal" | "large") => {
+    setTextScale(next);
+    document.documentElement.dataset.textScale = next;
+    try {
+      localStorage.setItem("kaval-text-scale", next);
+    } catch {
+      /* ignore */
+    }
+    showToast(next === "large" ? "Large text enabled." : "Normal text size restored.");
+  };
+
+  const dismissWelcomeTour = useCallback(() => {
+    setShowWelcomeTourBanner(false);
+    try {
+      localStorage.setItem("kaval-tour-seen", "1");
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   useEffect(() => {
@@ -406,8 +457,9 @@ export default function KavalInvestigatorApp() {
   );
 
   const startGuidedTour = useCallback(() => {
+    dismissWelcomeTour();
     goToTourStep(0);
-  }, [goToTourStep]);
+  }, [dismissWelcomeTour, goToTourStep]);
 
   const openCaseWorkspace = (caseId: string, tab: NavTab = "CHAT") => {
     setActiveCaseId(caseId);
@@ -430,7 +482,16 @@ export default function KavalInvestigatorApp() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && user && !isLocked) {
+        e.preventDefault();
+        setShowEntityFinder((open) => !open);
+        return;
+      }
       if (e.key !== "Escape") return;
+      if (showEntityFinder) {
+        setShowEntityFinder(false);
+        return;
+      }
       if (accountMenuOpen) {
         setAccountMenuOpen(false);
         return;
@@ -452,7 +513,7 @@ export default function KavalInvestigatorApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [accountMenuOpen, inspectedCitation, inspectedFile, showNewCaseModal, showNcrpUploadModal, mobileNavOpen]);
+  }, [user, isLocked, showEntityFinder, accountMenuOpen, inspectedCitation, inspectedFile, showNewCaseModal, showNcrpUploadModal, mobileNavOpen]);
 
   const crossCaseMatches = useMemo(
     () => findCrossCaseLinks(cases, activeCase.id),
@@ -466,6 +527,44 @@ export default function KavalInvestigatorApp() {
       return ov ? { ...s, ...ov } : s;
     });
   }, [activeCase, crossCaseMatches, stepApprovals]);
+
+  const activeFinancialModel = useMemo(
+    () => buildFinancialWorkbench(activeCase, bankRequests),
+    [activeCase, bankRequests]
+  );
+
+  const handleCopySeniorBrief = useCallback(() => {
+    const fin = activeFinancialModel.kpis;
+    const caseDocsCount = generatedDocs.filter((d) => d.caseId === activeCase.id).length;
+    const topStep = activeSteps.find((s) => !s.approved) || activeSteps[0];
+    const lines =
+      uiLang === "ta"
+        ? [
+            `வழக்கு சுருக்கம் — ${activeCase.crimeNumber} (${activeCase.status})`,
+            `தலைப்பு: ${activeCase.titleTa || activeCase.title}`,
+            `காவல் நிலையம்: ${activeCase.station} | தேதி: ${activeCase.incidentDate}`,
+            `புகார் இழப்பு: ${formatInr(fin.totalReportedLoss)} | முடக்கம்/நிறுத்தி வைப்பு: ${formatInr(fin.amountHeldFrozen)} | கண்டறிய வேண்டியது: ${formatInr(fin.unresolvedGap)}`,
+            `வங்கி கணக்குகள்: ${fin.accountsInvolved} | நிலுவை வங்கி பதில்கள்: ${fin.pendingResponses} | மற்ற வழக்கு தொடர்புகள்: ${crossCaseMatches.length}`,
+            `வரைவு ஆவணங்கள்: ${caseDocsCount}`,
+            topStep ? `அடுத்த முக்கிய நடவடிக்கை: ${topStep.titleTa || topStep.title}` : "",
+          ]
+        : [
+            `CASE BRIEF — ${activeCase.crimeNumber} (${activeCase.status})`,
+            `Title: ${activeCase.title}`,
+            `Station: ${activeCase.station} | Incident Date: ${activeCase.incidentDate}`,
+            `Reported Loss: ${formatInr(fin.totalReportedLoss)} | Held/Frozen: ${formatInr(fin.amountHeldFrozen)} | Still Untraced: ${formatInr(fin.unresolvedGap)}`,
+            `Linked Accounts: ${fin.accountsInvolved} | Pending Bank/Telecom Replies: ${fin.pendingResponses} | Cross-Case Links: ${crossCaseMatches.length}`,
+            `Draft Notices Generated: ${caseDocsCount}`,
+            topStep ? `Priority Next Step: ${topStep.title}` : "",
+          ];
+    const text = lines.filter(Boolean).join("\n");
+    void navigator.clipboard?.writeText(text);
+    showToast(
+      uiLang === "ta"
+        ? "அதிகாரி சுருக்கம் நகலெடுக்கப்பட்டது — WhatsApp / மின்னஞ்சலில் ஒட்டலாம்."
+        : "Senior officer brief copied — ready to paste into WhatsApp or email."
+    );
+  }, [activeCase, activeFinancialModel, activeSteps, crossCaseMatches.length, generatedDocs, showToast, uiLang]);
 
   const mappingFile =
     activeCase.files.find(
@@ -1575,6 +1674,9 @@ export default function KavalInvestigatorApp() {
   const cryptoRecordCount = activeCase.parsed.crypto?.length || 0;
   const telecomRecordCount = activeCase.parsed.cdr.length + activeCase.parsed.ipdr.length;
   const approvedStepsCount = activeSteps.filter((s) => s.approved).length;
+  const activeCaseDraftCount = generatedDocs.filter((d) => d.caseId === activeCase.id).length;
+  const activePendingBankReplies = activeFinancialModel.kpis.pendingResponses;
+  const isTa = uiLang === "ta";
 
   const primaryNavItems: Array<{
     id: Exclude<PrimaryNavGroup, "AUDIT" | "HELP">;
@@ -1587,21 +1689,21 @@ export default function KavalInvestigatorApp() {
   }> = [
     {
       id: "DASHBOARD",
-      label: "All Cases",
+      label: isTa ? "அனைத்து வழக்குகள்" : "All Cases",
       ta: "அனைத்து வழக்குகள்",
       icon: LayoutGrid,
       onClick: () => navigateToTab("DASHBOARD"),
     },
     {
       id: "CHAT",
-      label: "Ask AI",
+      label: isTa ? "AI உதவி" : "Ask AI",
       ta: "AI உதவி",
       icon: MessageSquareText,
       onClick: () => navigateToTab("CHAT"),
     },
     {
       id: "EVIDENCE",
-      label: "Case Files",
+      label: isTa ? "வழக்கு கோப்புகள்" : "Case Files",
       ta: "வழக்கு கோப்புகள்",
       icon: FolderOpen,
       badge: pendingFilesCount > 0 ? String(pendingFilesCount) : undefined,
@@ -1610,7 +1712,7 @@ export default function KavalInvestigatorApp() {
     },
     {
       id: "INVESTIGATE",
-      label: "Investigate",
+      label: isTa ? "விசாரணை" : "Investigate",
       ta: "விசாரணை",
       icon: Search,
       badge: crossCaseMatches.length > 0 ? `${crossCaseMatches.length} links` : undefined,
@@ -1619,7 +1721,7 @@ export default function KavalInvestigatorApp() {
     },
     {
       id: "ACTIONS",
-      label: "Notices & Report",
+      label: isTa ? "அறிவிப்புகள் & அறிக்கை" : "Notices & Report",
       ta: "அறிவிப்புகள் & அறிக்கை",
       icon: FileText,
       onClick: () => navigateToTab(lastActionsTab),
@@ -1635,28 +1737,28 @@ export default function KavalInvestigatorApp() {
   }> = [
     {
       id: "FINANCIAL",
-      label: "Money Trail",
+      label: isTa ? "பணப் பாதை" : "Money Trail",
       ta: "பணப் பாதை",
       icon: Landmark,
       meta: financialRecordCount > 0 ? `${financialRecordCount} records` : undefined,
     },
     {
       id: "CRYPTO",
-      label: "Crypto",
+      label: isTa ? "கிரிப்டோ" : "Crypto",
       ta: "கிரிப்டோ",
       icon: Wallet,
       meta: cryptoRecordCount > 0 ? `${cryptoRecordCount} hops` : "None",
     },
     {
       id: "TELECOM",
-      label: "Phone & Calls",
+      label: isTa ? "அழைப்பு பதிவுகள்" : "Phone & Calls",
       ta: "தொலைபேசி & அழைப்புகள்",
       icon: PhoneCall,
       meta: telecomRecordCount > 0 ? `${telecomRecordCount} logs` : undefined,
     },
     {
       id: "ANALYTICS",
-      label: "Links & Timeline",
+      label: isTa ? "தொடர்புகள் & காலவரிசை" : "Links & Timeline",
       ta: "தொடர்புகள் & காலவரிசை",
       icon: GitBranch,
       meta: crossCaseMatches.length > 0 ? `${crossCaseMatches.length} cross-case` : undefined,
@@ -1672,17 +1774,68 @@ export default function KavalInvestigatorApp() {
   }> = [
     {
       id: "COWORK",
-      label: "Next Steps & Notices",
+      label: isTa ? "நடவடிக்கைகள் & அறிவிப்புகள்" : "Next Steps & Notices",
       ta: "அடுத்த நடவடிக்கை & அறிவிப்புகள்",
       icon: Sparkles,
       meta: `${approvedStepsCount}/${activeSteps.length} approved`,
     },
     {
       id: "REPORT",
-      label: "Court Report",
+      label: isTa ? "நீதிமன்ற அறிக்கை" : "Court Report",
       ta: "நீதிமன்ற அறிக்கை",
       icon: FileSearch,
       meta: "18 sections",
+    },
+  ];
+
+  const caseProgressSteps: Array<{
+    id: string;
+    label: string;
+    detail: string;
+    state: "done" | "warn" | "pending";
+    targetTab: NavTab;
+  }> = [
+    {
+      id: "files",
+      label: isTa ? "கோப்புகள்" : "Case Files",
+      detail:
+        activeCase.files.length === 0
+          ? isTa ? "கோப்பு சேர்க்கவும்" : "Add files"
+          : pendingFilesCount > 0
+            ? isTa ? `${pendingFilesCount} செயலாக்க வேண்டும்` : `${pendingFilesCount} to process`
+            : isTa ? `${activeCase.files.length} தயார்` : `${activeCase.files.length} ready`,
+      state: activeCase.files.length === 0 ? "pending" : pendingFilesCount > 0 ? "warn" : "done",
+      targetTab: "EVIDENCE",
+    },
+    {
+      id: "money",
+      label: isTa ? "பணப் பாதை" : "Money Trail",
+      detail:
+        financialRecordCount > 0
+          ? isTa ? `${activeFinancialModel.kpis.accountsInvolved} கணக்குகள்` : `${activeFinancialModel.kpis.accountsInvolved} accounts`
+          : isTa ? "பதிவேற்றவும்" : "Not uploaded",
+      state: financialRecordCount > 0 ? "done" : "pending",
+      targetTab: "FINANCIAL",
+    },
+    {
+      id: "replies",
+      label: isTa ? "வங்கி பதில்கள்" : "Bank Replies",
+      detail:
+        activePendingBankReplies > 0
+          ? isTa ? `${activePendingBankReplies} நிலுவையில்` : `${activePendingBankReplies} pending`
+          : isTa ? "நிலுவை இல்லை" : "Up to date",
+      state: activePendingBankReplies > 0 ? "warn" : "done",
+      targetTab: "FINANCIAL",
+    },
+    {
+      id: "report",
+      label: isTa ? "அறிவிப்பு & அறிக்கை" : "Notices & Report",
+      detail:
+        activeCaseDraftCount > 0
+          ? isTa ? `${activeCaseDraftCount} வரைவுகள்` : `${activeCaseDraftCount} draft(s)`
+          : isTa ? "அறிக்கை தயார்" : "Ready to export",
+      state: activeCaseDraftCount > 0 || approvedStepsCount > 0 ? "done" : "pending",
+      targetTab: activeCaseDraftCount > 0 ? "REPORT" : "COWORK",
     },
   ];
 
@@ -1763,7 +1916,7 @@ export default function KavalInvestigatorApp() {
               className={`k-audit-btn ${activeNavGroup === "HELP" ? "active" : ""}`}
             >
               <HelpCircle className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">Help</span>
+              <span className="hidden sm:inline">{isTa ? "உதவி" : "Help"}</span>
             </button>
 
             <div className="relative" ref={accountMenuRef}>
@@ -1772,7 +1925,7 @@ export default function KavalInvestigatorApp() {
                 aria-haspopup="menu"
                 aria-expanded={accountMenuOpen}
                 aria-label="Open officer account and system menu"
-                title={`${user.displayName} (${user.role === "IO" ? "Investigating Officer" : "System Admin"}) — Switch role, Audit, Theme, Lock & Sign Out`}
+                title={`${user.displayName} (${user.role === "IO" ? "Investigating Officer" : "System Admin"}) — Switch role, Language, Text Size, Audit, Theme, Lock & Sign Out`}
                 onClick={() => setAccountMenuOpen((open) => !open)}
                 className={`k-account-pill ${user.role === "ADMIN" ? "is-admin" : ""} ${
                   accountMenuOpen || activeNavGroup === "AUDIT" ? "active" : ""
@@ -1787,7 +1940,7 @@ export default function KavalInvestigatorApp() {
                 </span>
                 <span className="hidden text-left leading-tight sm:block">
                   <span className="block text-[11.5px] font-bold text-[var(--text-primary)]">
-                    {user.role === "IO" ? "Officer" : "Admin"}
+                    {user.role === "IO" ? (isTa ? "அதிகாரி" : "Officer") : (isTa ? "நிர்வாகி" : "Admin")}
                   </span>
                 </span>
                 <ChevronDown
@@ -1838,8 +1991,20 @@ export default function KavalInvestigatorApp() {
                     </p>
                   </div>
 
-                  {/* Guided Tour, Help & System Audit */}
+                  {/* Guided Tour, Entity Finder, Help & System Audit */}
                   <div className="border-b border-[var(--border)] p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setShowEntityFinder(true);
+                      }}
+                      className="k-account-menu-item"
+                    >
+                      <Search className="h-3.5 w-3.5 text-[var(--info)]" />
+                      <span>{isTa ? "எண் / கணக்கு தேடு (Ctrl+K)" : "Find Phone / Account (Ctrl+K)"}</span>
+                    </button>
                     <button
                       type="button"
                       role="menuitem"
@@ -1847,7 +2012,7 @@ export default function KavalInvestigatorApp() {
                       className="k-account-menu-item"
                     >
                       <Play className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>Start Guided Tour (7 Steps)</span>
+                      <span>{isTa ? "வழிகாட்டி சுற்றுலா (7 படிகள்)" : "Start Guided Tour (7 Steps)"}</span>
                     </button>
                     <button
                       type="button"
@@ -1856,7 +2021,7 @@ export default function KavalInvestigatorApp() {
                       className={`k-account-menu-item ${activeNavGroup === "HELP" ? "active" : ""}`}
                     >
                       <HelpCircle className="h-3.5 w-3.5 text-[var(--info)]" />
-                      <span>Help Center &amp; Glossary</span>
+                      <span>{isTa ? "உதவி மையம் & விளக்கம்" : "Help Center & Glossary"}</span>
                     </button>
                     <button
                       type="button"
@@ -1865,16 +2030,48 @@ export default function KavalInvestigatorApp() {
                       className={`k-account-menu-item ${activeNavGroup === "AUDIT" ? "active" : ""}`}
                     >
                       <ShieldCheck className="h-3.5 w-3.5 text-[var(--ok)]" />
-                      <span>System Audit &amp; Settings</span>
+                      <span>{isTa ? "தணிக்கை பதிவு & அமைப்புகள்" : "System Audit & Settings"}</span>
                     </button>
                   </div>
 
-                  {/* Appearance Toggle */}
-                  <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
-                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                      Display Theme
-                    </span>
-                    <ThemeToggle />
+                  {/* Display Preferences: Language, Text Size & Theme */}
+                  <div className="space-y-2.5 border-b border-[var(--border)] px-3.5 py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isTa ? "மொழி" : "Language"}
+                      </span>
+                      <SegmentedControl
+                        ariaLabel="Interface language"
+                        size="sm"
+                        value={uiLang}
+                        onChange={handleChangeUiLang}
+                        options={[
+                          { value: "en", label: "EN" },
+                          { value: "ta", label: "தமிழ்" },
+                        ]}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isTa ? "எழுத்து அளவு" : "Text Size"}
+                      </span>
+                      <SegmentedControl
+                        ariaLabel="Text size"
+                        size="sm"
+                        value={textScale}
+                        onChange={handleChangeTextScale}
+                        options={[
+                          { value: "normal", label: isTa ? "சாதாரண" : "Normal" },
+                          { value: "large", label: isTa ? "பெரியது" : "Large" },
+                        ]}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isTa ? "தோற்றம்" : "Theme"}
+                      </span>
+                      <ThemeToggle />
+                    </div>
                   </div>
 
                   {/* Session Controls */}
@@ -1937,7 +2134,7 @@ export default function KavalInvestigatorApp() {
             <div className="brand-copy flex min-w-0 items-center gap-2">
               <Briefcase className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
               <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
-                Cases
+                {isTa ? "வழக்குகள்" : "Cases"}
               </span>
               <span className="k-badge font-mono !px-1.5 !py-0 !text-[10px]">
                 {cases.length}
@@ -1954,7 +2151,7 @@ export default function KavalInvestigatorApp() {
                   }}
                   className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--accent)] transition hover:opacity-85"
                 >
-                  <Plus className="h-3 w-3" /> New Case
+                  <Plus className="h-3 w-3" /> {isTa ? "புதிய வழக்கு" : "New Case"}
                 </button>
               )}
               <button
@@ -1999,6 +2196,18 @@ export default function KavalInvestigatorApp() {
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
+              <button
+                type="button"
+                data-tip="Find Phone / Account / Wallet"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setShowEntityFinder(true);
+                }}
+                className="nav-item !h-10 !w-10 !justify-center !p-0"
+                aria-label="Find Phone, Account, or Wallet"
+              >
+                <Search className="h-4 w-4" />
+              </button>
               <span className="h-px w-7 bg-[var(--border)]" />
               {cases.map((c) => {
                 const isAct = sidebarSelectedCaseId === c.id;
@@ -2037,6 +2246,22 @@ export default function KavalInvestigatorApp() {
             <div className="case-copy flex-1 space-y-1.5 overflow-y-auto p-2.5">
               <button
                 type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setShowEntityFinder(true);
+                }}
+                className="mb-1.5 flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-left text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+              >
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-[var(--info)]" />
+                  <span className="truncate">{isTa ? "எண் / கணக்கு தேடு..." : "Find Phone / Account..."}</span>
+                </span>
+                <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1 font-mono text-[9.5px] text-[var(--text-muted)] lg:inline">
+                  Ctrl+K
+                </kbd>
+              </button>
+              <button
+                type="button"
                 aria-current={isMultiCaseDashboard ? "page" : undefined}
                 onClick={() => {
                   navigateToTab("DASHBOARD");
@@ -2050,7 +2275,7 @@ export default function KavalInvestigatorApp() {
               >
                 <span className="inline-flex items-center gap-2">
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                  All Cases Overview
+                  {isTa ? "அனைத்து வழக்குகள்" : "All Cases Overview"}
                 </span>
                 <span className="font-mono text-[10px] opacity-80">{cases.length}</span>
               </button>
@@ -2143,8 +2368,33 @@ export default function KavalInvestigatorApp() {
 
         {/* Main Workspace */}
         <main className="workspace-main">
-          {/* Single-case dossier bar — hidden on system-wide views (All Cases & Audit) */}
+          {/* First-Time Welcome Tour Prompt */}
+          {showWelcomeTourBanner && tourStepIndex === null && (
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs sm:px-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <div className="min-w-0">
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {isTa
+                      ? "முதல் முறையாக பயன்படுத்துகிறீர்களா? 1 நிமிட வழிகாட்டி சுற்றுலாவைத் தொடங்குங்கள்."
+                      : "First time here? Take a quick 1-minute guided tour to see how everything works."}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button size="sm" variant="primary" icon={<Play className="h-3 w-3" />} onClick={startGuidedTour}>
+                  {isTa ? "சுற்றுலா தொடங்கு" : "Start 1-Min Tour"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={dismissWelcomeTour}>
+                  {isTa ? "பின்னர் பார்க்கலாம்" : "Maybe Later"}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Single-case dossier bar — hidden on system-wide views (All Cases, Audit & Help) */}
           {!isSystemWideView && (
+            <>
             <header className="case-header">
               {/* Left: Back to All Cases + Accent rail + Case Identity */}
               <div className="case-identity">
@@ -2155,7 +2405,7 @@ export default function KavalInvestigatorApp() {
                   title="Return to All Cases Dashboard"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">All Cases</span>
+                  <span className="hidden sm:inline">{isTa ? "அனைத்து வழக்குகள்" : "All Cases"}</span>
                 </button>
                 <span className="hidden h-9 w-[3px] shrink-0 rounded-full bg-[var(--accent)] sm:block" />
                 <div className="min-w-0 flex-1">
@@ -2197,14 +2447,26 @@ export default function KavalInvestigatorApp() {
                 </div>
               </div>
 
-              {/* Right: Telemetry Stat + Interactive Cross-Case Links */}
+              {/* Right: Reported Loss + Copy Officer Brief + Cross-Case Links */}
               <div className="case-stat-group shrink-0">
                 <div className="case-stat">
-                  <span className="case-stat-label">Reported Loss</span>
+                  <span className="case-stat-label">{isTa ? "புகார் இழப்பு" : "Reported Loss"}</span>
                   <span className="case-stat-value text-[var(--accent)]">
                     {formatInr(activeCase.totalLossInr)}
                   </span>
                 </div>
+
+                <span className="hidden h-7 w-px bg-[var(--border)] sm:inline-block" />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={<Copy className="h-3.5 w-3.5" />}
+                  title="Copy a 5-line plain-text summary for senior officers, WhatsApp, or email"
+                  onClick={handleCopySeniorBrief}
+                >
+                  <span className="hidden sm:inline">{isTa ? "சுருக்கம் நகலெடு" : "Copy Brief"}</span>
+                  <span className="sm:hidden">{isTa ? "சுருக்கம்" : "Brief"}</span>
+                </Button>
 
                 {crossCaseMatches.length > 0 && (
                   <>
@@ -2253,6 +2515,35 @@ export default function KavalInvestigatorApp() {
                 )}
               </div>
             </header>
+
+            {/* Case Progress Bar ("What's Done / What's Next") */}
+            <div className="k-progress-strip" aria-label="Case investigation progress">
+              <span className="k-progress-heading hidden sm:inline">
+                {isTa ? "வழக்கு நிலை:" : "Progress:"}
+              </span>
+              <div className="k-progress-items">
+                {caseProgressSteps.map((step) => (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => navigateToTab(step.targetTab)}
+                    className={`k-progress-pill is-${step.state}`}
+                    title={`Go to ${step.label}`}
+                  >
+                    {step.state === "done" ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" />
+                    ) : step.state === "warn" ? (
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
+                    ) : (
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-[var(--text-muted)]" />
+                    )}
+                    <span className="font-semibold text-[var(--text-primary)]">{step.label}</span>
+                    <span className="text-[var(--text-muted)]">· {step.detail}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            </>
           )}
 
           {/* Secondary Sub-Navigation for Grouped Workspaces (Investigate / Notices & Report) */}
@@ -2315,6 +2606,8 @@ export default function KavalInvestigatorApp() {
                 onDismissLoadResult={() => setNcrpLoadResult(null)}
                 onOpenCase={(caseId) => openCaseWorkspace(caseId, "CHAT")}
                 onStartTour={startGuidedTour}
+                onOpenEntityFinder={() => setShowEntityFinder(true)}
+                uiLang={uiLang}
                 onOpenWalletIntel={(caseId) => {
                   openCaseWorkspace(caseId, "CRYPTO");
                   appendAudit({
@@ -2331,6 +2624,7 @@ export default function KavalInvestigatorApp() {
                 activeCase={activeCase}
                 messages={chatByCase[activeCase.id] || []}
                 role={user.role}
+                uiLang={uiLang}
                 isSending={isSendingChat}
                 onSendMessage={handleSendChat}
                 onSelectCitation={(cit) => {
@@ -2661,6 +2955,26 @@ export default function KavalInvestigatorApp() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ==================== GLOBAL ENTITY FINDER ==================== */}
+      {showEntityFinder && (
+        <GlobalEntityFinderModal
+          cases={cases}
+          uiLang={uiLang}
+          onClose={() => setShowEntityFinder(false)}
+          onOpenCaseTab={(caseId, tab) => openCaseWorkspace(caseId, tab)}
+          onInspectCitation={(cit) => {
+            setInspectedFile(null);
+            setInspectedCitation(cit);
+            appendAudit({
+              action: "CITATION_INSPECT",
+              caseId: cit.caseId,
+              sourceRef: `${cit.fileName}:Row ${cit.rowNumber}`,
+              details: `Inspected proof [${cit.fileName}, Row ${cit.rowNumber}] from global search.`,
+            });
+          }}
+        />
       )}
 
       {/* ==================== INTERACTIVE GUIDED TOUR ==================== */}

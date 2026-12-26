@@ -86,6 +86,10 @@ html[data-theme="dark"] {
   --graph-muted: #8b98ad;
 }
 
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+
 html,
 body {
   min-height: 100%;
@@ -651,6 +655,66 @@ html[data-theme="dark"] .k-panel.k-modal-dialog {
   padding: 0.45rem 1.25rem;
 }
 
+.k-progress-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.4rem 1.25rem;
+}
+
+.k-progress-heading {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.k-progress-items {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.k-progress-items::-webkit-scrollbar {
+  display: none;
+}
+
+.k-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-inset);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.k-progress-pill:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.k-progress-pill.is-done {
+  border-color: color-mix(in srgb, var(--ok) 32%, var(--border));
+  background: var(--ok-soft);
+}
+.k-progress-pill.is-warn {
+  border-color: color-mix(in srgb, var(--warn) 38%, var(--border));
+  background: var(--warn-soft);
+}
+
 .k-subnav-label {
   flex-shrink: 0;
   font-size: 0.68rem;
@@ -1080,7 +1144,8 @@ tr.ncrp-case-highlight td {
     padding: 0.75rem 0.85rem;
   }
 
-  .k-subnav {
+  .k-subnav,
+  .k-progress-strip {
     padding: 0.45rem 0.85rem;
   }
 
