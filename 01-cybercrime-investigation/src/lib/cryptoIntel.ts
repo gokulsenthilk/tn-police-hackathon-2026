@@ -150,6 +150,13 @@ export function networkTickerLabel(network: CryptoNetwork): string {
   return "Other";
 }
 
+export function networkShortLabel(network: CryptoNetwork): string {
+  if (network === "TRON_TRC20") return "TRC-20";
+  if (network === "ETH_ERC20") return "ERC-20";
+  if (network === "BTC") return "BTC";
+  return "Other";
+}
+
 export function citationLabel(citation: Citation): string {
   return `[${citation.fileName}, ${citation.sheetName || "CSV"}, Row ${citation.rowNumber}]`;
 }
@@ -491,32 +498,83 @@ export function buildWalletIntel(
   };
 }
 
+export interface HolderFilters {
+  address: string;
+  entity: string;
+  value: string;
+  share: string;
+  citation: string;
+  category: string;
+  network: string;
+  token: string;
+  query: string;
+  minValue: string;
+  minShare: string;
+}
+
+export const EMPTY_HOLDER_FILTERS: HolderFilters = {
+  address: "",
+  entity: "",
+  value: "",
+  share: "",
+  citation: "",
+  category: "",
+  network: "",
+  token: "",
+  query: "",
+  minValue: "",
+  minShare: "",
+};
+
+export function holderFilterActiveCount(filters: HolderFilters): number {
+  return (Object.keys(EMPTY_HOLDER_FILTERS) as (keyof HolderFilters)[]).filter(
+    (key) => filters[key].trim() !== ""
+  ).length;
+}
+
+function parseMinNumber(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const value = Number(trimmed);
+  return Number.isFinite(value) ? value : null;
+}
+
 export function filterHolderRows(
   rows: HolderWalletRow[],
-  filters: {
-    address: string;
-    entity: string;
-    value: string;
-    share: string;
-    citation: string;
-    category: string;
-    network: string;
-    token: string;
-  }
+  filters: HolderFilters
 ): HolderWalletRow[] {
   const includes = (hay: string, needle: string) =>
     !needle.trim() || hay.toLowerCase().includes(needle.trim().toLowerCase());
+  const minValue = parseMinNumber(filters.minValue);
+  const minShare = parseMinNumber(filters.minShare);
   return rows.filter((row) => {
     const valueText = `${row.tracedValue} ${row.token} ${row.amountInr ?? ""} ${row.netHeld}`;
+    const searchHay = [
+      row.address,
+      row.entityTitle,
+      row.evidenceEntity,
+      row.investigatorLabel,
+      row.categoryLabel,
+      row.categoryId,
+      row.networkLabel,
+      row.network,
+      networkShortLabel(row.network),
+      row.token,
+      row.citationLabel,
+      row.evidenceKindLabel,
+    ].join(" ");
     return (
+      includes(searchHay, filters.query) &&
       includes(row.address, filters.address) &&
       includes(`${row.entityTitle} ${row.evidenceEntity} ${row.investigatorLabel}`, filters.entity) &&
       includes(valueText, filters.value) &&
       includes(row.sharePct.toFixed(2), filters.share) &&
       includes(`${row.citationLabel} ${row.evidenceKindLabel}`, filters.citation) &&
       includes(`${row.categoryLabel} ${row.categoryId}`, filters.category) &&
-      includes(`${row.networkLabel} ${row.network}`, filters.network) &&
-      includes(row.token, filters.token)
+      includes(`${row.networkLabel} ${row.network} ${networkShortLabel(row.network)}`, filters.network) &&
+      includes(row.token, filters.token) &&
+      (minValue == null || row.tracedValue >= minValue) &&
+      (minShare == null || row.sharePct >= minShare)
     );
   });
 }

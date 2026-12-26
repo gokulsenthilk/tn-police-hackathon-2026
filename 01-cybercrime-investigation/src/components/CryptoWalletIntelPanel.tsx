@@ -79,16 +79,16 @@ export default function CryptoWalletIntelPanel({
     return (
       <div className="k-panel overflow-hidden" id="wallet-intel-panel">
         <div className="k-panel-head">
-          <span className="k-section-eyebrow">
-            Wallet Intelligence
-            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+          <div className="holder-explorer-title">
+            <span className="k-section-eyebrow">Wallet Intelligence</span>
+            <span lang="ta" className="holder-explorer-ta font-ta normal-case tracking-normal">
               பணப்பை நுண்ணறிவு
             </span>
-          </span>
+          </div>
           <Button size="sm" variant="outline" onClick={onClose}>Close</Button>
         </div>
         <div className="space-y-2 p-4 text-sm">
-          <div className="break-all font-mono text-xs">{intel.address}</div>
+          <div className="holder-wallet-address" title={intel.address}>{shortAddress(intel.address)}</div>
           <p className="text-[var(--text-secondary)]">
             No evidence on record for this address. Not Available / Pending. Live chain lookups are not performed.
           </p>
@@ -101,14 +101,14 @@ export default function CryptoWalletIntelPanel({
     <div className="k-panel overflow-hidden" id="wallet-intel-panel">
       <div className="k-panel-head">
         <div className="min-w-0">
-          <div className="k-section-eyebrow">
-            Wallet Intelligence
-            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+          <div className="holder-explorer-title">
+            <span className="k-section-eyebrow">Wallet Intelligence</span>
+            <span lang="ta" className="holder-explorer-ta font-ta normal-case tracking-normal">
               பணப்பை நுண்ணறிவு
             </span>
           </div>
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
-            <span className="break-all font-mono text-xs text-[var(--info)]">{intel.address}</span>
+            <span className="holder-wallet-address max-w-full" title={intel.address}>{shortAddress(intel.address)}</span>
             <button type="button" aria-label="Copy wallet address" onClick={() => copySafe(intel.address, onCopy)}>
               <Copy className="h-3.5 w-3.5" />
             </button>
@@ -296,14 +296,15 @@ export default function CryptoWalletIntelPanel({
               <p className="text-xs text-[var(--text-secondary)]">No {flowTab === "IN" ? "inflow" : "outflow"} rows in evidence.</p>
             )}
             {flowRows.map((row) => (
-              <div key={`${row.txHash}-${row.timestamp}`} className="rounded-lg border border-[var(--border)] p-3 text-[11px]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{row.timestamp}</span>
+              <div key={`${row.txHash}-${row.timestamp}`} className="crypto-mobile-card text-[11px]">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0">{row.timestamp}</span>
                   <span className="font-semibold">{row.amount} {row.token}</span>
                 </div>
                 <button
                   type="button"
-                  className="mt-1 break-all text-left font-mono text-[10px] text-[var(--info)]"
+                  className="mt-1 max-w-full truncate text-left font-mono text-[10px] text-[var(--info)]"
+                  title={row.counterparty}
                   onClick={() => onInspectAddress(row.counterparty)}
                 >
                   {shortAddress(row.counterparty)} · {row.counterpartyEntity}
@@ -311,15 +312,16 @@ export default function CryptoWalletIntelPanel({
                 <div className="mt-1 text-[var(--text-secondary)]">
                   Fee {row.fee} {row.feeToken || "—"} · {row.amountInr != null ? formatInr(row.amountInr) : "INR Not Available / Pending"}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                  <span className="break-all">{row.txHash}</span>
+                <div className="holder-wallet-address-row">
+                  <span className="holder-wallet-address" title={row.txHash}>{shortAddress(row.txHash)}</span>
                   <button type="button" aria-label="Copy tx hash" onClick={() => onCopy(row.txHash)}>
                     <Copy className="h-3 w-3" />
                   </button>
                 </div>
                 <button
                   type="button"
-                  className="mt-1 font-mono text-[10px] text-[var(--info)]"
+                  className="holder-citation-pill mt-2"
+                  title={row.citationLabel}
                   onClick={() => onSelectCitation(row.citation)}
                 >
                   {row.citationLabel}

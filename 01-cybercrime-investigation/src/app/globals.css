@@ -1019,6 +1019,268 @@ tr.ncrp-case-highlight td {
   overflow-x: hidden;
 }
 
+.holder-explorer-head {
+  align-items: flex-start;
+}
+
+.holder-explorer-title {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.holder-explorer-title .k-section-eyebrow {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.holder-explorer-ta {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.holder-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.holder-mobile-toolbar {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem 0.55rem;
+}
+
+.holder-mobile-search-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.holder-mobile-search-row .ui-search {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.holder-filter-toggle {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.holder-filter-count {
+  display: inline-flex;
+  min-width: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  padding: 0 0.3rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.holder-filter-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-inset);
+  padding: 0.65rem;
+}
+
+.holder-filter-panel label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.holder-filter-panel .ui-input,
+.holder-filter-panel select.ui-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.holder-group {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.holder-group-toggle {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+}
+
+.holder-group-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.holder-group-chevron {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+
+.holder-group-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.holder-wallet-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.7rem 0.75rem;
+}
+
+.holder-wallet-card-top,
+.holder-wallet-card-bottom,
+.holder-wallet-address-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.holder-wallet-card-top {
+  align-items: flex-start;
+}
+
+.holder-wallet-card-top .k-badge {
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.holder-wallet-value {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.holder-wallet-value strong {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.holder-wallet-share {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.holder-wallet-address-row {
+  margin-top: 0.5rem;
+}
+
+.holder-wallet-address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+}
+
+.holder-wallet-card-bottom {
+  margin-top: 0.55rem;
+}
+
+.holder-citation-pill {
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-inset);
+  padding: 0.18rem 0.5rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  color: var(--info);
+}
+
+.crypto-mobile-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.7rem 0.75rem;
+}
+
+.crypto-mobile-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+@media (min-width: 768px) {
+  .holder-explorer-title {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.55rem;
+  }
+
+  .holder-mobile-toolbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .holder-desktop-filters,
+  .holder-desktop-table,
+  .crypto-desktop-table {
+    display: none;
+  }
+
+  .holder-export-desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .holder-export-mobile,
+  .holder-mobile-groups,
+  .crypto-mobile-list {
+    display: none;
+  }
+}
+
 .crypto-intel-root .k-panel,
 .crypto-intel-root .k-callout,
 .crypto-intel-root #wallet-flow-graph,
