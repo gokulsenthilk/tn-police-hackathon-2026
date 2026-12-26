@@ -7,7 +7,10 @@ import { ColumnMapping, EvidenceFile } from "@/lib/types";
 import { Button, SearchableSelect } from "@/components/ui";
 
 interface Props {
-  file: EvidenceFile;
+  file: Pick<
+    EvidenceFile,
+    "fileName" | "excelSheets" | "excelHeaders" | "excelPreview" | "columnMapping" | "sheetName"
+  >;
   disabled?: boolean;
   onChangeSheet: (sheetName: string) => void;
   onChangeMapping: (mapping: ColumnMapping) => void;

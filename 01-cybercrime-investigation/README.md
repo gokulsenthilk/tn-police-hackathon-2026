@@ -56,6 +56,8 @@ npm run start
     │       └── health/route.ts     # Offline loopback & optional local Ollama ping
     ├── components/
     │   ├── KavalInvestigatorApp.tsx# Shell, Login, Lock Screen (FR-1.4), Case Switcher, Citation Drawer
+    │   ├── CaseDashboardView.tsx   # Multi-case KPIs, case table/cards, Upload NCRP file
+    │   ├── NcrpUploadModal.tsx     # Dashboard NCRP picker, mapping, new/existing case load
     │   ├── EvidenceIntakeView.tsx  # Read-only intake, SHA-256 hashing, parse gate, OCR, Excel mapping
     │   ├── FinancialWorkbenchView.tsx # Layer trail, KPIs, account drill-down, bank/telecom tracker
     │   ├── ExcelMappingPanel.tsx   # Interactive NCRP column mapping before Confirm & Parse

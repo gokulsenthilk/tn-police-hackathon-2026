@@ -41,6 +41,7 @@ import {
   autoDetectMapping,
   base64ToBytes,
   bytesToBase64,
+  inferNcrpCaseFields,
   inspectWorkbook,
   isExcelFileName,
   parseMappedTrailRows,
@@ -81,7 +82,8 @@ import AnalyticsView from "./AnalyticsView";
 import CoWorkDocsView from "./CoWorkDocsView";
 import AuditGovernanceView from "./AuditGovernanceView";
 import FinancialWorkbenchView from "./FinancialWorkbenchView";
-import CaseDashboardView from "./CaseDashboardView";
+import CaseDashboardView, { NcrpDashboardLoadResult } from "./CaseDashboardView";
+import { NcrpLoadRequest } from "./NcrpUploadModal";
 import CryptoWorkbenchView from "./CryptoWorkbenchView";
 import TelecomWorkbenchView from "./TelecomWorkbenchView";
 import CourtReportView from "./CourtReportView";
@@ -155,6 +157,9 @@ export default function KavalInvestigatorApp() {
   const [inspectedCitation, setInspectedCitation] = useState<Citation | null>(null);
   const [inspectedFile, setInspectedFile] = useState<EvidenceFile | null>(null);
   const [showNewCaseModal, setShowNewCaseModal] = useState(false);
+  const [showNcrpUploadModal, setShowNcrpUploadModal] = useState(false);
+  const [highlightedCaseId, setHighlightedCaseId] = useState<string | null>(null);
+  const [ncrpLoadResult, setNcrpLoadResult] = useState<NcrpDashboardLoadResult | null>(null);
   const [newCaseForm, setNewCaseForm] = useState({
     crimeNumber: "",
     title: "",
@@ -327,6 +332,10 @@ export default function KavalInvestigatorApp() {
         setInspectedFile(null);
         return;
       }
+      if (showNcrpUploadModal) {
+        setShowNcrpUploadModal(false);
+        return;
+      }
       if (showNewCaseModal) {
         setShowNewCaseModal(false);
         return;
@@ -335,7 +344,7 @@ export default function KavalInvestigatorApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inspectedCitation, inspectedFile, showNewCaseModal, mobileNavOpen]);
+  }, [inspectedCitation, inspectedFile, showNewCaseModal, showNcrpUploadModal, mobileNavOpen]);
 
   const crossCaseMatches = useMemo(
     () => findCrossCaseLinks(cases, activeCase.id),
@@ -351,7 +360,9 @@ export default function KavalInvestigatorApp() {
   }, [activeCase, crossCaseMatches, stepApprovals]);
 
   const mappingFile =
-    activeCase.files.find((f) => f.id === excelFocusFileId && f.excelSheets?.length) ||
+    activeCase.files.find(
+      (f) => f.id === excelFocusFileId && f.status === "READY" && f.excelSheets?.length
+    ) ||
     activeCase.files.find((f) => f.status === "READY" && f.excelSheets?.length) ||
     null;
 
@@ -713,6 +724,7 @@ export default function KavalInvestigatorApp() {
               headers: view.headers,
               rows: view.allRows,
               mapping: f.columnMapping,
+              headerRowNumber: view.headerRowNumber,
             });
             res = {
               ...res,
@@ -1137,6 +1149,158 @@ export default function KavalInvestigatorApp() {
       sourceRef: created.assignedFolder,
       details: `Created case ${created.crimeNumber} linked manually to ${created.assignedFolder} (FR-2.1, FR-2.2).`,
     });
+  };
+
+  const handleLoadNcrpToDashboard = async (request: NcrpLoadRequest) => {
+    if (!user || user.role !== "IO") return;
+    const { draft } = request;
+    const now = formatIstTimestamp(new Date());
+    const fileId = `f-ncrp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const created = request.mode === "new";
+    const targetCase =
+      request.mode === "existing"
+        ? cases.find((c) => c.id === request.existingCaseId)
+        : null;
+    if (request.mode === "existing" && !targetCase) return;
+
+    const caseId = created ? `case-${Date.now()}` : targetCase!.id;
+    const folder = created
+      ? `D:\\CyberCrime\\Cases\\NCRP_${(request.ncrpId || caseId).replace(/[^\w.-]+/g, "_")}\\Evidence`
+      : targetCase!.assignedFolder;
+
+    let parsedRows;
+    let rejected;
+    let warnings;
+    if (draft.kind === "excel" && draft.workbookBase64) {
+      const view = inspectWorkbook(base64ToBytes(draft.workbookBase64), draft.selectedSheet);
+      const mapped = parseMappedTrailRows({
+        caseId,
+        fileId,
+        fileName: draft.fileName,
+        sheetName: view.selectedSheet,
+        headers: view.headers,
+        rows: view.allRows,
+        mapping: draft.mapping,
+        headerRowNumber: view.headerRowNumber,
+      });
+      parsedRows = mapped.rows;
+      rejected = mapped.rejected;
+      warnings = mapped.warnings;
+    } else {
+      const mapped = parseNcrpCsvContent({
+        caseId,
+        fileId,
+        fileName: draft.fileName,
+        rawContent: draft.rawContent,
+        mapping: draft.mapping,
+        sheetName: draft.selectedSheet,
+      });
+      parsedRows = mapped.rows;
+      rejected = mapped.rejected;
+      warnings = mapped.warnings;
+    }
+
+    const inferred = inferNcrpCaseFields(parsedRows);
+    const evidenceFile: EvidenceFile = {
+      id: fileId,
+      caseId,
+      fileName: draft.fileName,
+      extension: draft.fileName.split(".").pop()?.toLowerCase() || "xlsx",
+      sizeBytes: draft.sizeBytes,
+      sha256: draft.sha256,
+      detectedType: "NCRP_TRAIL",
+      assignedType: "NCRP_TRAIL",
+      status: "PARSED",
+      ingestedAt: now,
+      readOnlyPath: `${folder}\\${draft.fileName}`,
+      rawContent: draft.rawContent,
+      rowsRead: parsedRows.length,
+      rowsRejected: rejected,
+      warnings,
+      sheetName: draft.selectedSheet,
+      excelSheets: draft.sheets,
+      excelHeaders: draft.headers,
+      excelPreview: draft.previewRows,
+      columnMapping: draft.mapping,
+      workbookBase64: draft.workbookBase64,
+    };
+
+    if (created) {
+      const newCase: InvestigationCase = {
+        id: caseId,
+        crimeNumber: request.crimeNumber || inferred.crimeNo || `Cr. No. ${Math.floor(300 + Math.random() * 600)}/2026`,
+        ncrpId: request.ncrpId || inferred.acknowledgementNo || "Not Available / Pending",
+        investigator: user.displayName,
+        title: request.title || inferred.title,
+        titleTa: "NCRP / CFCFRMS பணப் பாதை வழக்கு",
+        incidentDate: inferred.incidentDate || new Date().toISOString().slice(0, 10),
+        station: user.station,
+        district: user.district,
+        status: "ACTIVE",
+        totalLossInr: request.reportedFraudInr || inferred.reportedFraudInr,
+        complainantName: inferred.complainantName || "Not Available / Pending",
+        description: `Case created from uploaded NCRP / CFCFRMS file ${draft.fileName}. SHA-256 ${draft.sha256}. ${parsedRows.length} trail row(s) parsed, ${rejected.length} rejected.`,
+        assignedFolder: folder,
+        outputFolder: `${folder.replace(/\\Evidence$/i, "")}\\_KavalOutput`,
+        lastActivity: now,
+        files: [evidenceFile],
+        parsed: { cdr: [], ipdr: [], caf: [], bank: [], notes: [], ncrp: parsedRows, crypto: [] },
+      };
+      setCases((prev) => [newCase, ...prev]);
+      appendAudit({
+        action: "CASE_CREATE",
+        caseId,
+        sourceRef: draft.fileName,
+        details: `Created case ${newCase.crimeNumber} from NCRP upload ${draft.fileName} (SHA-256: ${draft.sha256.slice(0, 16)}…).`,
+      });
+    } else {
+      setCases((prev) =>
+        prev.map((c) => {
+          if (c.id !== caseId) return c;
+          return {
+            ...c,
+            crimeNumber: request.crimeNumber || c.crimeNumber,
+            ncrpId: request.ncrpId || c.ncrpId,
+            title: request.title || c.title,
+            totalLossInr: request.reportedFraudInr || c.totalLossInr,
+            lastActivity: now,
+            files: [...c.files, evidenceFile],
+            parsed: {
+              ...c.parsed,
+              ncrp: [...(c.parsed.ncrp || []), ...parsedRows],
+            },
+          };
+        })
+      );
+    }
+
+    appendAudit({
+      action: "FOLDER_SCAN",
+      caseId,
+      sourceRef: draft.fileName,
+      details: `Dashboard NCRP upload hashed ${draft.fileName} (SHA-256: ${draft.sha256.slice(0, 16)}…).`,
+    });
+    appendAudit({
+      action: "FILE_PARSE",
+      caseId,
+      sourceRef: draft.fileName,
+      details: `Loaded ${draft.fileName} into dashboard case: ${parsedRows.length} rows read, ${rejected.length} rejected.`,
+    });
+
+    setActiveCaseId(caseId);
+    setHighlightedCaseId(caseId);
+    setExcelFocusFileId(null);
+    setNcrpLoadResult({
+      caseId,
+      crimeNumber: request.crimeNumber || inferred.crimeNo || targetCase?.crimeNumber || "",
+      title: request.title || inferred.title,
+      fileName: draft.fileName,
+      rowsRead: parsedRows.length,
+      rowsRejected: rejected.length,
+      created,
+    });
+    setShowNcrpUploadModal(false);
+    setActiveTab("DASHBOARD");
   };
 
   // ==================== LOGIN SCREEN (FR-1.1) ====================
@@ -1742,6 +1906,14 @@ export default function KavalInvestigatorApp() {
               <CaseDashboardView
                 cases={cases}
                 requests={bankRequests}
+                role={user.role}
+                highlightedCaseId={highlightedCaseId}
+                loadResult={ncrpLoadResult}
+                uploadOpen={showNcrpUploadModal}
+                onOpenUpload={() => setShowNcrpUploadModal(true)}
+                onCloseUpload={() => setShowNcrpUploadModal(false)}
+                onLoadNcrp={handleLoadNcrpToDashboard}
+                onDismissLoadResult={() => setNcrpLoadResult(null)}
                 onOpenCase={(caseId) => {
                   setActiveCaseId(caseId);
                   setActiveTab("CHAT");
