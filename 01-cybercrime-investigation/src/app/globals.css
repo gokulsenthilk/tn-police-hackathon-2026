@@ -1013,6 +1013,50 @@ tr.ncrp-case-highlight td {
   }
 }
 
+.crypto-intel-root {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.crypto-intel-root .k-panel,
+.crypto-intel-root .k-callout,
+.crypto-intel-root #wallet-flow-graph,
+.crypto-intel-root #wallet-intel-anchor {
+  scroll-margin-top: 9rem;
+}
+
+.crypto-hop-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.crypto-hop-arrow {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .crypto-hop-grid {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    overflow-x: auto;
+  }
+
+  .crypto-hop-grid > .min-w-0 {
+    width: 14rem;
+    flex: 0 0 14rem;
+  }
+
+  .crypto-hop-arrow {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 0.15rem;
+  }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: #ffffff !important; color: #000000 !important; }

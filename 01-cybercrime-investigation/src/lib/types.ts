@@ -226,9 +226,24 @@ export interface BankRow {
 export type CryptoNetwork = "TRON_TRC20" | "ETH_ERC20" | "BTC" | "OTHER";
 export type WalletRole =
   | "ORIGIN"
+  | "MULE"
   | "INTERMEDIATE_HOP"
   | "EXCHANGE_DEPOSIT"
   | "UNKNOWN";
+
+export type WalletAlertKind = "THRESHOLD" | "OUTBOUND";
+
+export interface WalletWatchAlert {
+  id: string;
+  caseId: string;
+  address: string;
+  kind: WalletAlertKind;
+  thresholdAmount: number | null;
+  note: string;
+  createdAt: string;
+  createdBy: string;
+  active: boolean;
+}
 
 export interface CryptoTxRow {
   caseId: string;
@@ -402,7 +417,13 @@ export interface AuditLogEntry {
     | "ANONYMIZED_EXPORT"
     | "RBAC_DENIED"
     | "EXCEL_MAP"
-    | "BANK_REQUEST";
+    | "BANK_REQUEST"
+    | "WALLET_INSPECT"
+    | "WALLET_ENTITY_EDIT"
+    | "WALLET_ALERT"
+    | "WALLET_TRACE"
+    | "WALLET_VISUALIZE"
+    | "WALLET_EXPORT";
   caseId?: string;
   sourceRef?: string;
   modelVersion?: string;

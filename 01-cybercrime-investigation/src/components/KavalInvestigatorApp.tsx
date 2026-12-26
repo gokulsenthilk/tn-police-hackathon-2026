@@ -75,6 +75,8 @@ import {
   InvestigativeStep,
   OllamaConfig,
   UserRole,
+  WalletAlertKind,
+  WalletWatchAlert,
 } from "@/lib/types";
 import EvidenceIntakeView from "./EvidenceIntakeView";
 import InvestigationChatView from "./InvestigationChatView";
@@ -131,6 +133,7 @@ export default function KavalInvestigatorApp() {
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
+  const viewShellRef = useRef<HTMLDivElement>(null);
 
   // Per-case isolated Chat History (FR-2.4, FR-11.1, FR-11.3)
   const [chatByCase, setChatByCase] = useState<Record<string, ChatMessage[]>>({});
@@ -143,6 +146,8 @@ export default function KavalInvestigatorApp() {
   const [legalUnlockedByCase, setLegalUnlockedByCase] = useState<Record<string, boolean>>({});
   const [memoryNotes, setMemoryNotes] = useState<CaseMemoryNote[]>(INITIAL_MEMORY_NOTES);
   const [bankRequests, setBankRequests] = useState<BankInfoRequest[]>(INITIAL_BANK_REQUESTS);
+  const [walletLabelsByCase, setWalletLabelsByCase] = useState<Record<string, Record<string, string>>>({});
+  const [walletAlerts, setWalletAlerts] = useState<WalletWatchAlert[]>([]);
   const [excelFocusFileId, setExcelFocusFileId] = useState<string | null>(null);
   const [generatedDocs, setGeneratedDocs] = useState<GeneratedDocument[]>([]);
   const [templates, setTemplates] = useState<DocTemplate[]>(DEFAULT_TEMPLATES);
@@ -321,6 +326,10 @@ export default function KavalInvestigatorApp() {
     () => cases.find((c) => c.id === activeCaseId) || cases[0],
     [cases, activeCaseId]
   );
+
+  useEffect(() => {
+    viewShellRef.current?.scrollTo({ top: 0 });
+  }, [activeTab, activeCaseId]);
 
   const sidebarCollapsed = navCollapsed && isDesktopNav;
 
@@ -1898,6 +1907,7 @@ export default function KavalInvestigatorApp() {
 
           {/* Active View */}
           <div
+            ref={viewShellRef}
             className={`view-enter view-shell min-h-0 flex-1 ${
               activeTab === "CHAT" ? "view-shell-chat overflow-hidden p-4" : "view-shell-scroll overflow-y-auto p-5"
             }`}
@@ -1918,6 +1928,16 @@ export default function KavalInvestigatorApp() {
                   setActiveCaseId(caseId);
                   setActiveTab("CHAT");
                   setMobileNavOpen(false);
+                }}
+                onOpenWalletIntel={(caseId) => {
+                  setActiveCaseId(caseId);
+                  setActiveTab("CRYPTO");
+                  setMobileNavOpen(false);
+                  appendAudit({
+                    action: "CASE_ACCESS",
+                    caseId,
+                    details: `Opened case ${caseId} on Crypto / Wallet Intel from the Case Dashboard.`,
+                  });
                 }}
               />
             )}
@@ -1986,10 +2006,59 @@ export default function KavalInvestigatorApp() {
               <CryptoWorkbenchView
                 activeCase={activeCase}
                 role={user.role}
+                entityLabels={walletLabelsByCase[activeCase.id] || {}}
+                alerts={walletAlerts}
                 onUploadFile={handleUploadFile}
                 onSelectCitation={(cit) => {
                   setInspectedFile(null);
                   setInspectedCitation(cit);
+                }}
+                onEditEntity={(address, label) => {
+                  if (user.role !== "IO") return;
+                  setWalletLabelsByCase((prev) => ({
+                    ...prev,
+                    [activeCase.id]: {
+                      ...(prev[activeCase.id] || {}),
+                      [address]: label,
+                    },
+                  }));
+                  appendAudit({
+                    action: "WALLET_ENTITY_EDIT",
+                    caseId: activeCase.id,
+                    sourceRef: address,
+                    details: `Assigned investigator entity label "${label}" to wallet ${address}. Evidence attribution unchanged.`,
+                  });
+                }}
+                onCreateAlert={(params) => {
+                  if (user.role !== "IO") return;
+                  const alert: WalletWatchAlert = {
+                    id: `walert-${Date.now()}`,
+                    caseId: activeCase.id,
+                    address: params.address,
+                    kind: params.kind as WalletAlertKind,
+                    thresholdAmount: params.thresholdAmount,
+                    note: params.note,
+                    createdAt: formatIstTimestamp(new Date()),
+                    createdBy: user.displayName,
+                    active: true,
+                  };
+                  setWalletAlerts((prev) => [alert, ...prev]);
+                  appendAudit({
+                    action: "WALLET_ALERT",
+                    caseId: activeCase.id,
+                    sourceRef: params.address,
+                    details: `Created local ${params.kind} watchlist alert for ${params.address}${
+                      params.thresholdAmount != null ? ` (threshold ${params.thresholdAmount})` : ""
+                    }.`,
+                  });
+                }}
+                onWalletAction={(action, details, sourceRef) => {
+                  appendAudit({
+                    action,
+                    caseId: activeCase.id,
+                    sourceRef,
+                    details,
+                  });
                 }}
               />
             )}

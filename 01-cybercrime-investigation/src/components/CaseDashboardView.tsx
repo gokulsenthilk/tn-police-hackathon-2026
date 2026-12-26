@@ -30,6 +30,7 @@ interface Props {
   onCloseUpload: () => void;
   onLoadNcrp: (request: NcrpLoadRequest) => Promise<void> | void;
   onOpenCase: (caseId: string) => void;
+  onOpenWalletIntel: (caseId: string) => void;
   onDismissLoadResult?: () => void;
 }
 
@@ -44,6 +45,7 @@ export default function CaseDashboardView({
   onCloseUpload,
   onLoadNcrp,
   onOpenCase,
+  onOpenWalletIntel,
   onDismissLoadResult,
 }: Props) {
   const [query, setQuery] = useState("");
@@ -195,9 +197,18 @@ export default function CaseDashboardView({
                     data-testid={highlightedCaseId === r.caseId ? "highlighted-case-row" : undefined}
                   >
                     <td>
-                      <Button size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
-                        Open Case
-                      </Button>
+                      <div className="flex flex-col items-start gap-1">
+                        <Button size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
+                          Open Case
+                        </Button>
+                        <button
+                          type="button"
+                          className="text-[11px] font-semibold text-[var(--info)]"
+                          onClick={() => onOpenWalletIntel(r.caseId)}
+                        >
+                          Wallet Intel
+                        </button>
+                      </div>
                     </td>
                     <td>
                       <div className="font-semibold">{r.crimeNumber}</div>
@@ -213,7 +224,16 @@ export default function CaseDashboardView({
                     <td>{r.linkedAccounts}</td>
                     <td>{r.financialTxCount}</td>
                     <td>{r.atmWithdrawals}</td>
-                    <td>{r.cryptoWallets}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-2 py-1 font-semibold text-[var(--info)]"
+                        onClick={() => onOpenWalletIntel(r.caseId)}
+                        title="Open Crypto / Wallet Intel"
+                      >
+                        {r.cryptoWallets}
+                      </button>
+                    </td>
                     <td>{r.pendingRequests}</td>
                   </tr>
                 ))}
@@ -244,9 +264,14 @@ export default function CaseDashboardView({
               <span>Crypto wallets {r.cryptoWallets}</span>
               <span>Pending {r.pendingRequests}</span>
             </div>
-            <Button className="mt-3" size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
-              Open Case
-            </Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
+                Open Case
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => onOpenWalletIntel(r.caseId)}>
+                Wallet Intel · {r.cryptoWallets}
+              </Button>
+            </div>
           </div>
         ))}
       </div>

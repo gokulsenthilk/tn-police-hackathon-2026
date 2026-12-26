@@ -4,4 +4,5 @@ node_modules/
 *.zip
 tsconfig.tsbuildinfo
 next-env.d.ts
+01-cybercrime-investigation/src/app/_api_static_export_parked/
 .DS_Store
