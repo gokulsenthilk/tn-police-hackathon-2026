@@ -7,7 +7,6 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
-  Clock,
   FileSearch,
   FolderOpen,
   GitBranch,
@@ -17,7 +16,6 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
-  Monitor,
   PhoneCall,
   Plus,
   Shield,
@@ -129,7 +127,6 @@ export default function KavalInvestigatorApp() {
   const [cases, setCases] = useState<InvestigationCase[]>(() => createInitialCases());
   const [activeCaseId, setActiveCaseId] = useState<string>("case-142");
   const [activeTab, setActiveTab] = useState<NavTab>("DASHBOARD");
-  const [istClock, setIstClock] = useState<string>("");
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
@@ -176,14 +173,6 @@ export default function KavalInvestigatorApp() {
     assignedFolder: "D:\\CyberCrime\\Cases\\NewCase_2026\\Evidence",
     description: "",
   });
-
-  // Live IST Clock
-  useEffect(() => {
-    const tick = () => setIstClock(formatIstTimestamp(new Date()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     try {
@@ -1336,109 +1325,87 @@ export default function KavalInvestigatorApp() {
   // ==================== LOGIN SCREEN (FR-1.1) ====================
   if (!user) {
     return (
-      <div className="flex min-h-screen flex-col bg-[var(--bg)]">
-        <div className="demo-bar">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="topbar-badge">
-              <span className="live-dot" />
-              OFFLINE DEMO
-            </span>
-            <span className="hidden text-[11px] font-medium text-[var(--topbar-fg)] sm:inline">
-              Synthetic Case Data
-            </span>
-            <span className="topbar-sep hidden sm:inline-block" />
-            <span className="hidden items-center gap-1.5 text-[11px] text-[var(--topbar-muted)] md:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--topbar-ok)]" />
-              AI Output is Decision Support Only
-            </span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <span className="topbar-pill hidden font-mono text-[10px] text-[var(--topbar-muted)] sm:inline-flex">
-              <Monitor className="h-3 w-3 text-[var(--topbar-fg)]" />
-              127.0.0.1:3001
-            </span>
-            <ThemeToggle />
-          </div>
+      <div className="relative flex min-h-[100dvh] items-center justify-center bg-[var(--bg)] p-4 sm:p-6 md:p-8">
+        <div className="absolute right-3 top-3 sm:right-4 sm:top-4 md:right-6 md:top-6">
+          <ThemeToggle />
         </div>
-        <div className="login-shell flex flex-1 items-center justify-center p-6">
-          <div className="k-panel w-full max-w-[440px] overflow-hidden shadow-[var(--shadow-lg)]">
-            <div className="login-card-head border-b border-[var(--border)] bg-[var(--surface-inset)] px-7 py-6">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <Shield className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                    Tamil Nadu Police · Cyber Crime Wing
-                  </div>
-                  <h1 className="mt-0.5 text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                    Kaval AI Investigator
-                  </h1>
-                </div>
+        <div className="k-panel login-card w-full max-w-md overflow-hidden rounded-2xl shadow-2xl">
+          <div className="login-card-head border-b border-[var(--border)] bg-[var(--surface-inset)] px-5 py-5 sm:px-6 sm:py-6">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Shield className="h-5 w-5" />
               </div>
-              <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Offline investigation workstation for digital evidence analysis, link correlation, and case drafting. Sign in with your officer credentials.
-              </p>
+              <div>
+                <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
+                  Tamil Nadu Police · Cyber Crime Wing
+                </div>
+                <h1 className="mt-0.5 text-lg font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                  Kaval AI Investigator
+                </h1>
+              </div>
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Offline investigation workstation for digital evidence analysis, link correlation, and case drafting. Sign in with your officer credentials.
+            </p>
+          </div>
 
-            <div className="login-card-body p-7">
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Username</label>
-                  <Input
-                    type="text"
-                    value={loginUsername}
-                    onChange={(e) => setLoginUsername(e.target.value)}
-                    className="mt-1.5"
-                  />
+          <div className="login-card-body px-5 py-5 sm:px-6 sm:py-6">
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Username</label>
+                <Input
+                  type="text"
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
+                  className="mt-1.5"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Password</label>
+                <Input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="mt-1.5"
+                />
+              </div>
+              {loginError && (
+                <div className="k-callout k-callout-crit">
+                  <span>{loginError}</span>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[var(--text-secondary)]">Password</label>
-                  <Input
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="mt-1.5"
-                  />
-                </div>
-                {loginError && (
-                  <div className="k-callout k-callout-crit">
-                    <span>{loginError}</span>
-                  </div>
-                )}
-                <Button type="submit" variant="primary" size="lg" fullWidth>
-                  Sign In to Workstation
-                </Button>
-              </form>
+              )}
+              <Button type="submit" variant="primary" size="lg" fullWidth>
+                Sign In to Workstation
+              </Button>
+            </form>
 
-              <div className="mt-6 border-t border-[var(--border)] pt-5">
-                <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                  Demo Credentials
-                </div>
-                <div className="mt-2.5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginUsername("io.karthik");
-                      setLoginPassword("tnpolice@2026");
-                    }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
-                  >
-                    <div className="text-[11px] font-semibold text-[var(--text-primary)]">Investigating Officer</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-[var(--accent)]">io.karthik</div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginUsername("admin.meena");
-                      setLoginPassword("admin@2026");
-                    }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
-                  >
-                    <div className="text-[11px] font-semibold text-[var(--text-primary)]">System Admin</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">admin.meena</div>
-                  </button>
-                </div>
+            <div className="mt-6 border-t border-[var(--border)] pt-5">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                Demo Credentials
+              </div>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginUsername("io.karthik");
+                    setLoginPassword("tnpolice@2026");
+                  }}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                >
+                  <div className="text-[11px] font-semibold text-[var(--text-primary)]">Investigating Officer</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-[var(--accent)]">io.karthik</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginUsername("admin.meena");
+                    setLoginPassword("admin@2026");
+                  }}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                >
+                  <div className="text-[11px] font-semibold text-[var(--text-primary)]">System Admin</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">admin.meena</div>
+                </button>
               </div>
             </div>
           </div>
@@ -1452,7 +1419,7 @@ export default function KavalInvestigatorApp() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] p-4 sm:p-6">
         <div className="absolute right-3 top-3 sm:right-4 sm:top-4"><ThemeToggle /></div>
-        <div className="k-panel w-full max-w-sm p-5 text-center shadow-[var(--shadow-lg)] sm:p-7">
+        <div className="k-panel lock-card w-full max-w-sm p-5 text-center shadow-[var(--shadow-lg)] sm:p-7">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]">
             <Lock className="h-5 w-5" />
           </div>
@@ -1501,37 +1468,6 @@ export default function KavalInvestigatorApp() {
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--bg)] text-[var(--text-primary)]">
       {/* ==================== FIXED TOP NAVIGATION SHELL ==================== */}
       <div className="sticky top-0 z-30">
-        {/* System Utility Bar */}
-        <div className="demo-bar">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="topbar-badge">
-              <span className="live-dot" />
-              OFFLINE DEMO
-            </span>
-            <span className="hidden text-[11px] font-medium text-[var(--topbar-fg)] sm:inline">
-              Synthetic Case Data
-            </span>
-            <span className="topbar-sep hidden md:inline-block" />
-            <span className="hidden items-center gap-1.5 text-[11px] text-[var(--topbar-muted)] md:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--topbar-ok)]" />
-              AI Output is Decision Support Only
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5 font-mono text-[11px]">
-            <div className="topbar-pill" title="Air-gapped local workstation">
-              <Monitor className="h-3 w-3 text-[var(--topbar-muted)]" />
-              <span className="font-semibold text-[var(--topbar-fg)]">TN-CCPS-WS-01</span>
-              <span className="hidden text-[10px] text-[var(--topbar-muted)] sm:inline">127.0.0.1</span>
-            </div>
-            <span className="topbar-sep hidden sm:inline-block" />
-            <div className="flex items-center gap-1.5 tabular-nums text-[var(--topbar-clock)]">
-              <Clock className="h-3 w-3 shrink-0 opacity-80" />
-              <span className="topbar-clock-full font-medium">{istClock || "—"}</span>
-            </div>
-          </div>
-        </div>
-
         {/* Fixed Primary Top Navbar with Brand + Workspace Tabs + Session Controls */}
         <div className="k-topnav">
           {/* Left: Mobile Drawer Button + Brand */}
@@ -1640,7 +1576,7 @@ export default function KavalInvestigatorApp() {
         <aside
           className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${
             mobileNavOpen ? "mobile-open" : ""
-          } lg:sticky lg:top-[var(--topnav-total-h)] lg:h-[calc(100vh-var(--topnav-total-h))]`}
+          } lg:sticky lg:top-[var(--topnav-h)] lg:h-[calc(100dvh-var(--topnav-h))]`}
         >
           {/* Left Navbar Header: Cases */}
           <div className="sidebar-head flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-3">
@@ -1658,7 +1594,10 @@ export default function KavalInvestigatorApp() {
               {user.role === "IO" && !sidebarCollapsed && (
                 <button
                   type="button"
-                  onClick={() => setShowNewCaseModal(true)}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowNewCaseModal(true);
+                  }}
                   className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--accent)] transition hover:opacity-85"
                 >
                   <Plus className="h-3 w-3" /> New
@@ -1713,7 +1652,10 @@ export default function KavalInvestigatorApp() {
                 <button
                   type="button"
                   data-tip="New Case"
-                  onClick={() => setShowNewCaseModal(true)}
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowNewCaseModal(true);
+                  }}
                   className="nav-item mt-1 !h-9 !w-9 !justify-center border border-dashed border-[var(--border-strong)] !p-0 text-[var(--accent)]"
                   aria-label="Create new case"
                 >
@@ -2269,15 +2211,19 @@ export default function KavalInvestigatorApp() {
       {/* ==================== NEW CASE MODAL ==================== */}
       {showNewCaseModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay)] p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4 sm:p-6 md:p-8"
           onClick={() => setShowNewCaseModal(false)}
         >
           <div
-            className="k-panel max-h-[92vh] w-full max-w-lg overflow-y-auto shadow-[var(--shadow-lg)] sm:max-h-[90vh]"
+            className="k-panel k-modal-dialog k-modal-dialog-md flex max-h-[calc(100dvh-2rem)] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-2xl shadow-2xl sm:max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)]"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-case-title"
+            data-testid="new-case-modal"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="k-panel-head">
-              <h3 className="text-sm font-bold text-[var(--text-primary)]">
+            <div className="k-panel-head shrink-0">
+              <h3 id="new-case-title" className="text-sm font-bold text-[var(--text-primary)]">
                 Create New Cybercrime Case
               </h3>
               <button
@@ -2289,7 +2235,8 @@ export default function KavalInvestigatorApp() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <form onSubmit={handleCreateCase} className="grid gap-3 p-5 text-xs sm:grid-cols-2">
+            <form onSubmit={handleCreateCase} className="flex min-h-0 flex-1 flex-col">
+              <div className="grid min-h-0 flex-1 gap-3 overflow-x-hidden overflow-y-auto px-5 py-4 text-xs sm:grid-cols-2 sm:px-6 sm:py-5">
               <div>
                 <label className="text-[var(--text-secondary)]">Crime Number</label>
                 <Input
@@ -2367,16 +2314,17 @@ export default function KavalInvestigatorApp() {
                   className="mt-1 font-mono text-[11px]"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="text-[var(--text-secondary)]">Description</label>
-                <Textarea
-                  rows={2}
-                  value={newCaseForm.description}
-                  onChange={(e) => setNewCaseForm({ ...newCaseForm, description: e.target.value })}
-                  className="mt-1"
-                />
+                <div className="sm:col-span-2">
+                  <label className="text-[var(--text-secondary)]">Description</label>
+                  <Textarea
+                    rows={2}
+                    value={newCaseForm.description}
+                    onChange={(e) => setNewCaseForm({ ...newCaseForm, description: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
               </div>
-              <div className="flex justify-end gap-2 sm:col-span-2">
+              <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border)] px-5 py-4 sm:px-6 sm:py-5">
                 <Button type="button" variant="ghost" onClick={() => setShowNewCaseModal(false)}>
                   Cancel
                 </Button>

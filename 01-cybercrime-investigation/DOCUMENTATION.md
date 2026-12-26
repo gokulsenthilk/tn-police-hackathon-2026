@@ -92,7 +92,7 @@ Three synthetic Tamil Nadu cybercrime cases are pre-loaded with intentional cros
 ## 5. 3-Minute Hackathon Judge Demo Script
 
 1. **0:00 – 0:30 · Authentication, Offline Posture & Cross-Case Alert**
-   - Sign in as `io.karthik` (`tnpolice@2026`). Point out the sticky `OFFLINE DEMO` banner, live IST clock, and the gold **Cross-Case Intelligence (FR-2.4)** banner linking Chennai `Cr. No. 142/2026` with Coimbatore `Cr. No. 189/2026`.
+   - Sign in as `io.karthik` (`tnpolice@2026`). Point out the gold **Cross-Case Intelligence (FR-2.4)** banner linking Chennai `Cr. No. 142/2026` with Coimbatore `Cr. No. 189/2026`.
 2. **0:30 – 1:15 · Bilingual Grounded Chat & Clickable Citations**
    - Click the **Tamil** prompt chip (`இந்த வழக்கில் முக்கிய சந்தேக நபர்கள் மற்றும் வங்கி பரிமாற்றங்களைக் காட்டு`). Show the Tamil response with inline `[File: ..., Row ...]` citations.
    - Click any citation badge to open the **Evidence Inspector Drawer** showing the exact highlighted raw CSV line and full SHA-256 hash.
