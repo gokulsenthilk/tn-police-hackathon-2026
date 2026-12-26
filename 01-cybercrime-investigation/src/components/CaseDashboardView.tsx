@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Briefcase, CheckCircle2, Download, Search, Upload } from "lucide-react";
 import { buildCaseDashboard } from "@/lib/caseDashboard";
 import { formatInr } from "@/lib/crypto";
@@ -57,6 +57,12 @@ export default function CaseDashboardView({
           .toLowerCase()
           .includes(q)
   );
+
+  useEffect(() => {
+    if (!loadResult) return;
+    const shell = document.querySelector(".view-shell-scroll");
+    if (shell) shell.scrollTo({ top: 0, behavior: "smooth" });
+  }, [loadResult]);
 
   return (
     <div className="min-w-0 space-y-4">

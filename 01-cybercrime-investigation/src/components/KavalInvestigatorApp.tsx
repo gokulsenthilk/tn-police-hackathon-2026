@@ -360,7 +360,9 @@ export default function KavalInvestigatorApp() {
   }, [activeCase, crossCaseMatches, stepApprovals]);
 
   const mappingFile =
-    activeCase.files.find((f) => f.id === excelFocusFileId && f.excelSheets?.length) ||
+    activeCase.files.find(
+      (f) => f.id === excelFocusFileId && f.status === "READY" && f.excelSheets?.length
+    ) ||
     activeCase.files.find((f) => f.status === "READY" && f.excelSheets?.length) ||
     null;
 
@@ -1287,7 +1289,7 @@ export default function KavalInvestigatorApp() {
 
     setActiveCaseId(caseId);
     setHighlightedCaseId(caseId);
-    setExcelFocusFileId(fileId);
+    setExcelFocusFileId(null);
     setNcrpLoadResult({
       caseId,
       crimeNumber: request.crimeNumber || inferred.crimeNo || targetCase?.crimeNumber || "",
