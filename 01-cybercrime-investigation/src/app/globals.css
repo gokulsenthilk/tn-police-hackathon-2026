@@ -695,6 +695,15 @@ button:disabled {
   -webkit-overflow-scrolling: touch;
 }
 
+.ncrp-case-highlight {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+tr.ncrp-case-highlight td {
+  background: var(--accent-soft);
+}
+
 .seg-scroll {
   max-width: 100%;
   overflow-x: auto;

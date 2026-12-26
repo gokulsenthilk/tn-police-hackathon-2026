@@ -136,6 +136,7 @@ export interface ExcelWorkbookView {
   previewRows: string[][];
   mapping: ColumnMapping;
   allRows: string[][];
+  headerRowNumber: number;
 }
 
 function normalizeHeader(value: string): string {
@@ -267,6 +268,7 @@ export function inspectWorkbook(
     previewRows: dataRows.slice(0, 8),
     mapping: autoDetectMapping(headers),
     allRows: dataRows,
+    headerRowNumber: headerIdx + 1,
   };
 }
 
@@ -404,15 +406,8 @@ export function parseMappedTrailRows(params: {
   return { rows: parsed, rejected, warnings };
 }
 
-export function parseNcrpCsvContent(params: {
-  caseId: string;
-  fileId: string;
-  fileName: string;
-  rawContent: string;
-  mapping?: ColumnMapping;
-  sheetName?: string;
-}): { rows: NcrpTrailRow[]; rejected: RejectedRow[]; warnings: string[]; headers: string[] } {
-  const lines = params.rawContent
+export function parseCsvMatrix(rawContent: string): string[][] {
+  const lines = rawContent
     .replace(/\r\n/g, "\n")
     .split("\n")
     .map((l) => l.trimEnd())
@@ -440,22 +435,95 @@ export function parseNcrpCsvContent(params: {
     result.push(current.trim());
     return result;
   };
+  return lines.map(parseCsvLine);
+}
 
-  const matrix = lines.map(parseCsvLine);
-  const headerIdx = findHeaderRow(matrix);
+export function inspectCsvTrail(rawContent: string): ExcelWorkbookView & { headerRowNumber: number } {
+  const matrix = parseCsvMatrix(rawContent);
+  const headerIdx = matrix.length ? findHeaderRow(matrix) : 0;
   const headers = (matrix[headerIdx] || []).map((h, i) => h || `Column ${i + 1}`);
-  const mapping = params.mapping || autoDetectMapping(headers);
+  const dataRows = matrix.slice(headerIdx + 1);
+  return {
+    sheets: ["CSV"],
+    selectedSheet: "CSV",
+    headers,
+    previewRows: dataRows.slice(0, 8),
+    mapping: autoDetectMapping(headers),
+    allRows: dataRows,
+    headerRowNumber: headerIdx + 1,
+  };
+}
+
+export function parseNcrpCsvContent(params: {
+  caseId: string;
+  fileId: string;
+  fileName: string;
+  rawContent: string;
+  mapping?: ColumnMapping;
+  sheetName?: string;
+}): { rows: NcrpTrailRow[]; rejected: RejectedRow[]; warnings: string[]; headers: string[] } {
+  const view = inspectCsvTrail(params.rawContent);
+  const mapping = params.mapping || view.mapping;
   const parsed = parseMappedTrailRows({
     caseId: params.caseId,
     fileId: params.fileId,
     fileName: params.fileName,
     sheetName: params.sheetName || "CSV",
-    headers,
-    rows: matrix.slice(headerIdx + 1),
+    headers: view.headers,
+    rows: view.allRows,
     mapping,
-    headerRowNumber: headerIdx + 1,
+    headerRowNumber: view.headerRowNumber,
   });
-  return { ...parsed, headers };
+  return { ...parsed, headers: view.headers };
+}
+
+export function isNcrpUploadFileName(fileName: string): boolean {
+  const lower = fileName.toLowerCase();
+  return isExcelFileName(fileName) || lower.endsWith(".csv");
+}
+
+export interface InferredNcrpCaseFields {
+  acknowledgementNo: string;
+  crimeNo: string;
+  title: string;
+  reportedFraudInr: number;
+  incidentDate: string;
+  complainantName: string;
+}
+
+export function formatCrimeNumberFromNcrp(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^cr\.?\s*no\.?\s*/i.test(trimmed)) {
+    return trimmed.replace(/^cr\.?\s*no\.?\s*/i, "Cr. No. ");
+  }
+  return `Cr. No. ${trimmed}`;
+}
+
+export function inferNcrpCaseFields(rows: NcrpTrailRow[]): InferredNcrpCaseFields {
+  const acknowledgementNo = rows.map((r) => r.acknowledgementNo.trim()).find(Boolean) || "";
+  const crimeRaw = rows.map((r) => r.crimeNo.trim()).find(Boolean) || "";
+  const layerOne = rows.filter((r) => r.layer <= 1 && r.mode !== "ATM" && r.mode !== "CASH");
+  const fraudSource = layerOne.length ? layerOne : rows.filter((r) => r.mode !== "ATM" && r.mode !== "CASH");
+  const reportedFraudInr = fraudSource.reduce((sum, r) => sum + (r.amount > 0 ? r.amount : 0), 0);
+  const first = layerOne[0] || rows[0];
+  const dateMatch = (first?.dateTime || "").match(/\d{4}-\d{2}-\d{2}/);
+  const complainantName = first?.sourceHolder?.trim() || "";
+  const title = acknowledgementNo
+    ? complainantName
+      ? `NCRP ${acknowledgementNo} — ${complainantName}`
+      : `NCRP ${acknowledgementNo} Money Trail`
+    : complainantName
+      ? `NCRP Trail — ${complainantName}`
+      : "NCRP / CFCFRMS Money Trail";
+  return {
+    acknowledgementNo,
+    crimeNo: formatCrimeNumberFromNcrp(crimeRaw),
+    title,
+    reportedFraudInr,
+    incidentDate: dateMatch?.[0] || "",
+    complainantName,
+  };
 }
 
 const SAMPLE_HEADERS = [
