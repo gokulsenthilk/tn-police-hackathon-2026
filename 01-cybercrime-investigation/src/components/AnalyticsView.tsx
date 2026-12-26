@@ -18,13 +18,14 @@ import {
   GraphNode,
 } from "@/lib/analytics";
 import { formatInr } from "@/lib/crypto";
-import { SegmentedControl } from "@/components/ui";
+import { Button, SegmentedControl } from "@/components/ui";
 import { Citation, CrossCaseMatch, InvestigationCase } from "@/lib/types";
 
 interface Props {
   activeCase: InvestigationCase;
   crossCaseMatches: CrossCaseMatch[];
   onSelectCitation: (citation: Citation) => void;
+  onOpenCaseFiles?: () => void;
 }
 
 const NODE_COLORS: Record<GraphNode["kind"], { fill: string; stroke: string; badge: string }> = {
@@ -40,6 +41,7 @@ export default function AnalyticsView({
   activeCase,
   crossCaseMatches,
   onSelectCitation,
+  onOpenCaseFiles,
 }: Props) {
   const [windowMinutes, setWindowMinutes] = useState<number>(15);
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
@@ -72,17 +74,17 @@ export default function AnalyticsView({
             value={subTab}
             onChange={setSubTab}
             options={[
-              { value: "GRAPH", label: "Entity Link Graph" },
-              { value: "TIMELINE", label: `Crime Timeline (${timeline.events.length})` },
-              { value: "FINANCIAL", label: "Financial & Mule Flow" },
+              { value: "GRAPH", label: "Connection Map" },
+              { value: "TIMELINE", label: `Event Timeline (${timeline.events.length})` },
+              { value: "FINANCIAL", label: "Money Flow & Alerts" },
             ]}
           />
         </div>
         <div className="flex min-w-0 items-start gap-2 text-[11.5px] text-[var(--text-secondary)]">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
           <span>
-            <strong className="text-[var(--text-primary)]">Investigative Indicators Only:</strong>{" "}
-            Graphs and correlations require IO verification and are not conclusions of guilt.
+            <strong className="text-[var(--text-primary)]">Investigation Aid Only:</strong>{" "}
+            Connections and alerts must be verified by the Investigating Officer and are not conclusions of guilt.
           </span>
         </div>
       </div>
@@ -94,7 +96,7 @@ export default function AnalyticsView({
             <div className="k-panel-head">
               <div className="k-section-eyebrow">
                 <GitBranch className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Entity Relationship Graph
+                Connection Map
               </div>
               <div className="flex flex-wrap gap-3 text-[10.5px]">
                 {Object.entries(NODE_COLORS).map(([k, v]) => (
@@ -103,19 +105,40 @@ export default function AnalyticsView({
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: v.stroke }}
                     />
-                    {k}
+                    {v.badge}
                   </span>
                 ))}
               </div>
             </div>
+            <div className="border-b border-[var(--border)] bg-[var(--surface-inset)] px-4 py-1.5 text-[11px] text-[var(--text-muted)]">
+              Tap any box below to see details. <span className="sm:hidden">Swipe sideways to view the full map.</span>
+            </div>
 
             <div className="table-scroll bg-[var(--graph-bg)] p-3">
+              {graph.nodes.length === 0 ? (
+                <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+                  <GitBranch className="h-8 w-8 text-[var(--accent)]" />
+                  <div className="mt-2.5 text-sm font-bold text-[var(--text-primary)]">
+                    No connections to display yet
+                  </div>
+                  <p className="mt-1 max-w-md text-xs text-[var(--text-secondary)]">
+                    Add call records (CDR), SIM owner details (CAF), or bank statements in Case Files to build the visual connection map.
+                  </p>
+                  {onOpenCaseFiles && (
+                    <div className="mt-4">
+                      <Button variant="primary" size="sm" onClick={onOpenCaseFiles}>
+                        Go to Case Files
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ) : (
               <svg viewBox="0 0 1000 500" className="h-[320px] w-full min-w-[640px] sm:h-[440px] sm:min-w-[780px]">
                 {/* Column headers */}
                 {[
                   { x: 105, t: "SUBSCRIBERS" },
                   { x: 300, t: "MOBILE NUMBERS" },
-                  { x: 500, t: "IMEI & IPDR" },
+                  { x: 500, t: "DEVICES & IPS" },
                   { x: 705, t: "BANK ACCOUNTS" },
                   { x: 895, t: "UPI HANDLES" },
                 ].map((c) => (
@@ -229,6 +252,7 @@ export default function AnalyticsView({
                   );
                 })}
               </svg>
+              )}
             </div>
           </div>
 
@@ -236,7 +260,7 @@ export default function AnalyticsView({
           <div className="space-y-4">
             <div className="k-panel overflow-hidden">
               <div className="k-panel-head">
-                <span className="k-section-eyebrow">Entity Inspector</span>
+                <span className="k-section-eyebrow">Selected Item Details</span>
               </div>
               <div className="p-4">
                 {selectedNode ? (
@@ -270,8 +294,8 @@ export default function AnalyticsView({
                   </div>
                 ) : (
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Select any node in the graph to inspect subscriber, telecom, or financial links.
-                    Dashed borders mark entities shared across multiple cases.
+                    Tap any box in the connection map to inspect person, phone, device, or bank links.
+                    Dashed borders mark items shared across multiple cases.
                   </p>
                 )}
               </div>
@@ -328,11 +352,11 @@ export default function AnalyticsView({
             <div>
               <div className="k-section-eyebrow">
                 <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
-                Chronological Crime Timeline (CDR + IPDR + Bank)
+                Step-by-Step Timeline (Calls, Internet & Bank)
               </div>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                {timeline.correlatedPairs} bank transaction(s) matched within ±{windowMinutes}{" "}
-                minutes of a telecom event.
+                {timeline.correlatedPairs} bank transfer(s) happened within ±{windowMinutes}{" "}
+                minutes of a call or internet session.
               </p>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
@@ -415,18 +439,18 @@ export default function AnalyticsView({
             <div className="k-panel-head">
               <span className="k-section-eyebrow">
                 <IndianRupee className="h-3.5 w-3.5 text-[var(--ok)]" />
-                Mule Counterparty Outflow
+                Where Stolen Money Was Sent
               </span>
             </div>
             <div className="grid grid-cols-2 border-b border-[var(--border)] bg-[var(--surface-inset)]">
               <div className="border-r border-[var(--border)] px-4 py-3">
-                <div className="k-kpi-label">Total Credits Traced</div>
+                <div className="k-kpi-label">Money Received</div>
                 <div className="k-kpi-value text-[var(--ok)]">
                   {formatInr(financial.totalCredit)}
                 </div>
               </div>
               <div className="px-4 py-3">
-                <div className="k-kpi-label">Total Outward Layering</div>
+                <div className="k-kpi-label">Money Sent Out</div>
                 <div className="k-kpi-value text-[var(--crit)]">
                   {formatInr(financial.totalDebit)}
                 </div>
@@ -477,7 +501,7 @@ export default function AnalyticsView({
             <div className="k-panel-head">
               <span className="k-section-eyebrow">
                 <Activity className="h-3.5 w-3.5 text-[var(--warn)]" />
-                Detected Financial Pattern Indicators
+                Suspicious Money Patterns
               </span>
             </div>
             <div className="divide-y divide-[var(--border)]">

@@ -2,22 +2,30 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Briefcase,
   Building2,
   Calendar,
+  CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileSearch,
+  FileText,
   FolderOpen,
   GitBranch,
+  HelpCircle,
   Landmark,
+  LayoutGrid,
   Link2,
   Lock,
   LogOut,
   Menu,
   MessageSquareText,
   PhoneCall,
+  Play,
   Plus,
+  Search,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -87,6 +95,8 @@ import { NcrpLoadRequest } from "./NcrpUploadModal";
 import CryptoWorkbenchView from "./CryptoWorkbenchView";
 import TelecomWorkbenchView from "./TelecomWorkbenchView";
 import CourtReportView from "./CourtReportView";
+import HelpGuideView from "./HelpGuideView";
+import GuidedTourOverlay, { GUIDED_TOUR_STEPS } from "./GuidedTourOverlay";
 
 type NavTab =
   | "DASHBOARD"
@@ -98,7 +108,22 @@ type NavTab =
   | "REPORT"
   | "ANALYTICS"
   | "COWORK"
-  | "AUDIT";
+  | "AUDIT"
+  | "HELP";
+
+type InvestigateSubTab = "FINANCIAL" | "CRYPTO" | "TELECOM" | "ANALYTICS";
+type ActionsSubTab = "COWORK" | "REPORT";
+type PrimaryNavGroup = "DASHBOARD" | "CHAT" | "EVIDENCE" | "INVESTIGATE" | "ACTIONS" | "AUDIT" | "HELP";
+
+function getPrimaryNavGroup(tab: NavTab): PrimaryNavGroup {
+  if (tab === "FINANCIAL" || tab === "CRYPTO" || tab === "TELECOM" || tab === "ANALYTICS") {
+    return "INVESTIGATE";
+  }
+  if (tab === "COWORK" || tab === "REPORT") {
+    return "ACTIONS";
+  }
+  return tab;
+}
 
 interface AuthUser {
   username: string;
@@ -127,6 +152,8 @@ export default function KavalInvestigatorApp() {
   const [cases, setCases] = useState<InvestigationCase[]>(() => createInitialCases());
   const [activeCaseId, setActiveCaseId] = useState<string>("case-142");
   const [activeTab, setActiveTab] = useState<NavTab>("DASHBOARD");
+  const [lastInvestigateTab, setLastInvestigateTab] = useState<InvestigateSubTab>("FINANCIAL");
+  const [lastActionsTab, setLastActionsTab] = useState<ActionsSubTab>("COWORK");
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktopNav, setIsDesktopNav] = useState(false);
@@ -155,13 +182,43 @@ export default function KavalInvestigatorApp() {
   const [chainValid, setChainValid] = useState(true);
   const [ollamaConfig, setOllamaConfig] = useState<OllamaConfig>(DEFAULT_OLLAMA_CONFIG);
 
-  // Inspector Drawer & New Case Modal
+  // Inspector Drawer, Guided Tour, Account Menu, Toast & New Case Modal
   const [inspectedCitation, setInspectedCitation] = useState<Citation | null>(null);
   const [inspectedFile, setInspectedFile] = useState<EvidenceFile | null>(null);
   const [showNewCaseModal, setShowNewCaseModal] = useState(false);
   const [showNcrpUploadModal, setShowNcrpUploadModal] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState<number | null>(null);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [highlightedCaseId, setHighlightedCaseId] = useState<string | null>(null);
   const [ncrpLoadResult, setNcrpLoadResult] = useState<NcrpDashboardLoadResult | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onOutsideClick = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutsideClick);
+    return () => document.removeEventListener("mousedown", onOutsideClick);
+  }, [accountMenuOpen]);
   const [newCaseForm, setNewCaseForm] = useState({
     crimeNumber: "",
     title: "",
@@ -322,19 +379,47 @@ export default function KavalInvestigatorApp() {
 
   const sidebarCollapsed = navCollapsed && isDesktopNav;
   const isMultiCaseDashboard = activeTab === "DASHBOARD";
-  const sidebarSelectedCaseId = isMultiCaseDashboard ? null : activeCase.id;
+  const isSystemWideView = activeTab === "DASHBOARD" || activeTab === "AUDIT" || activeTab === "HELP";
+  const sidebarSelectedCaseId = isSystemWideView ? null : activeCase.id;
+  const activeNavGroup = getPrimaryNavGroup(activeTab);
+
+  const navigateToTab = useCallback((tab: NavTab) => {
+    setActiveTab(tab);
+    setAccountMenuOpen(false);
+    if (tab === "FINANCIAL" || tab === "CRYPTO" || tab === "TELECOM" || tab === "ANALYTICS") {
+      setLastInvestigateTab(tab);
+    } else if (tab === "COWORK" || tab === "REPORT") {
+      setLastActionsTab(tab);
+    }
+  }, []);
+
+  const goToTourStep = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(GUIDED_TOUR_STEPS.length - 1, index));
+      const targetTab = GUIDED_TOUR_STEPS[clamped].tab;
+      setTourStepIndex(clamped);
+      setAccountMenuOpen(false);
+      setMobileNavOpen(false);
+      navigateToTab(targetTab);
+    },
+    [navigateToTab]
+  );
+
+  const startGuidedTour = useCallback(() => {
+    goToTourStep(0);
+  }, [goToTourStep]);
 
   const openCaseWorkspace = (caseId: string, tab: NavTab = "CHAT") => {
     setActiveCaseId(caseId);
-    setActiveTab(tab);
+    navigateToTab(tab);
     setMobileNavOpen(false);
   };
 
   const handleSidebarCaseClick = (c: InvestigationCase) => {
     setActiveCaseId(c.id);
     setMobileNavOpen(false);
-    if (activeTab === "DASHBOARD") {
-      setActiveTab("CHAT");
+    if (activeTab === "DASHBOARD" || activeTab === "AUDIT" || activeTab === "HELP") {
+      navigateToTab("CHAT");
     }
     appendAudit({
       action: "CASE_ACCESS",
@@ -346,6 +431,10 @@ export default function KavalInvestigatorApp() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      if (accountMenuOpen) {
+        setAccountMenuOpen(false);
+        return;
+      }
       if (inspectedCitation || inspectedFile) {
         setInspectedCitation(null);
         setInspectedFile(null);
@@ -363,7 +452,7 @@ export default function KavalInvestigatorApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inspectedCitation, inspectedFile, showNewCaseModal, showNcrpUploadModal, mobileNavOpen]);
+  }, [accountMenuOpen, inspectedCitation, inspectedFile, showNewCaseModal, showNcrpUploadModal, mobileNavOpen]);
 
   const crossCaseMatches = useMemo(
     () => findCrossCaseLinks(cases, activeCase.id),
@@ -443,6 +532,9 @@ export default function KavalInvestigatorApp() {
       district: account.district,
     };
     setUser(nextUser);
+    showToast(
+      `Switched to ${nextUser.role === "IO" ? "Investigating Officer" : "System Admin"} mode`
+    );
     appendAudit({
       action: "ROLE_SWITCH",
       details: `Switched active session to ${nextUser.displayName} (${nextUser.role}).`,
@@ -567,6 +659,7 @@ export default function KavalInvestigatorApp() {
       sourceRef: file.name,
       details: `Scanned & hashed ${file.name} (SHA-256: ${sha256.slice(0, 16)}…, type: ${detectedType}). Awaiting IO parse confirmation (FR-3.3).`,
     });
+    showToast(`Added ${file.name} — click Process to read records.`);
   };
 
   const handleChangeSheet = (fileId: string, sheetName: string) => {
@@ -642,6 +735,7 @@ export default function KavalInvestigatorApp() {
       sourceRef: account.accountNumber,
       details: `Created DRAFT Section 94/106 BNSS hold/info request for ${account.accountNumber}. No account was frozen.`,
     });
+    showToast(`Draft hold notice created for ${account.accountNumber}.`);
   };
 
   const handleUpdateRequest = (
@@ -684,6 +778,7 @@ export default function KavalInvestigatorApp() {
       sourceRef: requestId,
       details: `Updated bank/telecom request ${requestId}${patch.status ? ` to ${patch.status}` : ""}.`,
     });
+    showToast("Bank/telecom request status updated.");
   };
 
   const handleChangeFileType = (fileId: string, newType: EvidenceRecordType) => {
@@ -809,6 +904,7 @@ export default function KavalInvestigatorApp() {
         };
       })
     );
+    showToast(`Processed ${fileIds.length} file${fileIds.length === 1 ? "" : "s"} successfully.`);
   };
 
   const handleRunOcr = (fileId: string) => {
@@ -826,6 +922,7 @@ export default function KavalInvestigatorApp() {
           sourceRef: target.fileName,
           details: `Executed local page-by-page OCR on ${target.fileName} (confidence ${confidence}%, stored separately as processed extract per FR-6.3).`,
         });
+        showToast(`Extracted text from ${target.fileName}.`);
         return {
           ...c,
           files: c.files.map((f) =>
@@ -993,6 +1090,7 @@ export default function KavalInvestigatorApp() {
         caseId: activeCase.id,
         details: `${nextApproved ? "Approved" : "Unapproved"} investigative step ${stepId}.`,
       });
+      showToast(nextApproved ? "Step marked as approved." : "Step approval removed.");
       return {
         ...prev,
         [stepId]: {
@@ -1011,7 +1109,7 @@ export default function KavalInvestigatorApp() {
     dateRange: string;
   }) => {
     if (!user || user.role !== "IO") {
-      return { ok: false, error: "FR-1.3 RBAC: Only Investigating Officers can generate documents." };
+      return { ok: false, error: "Only Investigating Officers can create case documents. Switch to Officer in the top-right menu." };
     }
     const existingForType = generatedDocs.filter(
       (d) => d.caseId === activeCase.id && d.type === params.type
@@ -1031,7 +1129,7 @@ export default function KavalInvestigatorApp() {
     if (missing.length > 0) {
       return {
         ok: false,
-        error: `FR-12.3 Missing mandatory field(s): ${missing.join(", ")}. Fill all fields before generating.`,
+        error: `Please fill in the required field(s): ${missing.join(", ")} before creating the draft.`,
       };
     }
 
@@ -1044,6 +1142,7 @@ export default function KavalInvestigatorApp() {
       modelVersion: doc.modelVersion,
       details: `Generated DRAFT ${doc.title} (SHA-256: ${doc.sha256.slice(0, 16)}…).`,
     });
+    showToast(`Draft created: ${doc.title}`);
     return { ok: true };
   };
 
@@ -1084,10 +1183,12 @@ export default function KavalInvestigatorApp() {
       action: "AUDIT_EXPORT",
       details: `Exported append-only audit log (${auditLog.length} entries) as ${format.toUpperCase()} (FR-13.3).`,
     });
+    showToast(`Activity log downloaded (${format.toUpperCase()}).`);
   };
 
-  const handleExportAnonymizedCase = () => {
+  const handleExportAnonymizedCase = (targetCaseId?: string) => {
     if (!user || user.role !== "ADMIN") return;
+    const targetCase = cases.find((c) => c.id === targetCaseId) || activeCase;
     const redact = (txt: string) =>
       txt
         .replace(/\+91[\s-]?\d{5}[\s-]?\d{5}/g, "[REDACTED_PHONE]")
@@ -1100,15 +1201,15 @@ export default function KavalInvestigatorApp() {
       exportedAt: formatIstTimestamp(new Date()),
       exportedBy: user.displayName,
       compliance: "FR-15.6 Anonymized Export for Model Evaluation",
-      crimeNumber: "ANON-" + activeCase.id.toUpperCase(),
-      district: activeCase.district,
+      crimeNumber: "ANON-" + targetCase.id.toUpperCase(),
+      district: targetCase.district,
       recordCounts: {
-        cdr: activeCase.parsed.cdr.length,
-        ipdr: activeCase.parsed.ipdr.length,
-        caf: activeCase.parsed.caf.length,
-        bank: activeCase.parsed.bank.length,
+        cdr: targetCase.parsed.cdr.length,
+        ipdr: targetCase.parsed.ipdr.length,
+        caf: targetCase.parsed.caf.length,
+        bank: targetCase.parsed.bank.length,
       },
-      redactedSamples: activeCase.files
+      redactedSamples: targetCase.files
         .filter((f) => f.status === "PARSED")
         .map((f) => ({
           type: f.assignedType,
@@ -1123,15 +1224,16 @@ export default function KavalInvestigatorApp() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `anonymized_${activeCase.id}_FR15_6.json`;
+    a.download = `anonymized_${targetCase.id}_FR15_6.json`;
     a.click();
     URL.revokeObjectURL(url);
 
     appendAudit({
       action: "ANONYMIZED_EXPORT",
-      caseId: activeCase.id,
-      details: `Exported PII-redacted case bundle for ${activeCase.crimeNumber} per FR-15.6.`,
+      caseId: targetCase.id,
+      details: `Exported PII-redacted case bundle for ${targetCase.crimeNumber} per FR-15.6.`,
     });
+    showToast(`Privacy-safe export downloaded for ${targetCase.crimeNumber}.`);
   };
 
   const handleCreateCase = (e: React.FormEvent) => {
@@ -1168,6 +1270,7 @@ export default function KavalInvestigatorApp() {
       sourceRef: created.assignedFolder,
       details: `Created case ${created.crimeNumber} linked manually to ${created.assignedFolder} (FR-2.1, FR-2.2).`,
     });
+    showToast(`Case ${created.crimeNumber} created.`);
   };
 
   const handleLoadNcrpToDashboard = async (request: NcrpLoadRequest) => {
@@ -1320,6 +1423,11 @@ export default function KavalInvestigatorApp() {
     });
     setShowNcrpUploadModal(false);
     setActiveTab("DASHBOARD");
+    showToast(
+      created
+        ? `New case added with ${parsedRows.length} records.`
+        : `Updated case with ${parsedRows.length} records.`
+    );
   };
 
   // ==================== LOGIN SCREEN (FR-1.1) ====================
@@ -1345,7 +1453,7 @@ export default function KavalInvestigatorApp() {
               </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Offline investigation workstation for digital evidence analysis, link correlation, and case drafting. Sign in with your officer credentials.
+              Offline cybercrime investigation assistant for tracing bank transfers, reviewing call records, and drafting official notices. Sign in below to begin.
             </p>
           </div>
 
@@ -1381,7 +1489,7 @@ export default function KavalInvestigatorApp() {
 
             <div className="mt-6 border-t border-[var(--border)] pt-5">
               <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Demo Credentials
+                Quick Demo Login (Click a role, then Sign In)
               </div>
               <div className="mt-2.5 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
                 <button
@@ -1390,10 +1498,15 @@ export default function KavalInvestigatorApp() {
                     setLoginUsername("io.karthik");
                     setLoginPassword("tnpolice@2026");
                   }}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                  className={`rounded-lg border px-3 py-2.5 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] ${
+                    loginUsername === "io.karthik"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                      : "border-[var(--border)] bg-[var(--surface-inset)]"
+                  }`}
                 >
-                  <div className="text-[11px] font-semibold text-[var(--text-primary)]">Investigating Officer</div>
-                  <div className="mt-0.5 font-mono text-[10px] text-[var(--accent)]">io.karthik</div>
+                  <div className="text-[11.5px] font-semibold text-[var(--text-primary)]">Investigating Officer</div>
+                  <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">Investigate cases & draft notices</div>
+                  <div className="mt-1 font-mono text-[10px] text-[var(--accent)]">io.karthik</div>
                 </button>
                 <button
                   type="button"
@@ -1401,10 +1514,15 @@ export default function KavalInvestigatorApp() {
                     setLoginUsername("admin.meena");
                     setLoginPassword("admin@2026");
                   }}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] px-3 py-2 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                  className={`rounded-lg border px-3 py-2.5 text-left transition hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] ${
+                    loginUsername === "admin.meena"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                      : "border-[var(--border)] bg-[var(--surface-inset)]"
+                  }`}
                 >
-                  <div className="text-[11px] font-semibold text-[var(--text-primary)]">System Admin</div>
-                  <div className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)]">admin.meena</div>
+                  <div className="text-[11.5px] font-semibold text-[var(--text-primary)]">System Admin</div>
+                  <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">View activity log & exports</div>
+                  <div className="mt-1 font-mono text-[10px] text-[var(--text-secondary)]">admin.meena</div>
                 </button>
               </div>
             </div>
@@ -1451,26 +1569,130 @@ export default function KavalInvestigatorApp() {
         ?.files.find((f) => f.fileName === inspectedCitation.fileName) || null
     : inspectedFile;
 
-  const workspaceNavItems = [
-    { id: "DASHBOARD", label: "Case Dashboard", ta: "வழக்கு பலகை", icon: Briefcase },
-    { id: "CHAT", label: "Investigation Chat", ta: "விசாரணை உரையாடல்", icon: MessageSquareText },
-    { id: "EVIDENCE", label: "Evidence Intake", ta: "ஆதார கோப்பு சேகரிப்பு", icon: FolderOpen },
-    { id: "FINANCIAL", label: "Financial Workbench", ta: "நிதி விசாரணை பணிமனை", icon: Landmark },
-    { id: "CRYPTO", label: "Crypto / USDT", ta: "கிரிப்டோ", icon: Wallet },
-    { id: "TELECOM", label: "Telecom", ta: "தொலைத்தொடர்பு", icon: PhoneCall },
-    { id: "REPORT", label: "Court Report", ta: "நீதிமன்ற அறிக்கை", icon: FileSearch },
-    { id: "ANALYTICS", label: "Graph & Timeline", ta: "தொடர்பு வரைபடம் & காலவரிசை", icon: GitBranch },
-    { id: "COWORK", label: "CoWork & Drafts", ta: "நடவடிக்கை & ஆவண வரைவு", icon: Sparkles },
-    { id: "AUDIT", label: "Audit & Governance", ta: "தணிக்கை பதிவு & நிர்வாகம்", icon: ShieldCheck },
-  ] as const;
+  const pendingFilesCount = activeCase.files.filter((f) => f.status === "READY").length;
+  const financialRecordCount =
+    (activeCase.parsed.ncrp?.length || 0) + activeCase.parsed.bank.length;
+  const cryptoRecordCount = activeCase.parsed.crypto?.length || 0;
+  const telecomRecordCount = activeCase.parsed.cdr.length + activeCase.parsed.ipdr.length;
+  const approvedStepsCount = activeSteps.filter((s) => s.approved).length;
+
+  const primaryNavItems: Array<{
+    id: Exclude<PrimaryNavGroup, "AUDIT" | "HELP">;
+    label: string;
+    ta: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    badgeTone?: "warn" | "info";
+    onClick: () => void;
+  }> = [
+    {
+      id: "DASHBOARD",
+      label: "All Cases",
+      ta: "அனைத்து வழக்குகள்",
+      icon: LayoutGrid,
+      onClick: () => navigateToTab("DASHBOARD"),
+    },
+    {
+      id: "CHAT",
+      label: "Ask AI",
+      ta: "AI உதவி",
+      icon: MessageSquareText,
+      onClick: () => navigateToTab("CHAT"),
+    },
+    {
+      id: "EVIDENCE",
+      label: "Case Files",
+      ta: "வழக்கு கோப்புகள்",
+      icon: FolderOpen,
+      badge: pendingFilesCount > 0 ? String(pendingFilesCount) : undefined,
+      badgeTone: "warn",
+      onClick: () => navigateToTab("EVIDENCE"),
+    },
+    {
+      id: "INVESTIGATE",
+      label: "Investigate",
+      ta: "விசாரணை",
+      icon: Search,
+      badge: crossCaseMatches.length > 0 ? `${crossCaseMatches.length} links` : undefined,
+      badgeTone: "info",
+      onClick: () => navigateToTab(lastInvestigateTab),
+    },
+    {
+      id: "ACTIONS",
+      label: "Notices & Report",
+      ta: "அறிவிப்புகள் & அறிக்கை",
+      icon: FileText,
+      onClick: () => navigateToTab(lastActionsTab),
+    },
+  ];
+
+  const investigateSubTabs: Array<{
+    id: InvestigateSubTab;
+    label: string;
+    ta: string;
+    icon: React.ComponentType<{ className?: string }>;
+    meta?: string;
+  }> = [
+    {
+      id: "FINANCIAL",
+      label: "Money Trail",
+      ta: "பணப் பாதை",
+      icon: Landmark,
+      meta: financialRecordCount > 0 ? `${financialRecordCount} records` : undefined,
+    },
+    {
+      id: "CRYPTO",
+      label: "Crypto",
+      ta: "கிரிப்டோ",
+      icon: Wallet,
+      meta: cryptoRecordCount > 0 ? `${cryptoRecordCount} hops` : "None",
+    },
+    {
+      id: "TELECOM",
+      label: "Phone & Calls",
+      ta: "தொலைபேசி & அழைப்புகள்",
+      icon: PhoneCall,
+      meta: telecomRecordCount > 0 ? `${telecomRecordCount} logs` : undefined,
+    },
+    {
+      id: "ANALYTICS",
+      label: "Links & Timeline",
+      ta: "தொடர்புகள் & காலவரிசை",
+      icon: GitBranch,
+      meta: crossCaseMatches.length > 0 ? `${crossCaseMatches.length} cross-case` : undefined,
+    },
+  ];
+
+  const actionsSubTabs: Array<{
+    id: ActionsSubTab;
+    label: string;
+    ta: string;
+    icon: React.ComponentType<{ className?: string }>;
+    meta?: string;
+  }> = [
+    {
+      id: "COWORK",
+      label: "Next Steps & Notices",
+      ta: "அடுத்த நடவடிக்கை & அறிவிப்புகள்",
+      icon: Sparkles,
+      meta: `${approvedStepsCount}/${activeSteps.length} approved`,
+    },
+    {
+      id: "REPORT",
+      label: "Court Report",
+      ta: "நீதிமன்ற அறிக்கை",
+      icon: FileSearch,
+      meta: "18 sections",
+    },
+  ];
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--bg)] text-[var(--text-primary)]">
       {/* ==================== FIXED TOP NAVIGATION SHELL ==================== */}
       <div className="sticky top-0 z-30">
-        {/* Fixed Primary Top Navbar with Brand + Workspace Tabs + Session Controls */}
+        {/* Fixed Primary Top Navbar with Brand + Simplified 5-Step Tabs + Session Controls */}
         <div className="k-topnav">
-          {/* Left: Mobile Drawer Button + Brand */}
+          {/* Left: Mobile Drawer Button + Home Brand Button */}
           <div className="k-topnav-brand">
             <button
               type="button"
@@ -1480,85 +1702,216 @@ export default function KavalInvestigatorApp() {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Shield className="h-4 w-4" />
-            </div>
-            <div className="k-topnav-brand-copy leading-tight">
-              <div className="text-[9.5px] font-bold uppercase tracking-[0.15em] text-[var(--accent)]">
-                TN Police · CCW
+            <button
+              type="button"
+              onClick={() => navigateToTab("DASHBOARD")}
+              title="Go to All Cases Dashboard"
+              className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-1 text-left transition hover:opacity-85"
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Shield className="h-4 w-4" />
               </div>
-              <div className="k-topnav-brand-title text-[13px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                Kaval Investigator
+              <div className="k-topnav-brand-copy leading-tight">
+                <div className="text-[9.5px] font-bold uppercase tracking-[0.15em] text-[var(--accent)]">
+                  TN Police · CCW
+                </div>
+                <div className="k-topnav-brand-title text-[13px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                  Kaval Investigator
+                </div>
               </div>
-            </div>
+            </button>
           </div>
 
-          {/* Center: Fixed Horizontal Workspace Tabs */}
-          <nav className="k-topnav-tabs" aria-label="Workspace navigation">
-            {workspaceNavItems.map((item) => {
+          {/* Center: Simplified 5-Destination Workspace Navigation */}
+          <nav className="k-topnav-tabs" aria-label="Main navigation" data-tour="primary-nav">
+            {primaryNavItems.map((item) => {
               const Icon = item.icon;
-              const active = activeTab === item.id;
+              const active = activeNavGroup === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   title={`${item.label} · ${item.ta}`}
-                  onClick={() => setActiveTab(item.id)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={item.onClick}
                   className={`k-topnav-tab ${active ? "active" : ""}`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{item.label}</span>
+                  {item.badge && (
+                    <span
+                      className={`k-nav-pill ${
+                        item.badgeTone === "warn" ? "k-nav-pill-warn" : "k-nav-pill-info"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Right: Role Switcher, Theme, Lock & Sign Out */}
-          <div className="k-topnav-actions">
-            <div className="hidden md:block">
-              <SegmentedControl
-                ariaLabel="Active role"
-                size="sm"
-                value={user.role}
-                onChange={handleRoleSwitch}
-                options={[
-                  { value: "IO", label: "IO" },
-                  { value: "ADMIN", label: "Admin" },
-                ]}
-              />
+          {/* Right: Clean 2-Control Area (Help Page + Officer Account Menu) */}
+          <div className="k-topnav-actions" data-tour="right-controls">
+            <button
+              type="button"
+              title="Help Center & Guided Tour · உதவி மையம்"
+              aria-label="Open Help Center"
+              aria-current={activeNavGroup === "HELP" ? "page" : undefined}
+              onClick={() => navigateToTab("HELP")}
+              className={`k-audit-btn ${activeNavGroup === "HELP" ? "active" : ""}`}
+            >
+              <HelpCircle className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Help</span>
+            </button>
+
+            <div className="relative" ref={accountMenuRef}>
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={accountMenuOpen}
+                aria-label="Open officer account and system menu"
+                title={`${user.displayName} (${user.role === "IO" ? "Investigating Officer" : "System Admin"}) — Switch role, Audit, Theme, Lock & Sign Out`}
+                onClick={() => setAccountMenuOpen((open) => !open)}
+                className={`k-account-pill ${user.role === "ADMIN" ? "is-admin" : ""} ${
+                  accountMenuOpen || activeNavGroup === "AUDIT" ? "active" : ""
+                }`}
+              >
+                <span className="k-account-avatar" aria-hidden="true">
+                  {user.displayName
+                    .split(" ")
+                    .map((p) => p[0])
+                    .slice(0, 2)
+                    .join("")}
+                </span>
+                <span className="hidden text-left leading-tight sm:block">
+                  <span className="block text-[11.5px] font-bold text-[var(--text-primary)]">
+                    {user.role === "IO" ? "Officer" : "Admin"}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform ${
+                    accountMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Officer account and system menu"
+                  className="k-account-menu"
+                >
+                  {/* Officer Identity */}
+                  <div className="border-b border-[var(--border)] px-3.5 py-3">
+                    <div className="text-xs font-bold text-[var(--text-primary)]">
+                      {user.displayName}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                      {user.station}
+                    </div>
+                    <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
+                      Badge: {user.badgeId}
+                    </div>
+                  </div>
+
+                  {/* Role Switcher */}
+                  <div className="border-b border-[var(--border)] px-3.5 py-2.5">
+                    <div className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Active Mode
+                    </div>
+                    <SegmentedControl
+                      ariaLabel="Switch active role"
+                      size="sm"
+                      value={user.role}
+                      onChange={handleRoleSwitch}
+                      options={[
+                        { value: "IO", label: "Officer" },
+                        { value: "ADMIN", label: "Admin" },
+                      ]}
+                    />
+                    <p className="mt-1.5 text-[10.5px] text-[var(--text-muted)]">
+                      {user.role === "IO"
+                        ? "Full access to investigate cases & draft notices."
+                        : "Admin access to download activity logs & privacy exports."}
+                    </p>
+                  </div>
+
+                  {/* Guided Tour, Help & System Audit */}
+                  <div className="border-b border-[var(--border)] p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={startGuidedTour}
+                      className="k-account-menu-item"
+                    >
+                      <Play className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      <span>Start Guided Tour (7 Steps)</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigateToTab("HELP")}
+                      className={`k-account-menu-item ${activeNavGroup === "HELP" ? "active" : ""}`}
+                    >
+                      <HelpCircle className="h-3.5 w-3.5 text-[var(--info)]" />
+                      <span>Help Center &amp; Glossary</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => navigateToTab("AUDIT")}
+                      className={`k-account-menu-item ${activeNavGroup === "AUDIT" ? "active" : ""}`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 text-[var(--ok)]" />
+                      <span>System Audit &amp; Settings</span>
+                    </button>
+                  </div>
+
+                  {/* Appearance Toggle */}
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2.5">
+                    <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                      Display Theme
+                    </span>
+                    <ThemeToggle />
+                  </div>
+
+                  {/* Session Controls */}
+                  <div className="p-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        setIsLocked(true);
+                        appendAudit({
+                          action: "SCREEN_LOCK",
+                          details: "Officer manually locked application screen (FR-1.4).",
+                        });
+                      }}
+                      className="k-account-menu-item"
+                    >
+                      <Lock className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                      <span>Lock Screen</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountMenuOpen(false);
+                        appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
+                        setUser(null);
+                      }}
+                      className="k-account-menu-item k-account-menu-danger"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-
-            <ThemeToggle compact />
-
-            <span className="hidden h-5 w-px bg-[var(--border)] sm:inline-block" />
-
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<Lock className="h-3.5 w-3.5" />}
-              title="Lock Workstation"
-              onClick={() => {
-                setIsLocked(true);
-                appendAudit({
-                  action: "SCREEN_LOCK",
-                  details: "Officer manually locked application screen (FR-1.4).",
-                });
-              }}
-            >
-              <span className="hidden xl:inline">Lock</span>
-            </Button>
-            <Button
-              variant="icon"
-              size="sm"
-              aria-label="Log out"
-              title="Sign out"
-              onClick={() => {
-                appendAudit({ action: "LOGOUT", details: `Logged out ${user.username}.` });
-                setUser(null);
-              }}
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </Button>
           </div>
         </div>
       </div>
@@ -1574,6 +1927,7 @@ export default function KavalInvestigatorApp() {
         )}
 
         <aside
+          data-tour="cases-sidebar"
           className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${
             mobileNavOpen ? "mobile-open" : ""
           } lg:sticky lg:top-[var(--topnav-h)] lg:h-[calc(100dvh-var(--topnav-h))]`}
@@ -1600,7 +1954,7 @@ export default function KavalInvestigatorApp() {
                   }}
                   className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--accent)] transition hover:opacity-85"
                 >
-                  <Plus className="h-3 w-3" /> New
+                  <Plus className="h-3 w-3" /> New Case
                 </button>
               )}
               <button
@@ -1630,6 +1984,22 @@ export default function KavalInvestigatorApp() {
           {/* Cases List (Expanded vs Collapsed) */}
           {sidebarCollapsed ? (
             <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">
+              <button
+                type="button"
+                data-tip="All Cases Overview"
+                aria-current={isMultiCaseDashboard ? "page" : undefined}
+                onClick={() => {
+                  navigateToTab("DASHBOARD");
+                  setMobileNavOpen(false);
+                }}
+                className={`nav-item !h-10 !w-10 !justify-center !p-0 ${
+                  isMultiCaseDashboard ? "active" : ""
+                }`}
+                aria-label="All Cases Overview"
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </button>
+              <span className="h-px w-7 bg-[var(--border)]" />
               {cases.map((c) => {
                 const isAct = sidebarSelectedCaseId === c.id;
                 const shortNo = c.crimeNumber.replace(/Cr\.\s*No\.\s*/i, "").split("/")[0] || "C";
@@ -1665,6 +2035,25 @@ export default function KavalInvestigatorApp() {
             </div>
           ) : (
             <div className="case-copy flex-1 space-y-1.5 overflow-y-auto p-2.5">
+              <button
+                type="button"
+                aria-current={isMultiCaseDashboard ? "page" : undefined}
+                onClick={() => {
+                  navigateToTab("DASHBOARD");
+                  setMobileNavOpen(false);
+                }}
+                className={`mb-2 flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
+                  isMultiCaseDashboard
+                    ? "border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                  All Cases Overview
+                </span>
+                <span className="font-mono text-[10px] opacity-80">{cases.length}</span>
+              </button>
               {cases.map((c) => {
                 const isAct = sidebarSelectedCaseId === c.id;
                 return (
@@ -1715,7 +2104,7 @@ export default function KavalInvestigatorApp() {
                   {user.displayName}
                 </div>
                 <div className="truncate font-mono text-[9.5px] text-[var(--text-muted)]">
-                  {user.badgeId} · {user.role}
+                  {user.badgeId} · {user.role === "IO" ? "Investigating Officer" : "System Admin"}
                 </div>
               </div>
             </div>
@@ -1739,12 +2128,12 @@ export default function KavalInvestigatorApp() {
 
             <div className="footer-copy md:hidden">
               <SegmentedControl
-                ariaLabel="Active role"
+                ariaLabel="Active user role"
                 size="sm"
                 value={user.role}
                 onChange={handleRoleSwitch}
                 options={[
-                  { value: "IO", label: "IO" },
+                  { value: "IO", label: "Officer" },
                   { value: "ADMIN", label: "Admin" },
                 ]}
               />
@@ -1754,11 +2143,20 @@ export default function KavalInvestigatorApp() {
 
         {/* Main Workspace */}
         <main className="workspace-main">
-          {/* Single-case dossier bar — hidden on the all-cases dashboard */}
-          {!isMultiCaseDashboard && (
+          {/* Single-case dossier bar — hidden on system-wide views (All Cases & Audit) */}
+          {!isSystemWideView && (
             <header className="case-header">
-              {/* Left: Accent rail + Case Identity */}
+              {/* Left: Back to All Cases + Accent rail + Case Identity */}
               <div className="case-identity">
+                <button
+                  type="button"
+                  onClick={() => navigateToTab("DASHBOARD")}
+                  className="k-back-cases-btn"
+                  title="Return to All Cases Dashboard"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">All Cases</span>
+                </button>
                 <span className="hidden h-9 w-[3px] shrink-0 rounded-full bg-[var(--accent)] sm:block" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1814,7 +2212,7 @@ export default function KavalInvestigatorApp() {
                     <div className="cross-link-wrap relative">
                       <button
                         type="button"
-                        onClick={() => setActiveTab("ANALYTICS")}
+                        onClick={() => navigateToTab("ANALYTICS")}
                         className="cross-link-trigger"
                       >
                         <Link2 className="h-3.5 w-3.5" />
@@ -1857,6 +2255,45 @@ export default function KavalInvestigatorApp() {
             </header>
           )}
 
+          {/* Secondary Sub-Navigation for Grouped Workspaces (Investigate / Notices & Report) */}
+          {(activeNavGroup === "INVESTIGATE" || activeNavGroup === "ACTIONS") && (
+            <nav
+              className="k-subnav"
+              data-tour="sub-nav"
+              aria-label={
+                activeNavGroup === "INVESTIGATE"
+                  ? "Investigation tools"
+                  : "Notices and reports"
+              }
+            >
+              <span className="k-subnav-label hidden sm:inline">
+                {activeNavGroup === "INVESTIGATE" ? "Investigate:" : "Actions:"}
+              </span>
+              <div className="k-subnav-items">
+                {(activeNavGroup === "INVESTIGATE" ? investigateSubTabs : actionsSubTabs).map(
+                  (sub) => {
+                    const Icon = sub.icon;
+                    const active = activeTab === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        title={`${sub.label} · ${sub.ta}`}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => navigateToTab(sub.id)}
+                        className={`k-subnav-tab ${active ? "active" : ""}`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{sub.label}</span>
+                        {sub.meta && <span className="k-subnav-meta">{sub.meta}</span>}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </nav>
+          )}
+
           {/* Active View */}
           <div
             ref={viewShellRef}
@@ -1877,6 +2314,7 @@ export default function KavalInvestigatorApp() {
                 onLoadNcrp={handleLoadNcrpToDashboard}
                 onDismissLoadResult={() => setNcrpLoadResult(null)}
                 onOpenCase={(caseId) => openCaseWorkspace(caseId, "CHAT")}
+                onStartTour={startGuidedTour}
                 onOpenWalletIntel={(caseId) => {
                   openCaseWorkspace(caseId, "CRYPTO");
                   appendAudit({
@@ -1907,7 +2345,7 @@ export default function KavalInvestigatorApp() {
                 }}
                 onOpenDocDraft={(docType) => {
                   setInitialDocType(docType);
-                  setActiveTab("COWORK");
+                  navigateToTab("COWORK");
                 }}
               />
             )}
@@ -1955,6 +2393,7 @@ export default function KavalInvestigatorApp() {
                 entityLabels={walletLabelsByCase[activeCase.id] || {}}
                 alerts={walletAlerts}
                 onUploadFile={handleUploadFile}
+                onNotify={showToast}
                 onSelectCitation={(cit) => {
                   setInspectedFile(null);
                   setInspectedCitation(cit);
@@ -1974,6 +2413,7 @@ export default function KavalInvestigatorApp() {
                     sourceRef: address,
                     details: `Assigned investigator entity label "${label}" to wallet ${address}. Evidence attribution unchanged.`,
                   });
+                  showToast(`Saved wallet label "${label}".`);
                 }}
                 onCreateAlert={(params) => {
                   if (user.role !== "IO") return;
@@ -1997,6 +2437,7 @@ export default function KavalInvestigatorApp() {
                       params.thresholdAmount != null ? ` (threshold ${params.thresholdAmount})` : ""
                     }.`,
                   });
+                  showToast("Watchlist alert saved.");
                 }}
                 onWalletAction={(action, details, sourceRef) => {
                   appendAudit({
@@ -2012,6 +2453,7 @@ export default function KavalInvestigatorApp() {
             {activeTab === "TELECOM" && (
               <TelecomWorkbenchView
                 activeCase={activeCase}
+                onOpenCaseFiles={() => navigateToTab("EVIDENCE")}
                 onSelectCitation={(cit) => {
                   setInspectedFile(null);
                   setInspectedCitation(cit);
@@ -2037,6 +2479,7 @@ export default function KavalInvestigatorApp() {
               <AnalyticsView
                 activeCase={activeCase}
                 crossCaseMatches={crossCaseMatches}
+                onOpenCaseFiles={() => navigateToTab("EVIDENCE")}
                 onSelectCitation={(cit) => {
                   setInspectedFile(null);
                   setInspectedCitation(cit);
@@ -2073,6 +2516,7 @@ export default function KavalInvestigatorApp() {
                     tag,
                   };
                   setMemoryNotes((prev) => [note, ...prev]);
+                  showToast("Case note saved.");
                 }}
                 onGenerateDoc={handleGenerateDoc}
                 onSaveTemplate={(name, type, description) => {
@@ -2088,6 +2532,7 @@ export default function KavalInvestigatorApp() {
                       createdAt: formatIstTimestamp(new Date()),
                     },
                   ]);
+                  showToast(`Template "${name}" saved.`);
                 }}
                 onSelectCitation={(cit) => {
                   setInspectedFile(null);
@@ -2101,11 +2546,21 @@ export default function KavalInvestigatorApp() {
                 auditLog={auditLog}
                 chainValid={chainValid}
                 role={user.role}
+                cases={cases}
                 activeCase={activeCase}
                 ollamaConfig={ollamaConfig}
                 onUpdateOllama={setOllamaConfig}
                 onExportAudit={handleExportAudit}
                 onExportAnonymizedCase={handleExportAnonymizedCase}
+                onBackToCases={() => navigateToTab("DASHBOARD")}
+              />
+            )}
+
+            {activeTab === "HELP" && (
+              <HelpGuideView
+                onStartTour={startGuidedTour}
+                onNavigate={(tab) => navigateToTab(tab)}
+                onBackToCases={() => navigateToTab("DASHBOARD")}
               />
             )}
           </div>
@@ -2133,8 +2588,8 @@ export default function KavalInvestigatorApp() {
                 <FileSearch className="mt-0.5 h-4 w-4 shrink-0 text-[var(--info)]" />
                 <span>
                   {inspectedCitation
-                    ? `Verified Citation — ${inspectedCitation.fileName}${inspectedCitation.sheetName ? ` · Sheet ${inspectedCitation.sheetName}` : ""} (Row ${inspectedCitation.rowNumber})`
-                    : `Raw Evidence File — ${inspectedFile?.fileName}`}
+                    ? `Source Proof — ${inspectedCitation.fileName}${inspectedCitation.sheetName ? ` · Sheet ${inspectedCitation.sheetName}` : ""} (Row ${inspectedCitation.rowNumber})`
+                    : `Original Case File — ${inspectedFile?.fileName}`}
                 </span>
               </div>
               <button
@@ -2154,11 +2609,11 @@ export default function KavalInvestigatorApp() {
               {inspectedSourceFile && (
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3.5 font-mono text-[11px]">
                   <div className="break-all text-[var(--text-secondary)]">
-                    Read-Only Path:{" "}
+                    Original File Location:{" "}
                     <span className="text-[var(--info)]">{inspectedSourceFile.readOnlyPath}</span>
                   </div>
                   <div className="mt-1 break-all text-[var(--text-secondary)]">
-                    SHA-256:{" "}
+                    Tamper-Proof Seal (SHA-256):{" "}
                     <span className="text-[var(--ok)]">{inspectedSourceFile.sha256}</span>
                   </div>
                 </div>
@@ -2167,7 +2622,7 @@ export default function KavalInvestigatorApp() {
               {inspectedCitation && (
                 <div className="k-callout k-callout-info flex-col gap-1">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--info)]">
-                    Cited Excerpt · {inspectedCitation.crimeNumber}
+                    Matching Line · {inspectedCitation.crimeNumber}
                   </div>
                   <div className="break-words font-mono text-xs text-[var(--text-primary)]">
                     {inspectedCitation.excerpt}
@@ -2178,7 +2633,7 @@ export default function KavalInvestigatorApp() {
               {inspectedSourceFile && (
                 <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-inset)]">
                   <div className="border-b border-[var(--border)] px-3.5 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Unaltered Source Content
+                    Original Unaltered File Content
                   </div>
                   <div className="max-h-[460px] overflow-auto p-2 font-mono text-[11px]">
                     {inspectedSourceFile.rawContent.split("\n").map((line, idx) => {
@@ -2205,6 +2660,38 @@ export default function KavalInvestigatorApp() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ==================== INTERACTIVE GUIDED TOUR ==================== */}
+      {tourStepIndex !== null && (
+        <GuidedTourOverlay
+          stepIndex={tourStepIndex}
+          onChangeStep={goToTourStep}
+          onClose={() => {
+            setTourStepIndex(null);
+            showToast("Guided tour closed. Click Help (?) anytime to restart.");
+          }}
+        />
+      )}
+
+      {/* ==================== TOAST CONFIRMATION ==================== */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="k-toast"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--ok)]" />
+          <span className="min-w-0 flex-1 break-words">{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+            aria-label="Dismiss notification"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
@@ -2303,7 +2790,7 @@ export default function KavalInvestigatorApp() {
               </div>
               <div className="sm:col-span-2">
                 <label className="text-[var(--text-secondary)]">
-                  Assigned Read-Only Evidence Folder
+                  Case Files Folder (Read-Only)
                 </label>
                 <Input
                   required

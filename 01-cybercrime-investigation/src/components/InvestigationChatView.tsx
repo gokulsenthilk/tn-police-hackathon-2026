@@ -34,54 +34,80 @@ interface Props {
 const QUICK_PROMPTS = [
   {
     lang: "EN",
-    label: "Show the crypto USDT wallet trail",
-  },
-  {
-    lang: "EN",
+    topic: "Money Trail",
+    featured: true,
     label: "Where did the money go?",
   },
   {
     lang: "EN",
-    label: "Which accounts had ATM withdrawals?",
-  },
-  {
-    lang: "EN",
-    label: "Which accounts are pending bank response?",
-  },
-  {
-    lang: "EN",
-    label: "What is missing?",
-  },
-  {
-    lang: "EN",
+    topic: "Calls & Suspects",
+    featured: true,
     label: "Show top contacted numbers and mule bank transfers",
   },
   {
     lang: "TA",
+    topic: "தமிழ்",
+    featured: true,
     label: "இந்த வழக்கில் முக்கிய சந்தேக நபர்கள் மற்றும் வங்கி பரிமாற்றங்களைக் காட்டு",
   },
   {
     lang: "EN",
-    label: "Correlate night-time calls with rapid bank debits",
-  },
-  {
-    lang: "TA",
-    label: "அடுத்து என்ன விசாரணை நடவடிக்கை எடுக்க வேண்டும்?",
-  },
-  {
-    lang: "EN",
-    label: "Show cross-case links for this case",
+    topic: "Missing Info",
+    featured: true,
+    label: "What is missing?",
   },
   {
     lang: "EN",
-    label: "What legal sections apply to this case?",
+    topic: "Bank Replies",
+    featured: true,
+    label: "Which accounts are pending bank response?",
   },
   {
     lang: "EN",
+    topic: "Notices",
+    featured: true,
     label: "Generate Section 94 BNSS notice to Airtel",
   },
   {
     lang: "EN",
+    topic: "Crypto",
+    featured: false,
+    label: "Show the crypto USDT wallet trail",
+  },
+  {
+    lang: "EN",
+    topic: "ATM",
+    featured: false,
+    label: "Which accounts had ATM withdrawals?",
+  },
+  {
+    lang: "EN",
+    topic: "Timeline",
+    featured: false,
+    label: "Correlate night-time calls with rapid bank debits",
+  },
+  {
+    lang: "TA",
+    topic: "தமிழ்",
+    featured: false,
+    label: "அடுத்து என்ன விசாரணை நடவடிக்கை எடுக்க வேண்டும்?",
+  },
+  {
+    lang: "EN",
+    topic: "Cross-Case",
+    featured: false,
+    label: "Show cross-case links for this case",
+  },
+  {
+    lang: "EN",
+    topic: "Legal",
+    featured: false,
+    label: "What legal sections apply to this case?",
+  },
+  {
+    lang: "EN",
+    topic: "Verification",
+    featured: false,
     label: "Check passport and flight records",
   },
 ];
@@ -293,7 +319,12 @@ export default function InvestigationChatView({
 }: Props) {
   const [input, setInput] = useState("");
   const [showPrompts, setShowPrompts] = useState(false);
+  const [showAllStarters, setShowAllStarters] = useState(false);
   const feedEndRef = useRef<HTMLDivElement>(null);
+  const visibleStarters = showAllStarters
+    ? QUICK_PROMPTS
+    : QUICK_PROMPTS.filter((p) => p.featured);
+  const extraCount = QUICK_PROMPTS.length - QUICK_PROMPTS.filter((p) => p.featured).length;
 
   useEffect(() => {
     if (messages.length === 0 && !isSending) return;
@@ -315,7 +346,7 @@ export default function InvestigationChatView({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="k-section-eyebrow">
             <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Investigation Chat
+            Ask AI Assistant
           </span>
           <span className="text-[var(--border-strong)]">·</span>
           <span lang="ta" className="font-ta text-[11px] text-[var(--text-muted)]">
@@ -323,7 +354,7 @@ export default function InvestigationChatView({
           </span>
           <span className="hidden text-[var(--border-strong)] sm:inline">·</span>
           <span className="hidden text-[11px] text-[var(--text-muted)] sm:inline">
-            Scoped to <span className="font-mono font-semibold text-[var(--text-primary)]">{activeCase.crimeNumber}</span>
+            Case: <span className="font-mono font-semibold text-[var(--text-primary)]">{activeCase.crimeNumber}</span>
           </span>
         </div>
 
@@ -334,12 +365,12 @@ export default function InvestigationChatView({
               size="sm"
               onClick={() => setShowPrompts((v) => !v)}
             >
-              {showPrompts ? "Hide prompts" : "Suggested prompts"}
+              {showPrompts ? "Hide questions" : "Sample questions"}
             </Button>
           )}
-          <span className="k-badge k-badge-ok">
+          <span className="k-badge k-badge-ok" title="Every finding is checked against your uploaded case files">
             <ShieldCheck className="h-3 w-3" />
-            Citation Guard
+            Source-Verified
           </span>
         </div>
       </div>
@@ -350,8 +381,8 @@ export default function InvestigationChatView({
           <div className="k-callout k-callout-crit mx-auto max-w-4xl">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crit)]" />
             <span>
-              <strong>Administrator role active:</strong> Investigation queries are blocked at the API (
-              <code className="font-mono">403 Forbidden</code>). Switch to <strong>IO</strong> in the top bar to query case records.
+              <strong>System Admin mode active:</strong> Only Investigating Officers can ask case questions.
+              Switch to <strong>Officer</strong> in the top-right menu to query case records.
             </span>
           </div>
         </div>
@@ -396,16 +427,16 @@ export default function InvestigationChatView({
                 <Sparkles className="h-5 w-5" />
               </div>
               <h3 className="mt-3 text-center text-sm font-bold text-[var(--text-primary)]">
-                Query {activeCase.crimeNumber} Evidence
+                Ask About {activeCase.crimeNumber}
               </h3>
               <p className="mt-1 w-full max-w-md px-1 text-center text-xs leading-relaxed text-[var(--text-secondary)]">
-                Ask in <strong className="text-[var(--text-primary)]">English</strong>,{" "}
-                <strong lang="ta" className="font-ta text-[var(--text-primary)]">தமிழ்</strong>, or Tanglish.
-                Every finding links directly to its verified source row.
+                Type a question in <strong className="text-[var(--text-primary)]">English</strong>,{" "}
+                <strong lang="ta" className="font-ta text-[var(--text-primary)]">தமிழ்</strong>, or Tanglish — or pick a common question below.
+                Every answer links to its exact proof line in the case files.
               </p>
 
               <div className="mt-5 grid w-full min-w-0 gap-2 sm:mt-6 sm:grid-cols-2">
-                {QUICK_PROMPTS.map((p) => (
+                {visibleStarters.map((p) => (
                   <button
                     key={p.label}
                     type="button"
@@ -414,9 +445,14 @@ export default function InvestigationChatView({
                     className="group flex min-h-11 w-full min-w-0 items-start justify-between gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left shadow-[var(--shadow)] transition hover:border-[var(--accent)] disabled:opacity-50"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className={p.lang === "TA" ? "k-badge k-badge-accent !px-1.5 !py-0 !text-[9px]" : "k-badge k-badge-info !px-1.5 !py-0 !text-[9px]"}>
-                        {p.lang}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={p.lang === "TA" ? "k-badge k-badge-accent !px-1.5 !py-0 !text-[9px]" : "k-badge k-badge-info !px-1.5 !py-0 !text-[9px]"}>
+                          {p.lang}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+                          {p.topic}
+                        </span>
+                      </div>
                       <div
                         lang={p.lang === "TA" ? "ta" : "en"}
                         className={`mt-1.5 break-words text-xs font-medium text-[var(--text-primary)] ${p.lang === "TA" ? "font-ta" : "leading-snug"}`}
@@ -427,6 +463,17 @@ export default function InvestigationChatView({
                     <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition group-hover:text-[var(--accent)]" />
                   </button>
                 ))}
+              </div>
+              <div className="mt-3">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setShowAllStarters((v) => !v)}
+                >
+                  {showAllStarters
+                    ? "Show fewer questions"
+                    : `Show ${extraCount} more questions (Crypto, ATM, Legal, Timeline)`}
+                </Button>
               </div>
             </div>
           ) : (
@@ -467,7 +514,7 @@ export default function InvestigationChatView({
                         <Sparkles className="h-3 w-3" />
                       </span>
                       <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-primary)]">
-                        Kaval AI Brief
+                        AI Answer
                       </span>
                       {m.isLegalAdvisory && (
                         <span className="k-badge k-badge-warn">Legal Advisory</span>
@@ -505,31 +552,31 @@ export default function InvestigationChatView({
 
                   {/* Verified Sources Footer */}
                   {m.citations.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)]/50 px-3 py-2.5 sm:px-4">
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)]/50 px-3 py-2.5 sm:px-4"
+                      title={`Engine: ${m.modelVersion}`}
+                    >
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                           <BookOpen className="h-3 w-3 text-[var(--info)]" />
-                          Sources
+                          Proof (click to view)
                         </span>
                         {m.citations.map((c) => (
                           <button
                             key={c.id}
                             type="button"
                             onClick={() => onSelectCitation(c)}
-                            className={`inline-flex max-w-full items-center gap-1 break-all rounded border px-2 py-0.5 font-mono text-[10.5px] font-medium transition hover:opacity-85 ${
+                            className={`inline-flex max-w-full items-center gap-1 break-all rounded border px-2 py-1 font-mono text-[10.5px] font-medium transition hover:opacity-85 ${
                               c.isCrossCase
                                 ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]"
                                 : "border-[var(--info)]/35 bg-[var(--info-soft)] text-[var(--info)]"
                             }`}
                           >
                             {c.isCrossCase ? `${c.crimeNumber} · ` : ""}
-                            {c.fileName}:{c.rowNumber}
+                            {c.fileName} (Row {c.rowNumber})
                           </button>
                         ))}
                       </div>
-                      <span className="font-mono text-[9.5px] text-[var(--text-muted)]">
-                        {m.modelVersion}
-                      </span>
                     </div>
                   )}
                 </article>
@@ -550,7 +597,7 @@ export default function InvestigationChatView({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask in English or தமிழ் (e.g., 'Show top numbers', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
+            placeholder="Ask in English or தமிழ் (e.g., 'Where did the money go?', 'வங்கி பரிமாற்றங்களைக் காட்டு')..."
             className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <Button

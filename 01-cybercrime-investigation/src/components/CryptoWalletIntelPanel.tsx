@@ -80,9 +80,9 @@ export default function CryptoWalletIntelPanel({
       <div className="k-panel overflow-hidden" id="wallet-intel-panel">
         <div className="k-panel-head">
           <div className="holder-explorer-title">
-            <span className="k-section-eyebrow">Wallet Intelligence</span>
+            <span className="k-section-eyebrow">Wallet Details</span>
             <span lang="ta" className="holder-explorer-ta font-ta normal-case tracking-normal">
-              பணப்பை நுண்ணறிவு
+              பணப்பை விவரங்கள்
             </span>
           </div>
           <Button size="sm" variant="outline" onClick={onClose}>Close</Button>
@@ -102,9 +102,9 @@ export default function CryptoWalletIntelPanel({
       <div className="k-panel-head">
         <div className="min-w-0">
           <div className="holder-explorer-title">
-            <span className="k-section-eyebrow">Wallet Intelligence</span>
+            <span className="k-section-eyebrow">Wallet Details</span>
             <span lang="ta" className="holder-explorer-ta font-ta normal-case tracking-normal">
-              பணப்பை நுண்ணறிவு
+              பணப்பை விவரங்கள்
             </span>
           </div>
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2">
@@ -121,12 +121,12 @@ export default function CryptoWalletIntelPanel({
 
       <div className="k-kpi-strip k-kpi-strip-workbench">
         {[
-          ["Traced Value", formatTokenAndInr(intel.tracedValue, intel.tokens[0] || "token", intel.amountInr)],
-          ["Total Inflows", `${intel.totalReceived}`],
-          ["Total Outflows", `${intel.totalSent}`],
-          ["Net Held (evidence)", `${intel.netHeld}`],
+          ["Traced Amount", formatTokenAndInr(intel.tracedValue, intel.tokens[0] || "token", intel.amountInr)],
+          ["Total Received", `${intel.totalReceived}`],
+          ["Total Sent", `${intel.totalSent}`],
+          ["Remaining in Wallet", `${intel.netHeld}`],
           ["Transactions", String(intel.txCount)],
-          ["Citation", intel.citation ? `Row ${intel.citation.rowNumber}` : "—"],
+          ["Proof", intel.citation ? `Row ${intel.citation.rowNumber}` : "—"],
         ].map(([label, value]) => (
           <div key={label} className="k-kpi-cell">
             <div className="k-kpi-label">{label}</div>
@@ -137,22 +137,22 @@ export default function CryptoWalletIntelPanel({
 
       <div className="space-y-4 p-4">
         <p className="text-[11px] text-[var(--text-secondary)]">
-          Balances below are traced from case evidence only. Off-record or live wallet balances are never invented.
-          Missing exchange attribution stays Unattributed.
+          Amounts below come strictly from your uploaded case files — live blockchain balances are not fetched.
+          Wallets without an identified exchange stay labeled Unattributed.
         </p>
 
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={role !== "IO"} onClick={() => setEditOpen((v) => !v)}>
-            Edit Entity
+            Rename / Label
           </Button>
           <Button size="sm" variant="outline" disabled={role !== "IO"} onClick={() => setAlertOpen((v) => !v)}>
-            Create Alert
+            Set Watch Alert
           </Button>
           <Button size="sm" variant="outline" onClick={() => onTraceAddress(intel.address)}>
-            Trace Address
+            Highlight Path
           </Button>
           <Button size="sm" variant="primary" onClick={() => onVisualize(intel.address)}>
-            Visualize
+            Show in Flow Diagram
           </Button>
         </div>
 
@@ -261,7 +261,7 @@ export default function CryptoWalletIntelPanel({
         </div>
 
         <div>
-          <div className="k-section-eyebrow">Balance Over Time (evidence timestamps)</div>
+          <div className="k-section-eyebrow">Wallet Balance Over Time</div>
           {chart ? (
             <div className="mt-2 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3">
               <svg viewBox={`0 0 ${chart.w} ${chart.h}`} className="h-32 w-full" role="img" aria-label="Cumulative traced balance over evidence timestamps">
@@ -285,10 +285,10 @@ export default function CryptoWalletIntelPanel({
         <div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant={flowTab === "IN" ? "primary" : "outline"} onClick={() => setFlowTab("IN")}>
-              Inflows ({intel.inflows.length})
+              Money Received ({intel.inflows.length})
             </Button>
             <Button size="sm" variant={flowTab === "OUT" ? "primary" : "outline"} onClick={() => setFlowTab("OUT")}>
-              Outflows ({intel.outflows.length})
+              Money Sent ({intel.outflows.length})
             </Button>
           </div>
           <div className="mt-2 space-y-2">

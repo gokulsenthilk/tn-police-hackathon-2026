@@ -91,6 +91,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
   const [draft, setDraft] = useState<NcrpUploadDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hashing, setHashing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [existingCaseId, setExistingCaseId] = useState(cases[0]?.id || "");
@@ -216,7 +217,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
         <div className="k-panel-head shrink-0">
           <div className="min-w-0">
             <h3 id="ncrp-upload-title" className="text-sm font-bold text-[var(--text-primary)]">
-              Upload NCRP file
+              Upload NCRP Excel / CSV File
             </h3>
             <div lang="ta" className="font-ta text-[11px] text-[var(--text-muted)]">
               NCRP கோப்பை பதிவேற்று
@@ -234,9 +235,8 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
 
         <div className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Load an NCRP / I4C CFCFRMS money-trail workbook into the Case Dashboard. Standard
-            columns are auto-detected. Malformed rows are listed with reasons and are never
-            silently dropped or rewritten.
+            Upload an NCRP money-trail Excel or CSV file to create a new case or update an existing one.
+            Standard columns are matched automatically, and any rows with missing information are shown below.
           </p>
 
           <input
@@ -251,16 +251,44 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
             }}
           />
 
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="primary"
-              disabled={disabled || hashing}
-              loading={hashing}
-              icon={<Upload className="h-3.5 w-3.5" />}
-              onClick={() => inputRef.current?.click()}
-            >
-              {hashing ? "Hashing…" : "Choose .xlsx, .xls, or .csv"}
-            </Button>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!disabled && !hashing) setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              if (disabled || hashing) return;
+              const file = e.dataTransfer.files?.[0];
+              if (file) void inspectFile(file);
+            }}
+            className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition ${
+              isDragging
+                ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                : "border-[var(--border-strong)] bg-[var(--surface-inset)]"
+            }`}
+          >
+            <Upload className="h-6 w-6 text-[var(--accent)]" />
+            <div className="mt-2 text-xs font-semibold text-[var(--text-primary)]">
+              {draft ? "Replace selected file" : "Drop your NCRP Excel or CSV file here"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+              Supports .xlsx, .xls, and .csv files
+            </div>
+            <div className="mt-3">
+              <Button
+                variant={draft ? "outline" : "primary"}
+                size="sm"
+                disabled={disabled || hashing}
+                loading={hashing}
+                icon={<Upload className="h-3.5 w-3.5" />}
+                onClick={() => inputRef.current?.click()}
+              >
+                {hashing ? "Checking file…" : draft ? "Choose Different File" : "Choose Excel or CSV File"}
+              </Button>
+            </div>
           </div>
 
           {error && (
@@ -282,8 +310,8 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
                     </div>
                     <div className="mt-1 flex min-w-0 items-start gap-1.5 font-mono text-[11px] text-[var(--ok)]">
                       <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span className="break-all" title={draft.sha256}>
-                        SHA-256 {shortHash(draft.sha256)}
+                      <span className="break-all" title={`SHA-256: ${draft.sha256}`}>
+                        Tamper-proof seal verified ({shortHash(draft.sha256)})
                       </span>
                     </div>
                   </div>
@@ -311,9 +339,9 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
               {parsedPreview && (
                 <div className="k-panel overflow-hidden">
                   <div className="k-panel-head">
-                    <span className="k-section-eyebrow">Parse preview</span>
+                    <span className="k-section-eyebrow">File Check Summary</span>
                     <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                      {parsedPreview.rows.length} accepted · {parsedPreview.rejected.length} rejected
+                      {parsedPreview.rows.length} ready · {parsedPreview.rejected.length} skipped
                     </span>
                   </div>
                   <div className="space-y-2 p-4 text-xs">
@@ -332,7 +360,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
                     ))}
                     {parsedPreview.rejected.length === 0 ? (
                       <div className="text-[var(--text-secondary)]">
-                        No rows were rejected from this sheet.
+                        All rows look valid and ready to load.
                       </div>
                     ) : (
                       parsedPreview.rejected.map((r) => (
@@ -351,7 +379,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
 
               <div className="k-panel overflow-hidden">
                 <div className="k-panel-head">
-                  <span className="k-section-eyebrow">Load destination</span>
+                  <span className="k-section-eyebrow">Where should this file go?</span>
                 </div>
                 <div className="space-y-3 p-4 text-xs">
                   <div className="max-w-full overflow-x-auto">
@@ -383,8 +411,8 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
                         }
                       }}
                       options={[
-                        { value: "new", label: "New case" },
-                        { value: "existing", label: "Existing case" },
+                        { value: "new", label: "Create new case" },
+                        { value: "existing", label: "Add to existing case" },
                       ]}
                     />
                   </div>
@@ -492,7 +520,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
               }
             }}
           >
-            Load into Dashboard
+            Save to Cases
           </Button>
         </div>
       </div>

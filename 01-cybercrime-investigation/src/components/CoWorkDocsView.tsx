@@ -130,9 +130,9 @@ export default function CoWorkDocsView({
         <div className="k-panel overflow-hidden">
           <div className="k-panel-head">
             <div>
-              <div className="k-section-eyebrow">Suggested Investigative Steps</div>
+              <div className="k-section-eyebrow">Recommended Next Steps</div>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Grounded in detected case gaps. Requires explicit IO approval.
+                Based on missing details found in case files. Tick to mark officer approval.
               </p>
             </div>
             <span className="k-badge font-mono">
@@ -205,11 +205,11 @@ export default function CoWorkDocsView({
             <div className="k-panel-head">
               <span className="k-section-eyebrow">
                 <Scale className="h-3.5 w-3.5 text-[var(--warn)]" />
-                On-Demand Legal Reference
+                Applicable Cyber Laws (On Request)
               </span>
               {!legalPanelUnlocked && (
                 <Button size="sm" variant="outline" onClick={onRequestLegalPanel}>
-                  Request Provisions
+                  Show Legal Sections
                 </Button>
               )}
             </div>
@@ -217,9 +217,9 @@ export default function CoWorkDocsView({
             <div className="p-4">
               {!legalPanelUnlocked ? (
                 <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Applicable provisions (BNS 2023, IT Act 2000, BNSS 2023, BSA 2023) are withheld
-                  until explicitly requested. Click <strong>Request Provisions</strong> above to view
-                  advisory sections mapped to {activeCase.crimeNumber}.
+                  Relevant legal sections (BNS 2023, IT Act 2000, BNSS 2023, BSA 2023) are kept hidden
+                  until you request them. Click <strong>Show Legal Sections</strong> above to view advisory
+                  sections for {activeCase.crimeNumber}.
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -255,26 +255,26 @@ export default function CoWorkDocsView({
             <div className="k-panel-head">
               <span className="k-section-eyebrow">
                 <StickyNote className="h-3.5 w-3.5 text-[var(--info)]" />
-                Case Memory Notes
+                Officer Case Notes
               </span>
               <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
-                Isolated to {activeCase.crimeNumber}
+                Saved only for {activeCase.crimeNumber}
               </span>
             </div>
             <div className="p-4">
               <div className="flex flex-col gap-2 sm:flex-row">
                 <SearchableSelect
                   fullWidth={false}
-                  className="w-full sm:w-[140px]"
+                  className="w-full sm:w-[155px]"
                   value={noteTag}
                   onChange={setNoteTag}
                   options={[
-                    { value: "LEAD", label: "LEAD" },
-                    { value: "VERIFIED", label: "VERIFIED" },
-                    { value: "GAP", label: "GAP" },
-                    { value: "SUPERVISOR_NOTE", label: "SUPERVISOR" },
+                    { value: "LEAD", label: "Lead / Clue" },
+                    { value: "VERIFIED", label: "Verified Fact" },
+                    { value: "GAP", label: "Missing Info" },
+                    { value: "SUPERVISOR_NOTE", label: "Supervisor Note" },
                   ]}
-                  aria-label="Note tag"
+                  aria-label="Note category"
                 />
                 <Input
                   type="text"
@@ -297,7 +297,7 @@ export default function CoWorkDocsView({
               <div className="mt-3 max-h-48 space-y-2 overflow-y-auto">
                 {memoryNotes.length === 0 ? (
                   <p className="text-xs text-[var(--text-muted)]">
-                    No case memory notes recorded yet.
+                    No officer notes added yet.
                   </p>
                 ) : (
                   memoryNotes.map((n) => (
@@ -327,11 +327,10 @@ export default function CoWorkDocsView({
           <div>
             <div className="k-section-eyebrow">
               <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Draft Report & Section 94 BNSS Generator
+              Draft Official Notices & Reports
             </div>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Documents are watermarked <strong>DRAFT</strong>, SHA-256 hashed, and versioned in the
-              separate output folder. Emails are plain-text drafts only.
+              Every generated document is clearly marked <strong>DRAFT</strong>, tamper-proof sealed, and saved separately so original files are never touched.
             </p>
           </div>
           <span className="k-badge font-mono">{templates.length} templates</span>
@@ -342,8 +341,8 @@ export default function CoWorkDocsView({
             <div className="k-callout k-callout-crit mb-4">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crit)]" />
               <span>
-                <strong>Administrator role active:</strong> Switch to <strong>IO</strong> in the
-                header to generate case documents.
+                <strong>System Admin mode active:</strong> Switch to <strong>Officer</strong> in the
+                top-right menu to create case documents.
               </span>
             </div>
           )}
@@ -405,10 +404,11 @@ export default function CoWorkDocsView({
               <Button
                 type="submit"
                 variant="primary"
+                className="w-full sm:w-auto"
                 disabled={role !== "IO"}
                 icon={<FileText className="h-3.5 w-3.5" />}
               >
-                Generate Versioned Draft
+                Create Draft Document
               </Button>
 
               <div className="flex w-full min-w-0 flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:items-center">
@@ -444,7 +444,7 @@ export default function CoWorkDocsView({
           {generatedDocs.length > 0 && (
             <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-4">
               <div className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">
-                <span>Versioned Output Registry</span>
+                <span>Saved Draft Documents</span>
                 <span className="break-all font-mono normal-case">{activeCase.outputFolder}</span>
               </div>
               {generatedDocs.map((d) => (

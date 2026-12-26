@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Briefcase, CheckCircle2, Download, Search, Upload } from "lucide-react";
+import { Briefcase, CheckCircle2, Download, Play, Search, Sparkles, Upload, X } from "lucide-react";
 import { buildCaseDashboard } from "@/lib/caseDashboard";
 import { formatInr } from "@/lib/crypto";
 import { downloadSampleNcrpExcel } from "@/lib/excelIntake";
@@ -30,6 +30,7 @@ interface Props {
   onCloseUpload: () => void;
   onLoadNcrp: (request: NcrpLoadRequest) => Promise<void> | void;
   onOpenCase: (caseId: string) => void;
+  onStartTour?: () => void;
   onOpenWalletIntel: (caseId: string) => void;
   onDismissLoadResult?: () => void;
 }
@@ -45,10 +46,12 @@ export default function CaseDashboardView({
   onCloseUpload,
   onLoadNcrp,
   onOpenCase,
+  onStartTour,
   onOpenWalletIntel,
   onDismissLoadResult,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [showQuickStart, setShowQuickStart] = useState(true);
   const model = useMemo(() => buildCaseDashboard(cases, requests), [cases, requests]);
   const q = query.trim().toLowerCase();
   const rows = model.rows.filter((r) =>
@@ -80,50 +83,102 @@ export default function CaseDashboardView({
               </span>
             </div>
             <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              Multi-case overview across loaded seed and uploaded cases. Counts are computed from parsed evidence only.
+              Overview of all active and uploaded cybercrime cases. Totals are calculated automatically from verified case files.
             </p>
           </div>
           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
             <Button
               variant="outline"
-              className="max-w-full"
+              className="w-full max-w-full sm:w-auto"
               icon={<Download className="h-3.5 w-3.5" />}
               data-testid="download-sample-ncrp"
               onClick={() => downloadSampleNcrpExcel()}
             >
-              Download Sample NCRP .xlsx
+              Sample NCRP Excel
             </Button>
             <Button
               variant="primary"
-              className="max-w-full"
+              className="w-full max-w-full sm:w-auto"
               disabled={role !== "IO"}
               icon={<Upload className="h-3.5 w-3.5" />}
               data-testid="upload-ncrp-file"
               onClick={onOpenUpload}
             >
-              Upload NCRP file
+              Upload NCRP Excel
             </Button>
           </div>
         </div>
         <div className="k-kpi-strip">
           <div className="k-kpi-cell">
-            <div className="k-kpi-label">Active / Review Cases</div>
+            <div className="k-kpi-label">Active Cases</div>
             <div className="k-kpi-value" data-testid="kpi-active-cases">{model.kpis.activeCases}</div>
           </div>
           <div className="k-kpi-cell">
-            <div className="k-kpi-label">Total Reported Fraud</div>
+            <div className="k-kpi-label">Total Loss Reported</div>
             <div className="k-kpi-value" data-testid="kpi-reported-fraud">{formatInr(model.kpis.totalFraudInr)}</div>
           </div>
           <div className="k-kpi-cell">
-            <div className="k-kpi-label">Linked Accounts / Suspects</div>
+            <div className="k-kpi-label">Linked Bank Accounts</div>
             <div className="k-kpi-value" data-testid="kpi-linked-accounts">{model.kpis.linkedAccountsOrSuspects}</div>
           </div>
           <div className="k-kpi-cell">
-            <div className="k-kpi-label">Pending Bank / Telecom</div>
+            <div className="k-kpi-label">Pending Bank Replies</div>
             <div className="k-kpi-value" data-testid="kpi-pending-responses">{model.kpis.pendingResponses}</div>
           </div>
         </div>
       </div>
+
+      {showQuickStart && (
+        <div className="k-panel overflow-hidden">
+          <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <span>How to investigate a case in 3 simple steps</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {onStartTour && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  icon={<Play className="h-3 w-3" />}
+                  onClick={onStartTour}
+                >
+                  Guided Tour
+                </Button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowQuickStart(false)}
+                className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                aria-label="Hide quick start guide"
+                title="Hide guide"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="grid gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3 sm:grid-cols-3 sm:gap-3 sm:px-5 sm:py-3.5">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
+              <div className="font-bold text-[var(--accent)]">1. Open or Upload a Case</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Click any case below, or use <strong>Upload NCRP Excel</strong> to add a new complaint.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
+              <div className="font-bold text-[var(--accent)]">2. Ask AI or Check Trails</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Ask questions in English or தமிழ், or open <strong>Investigate</strong> for bank, crypto &amp; call trails.
+              </p>
+            </div>
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
+              <div className="font-bold text-[var(--accent)]">3. Draft Notices &amp; Report</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Open <strong>Notices &amp; Report</strong> to create bank/telecom notices and download Word/PDF reports.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {loadResult && (
         <div className="k-callout k-callout-info flex-wrap items-center justify-between gap-3" data-testid="ncrp-load-banner">
@@ -137,7 +192,7 @@ export default function CaseDashboardView({
                 {loadResult.crimeNumber} · {loadResult.title} · {loadResult.fileName}: {loadResult.rowsRead} row(s)
                 parsed
                 {loadResult.rowsRejected > 0
-                  ? `, ${loadResult.rowsRejected} rejected (see Evidence Intake for reasons)`
+                  ? `, ${loadResult.rowsRejected} rejected (see Case Files for reasons)`
                   : ""}
                 .
               </div>
@@ -177,36 +232,47 @@ export default function CaseDashboardView({
               <thead>
                 <tr>
                   <th></th>
-                  <th>Case / NCRP</th>
-                  <th>Title</th>
+                  <th>Case / NCRP ID</th>
+                  <th>Case Title</th>
                   <th>Status</th>
-                  <th>Investigator</th>
-                  <th>Fraud Amount</th>
+                  <th>Officer</th>
+                  <th>Reported Loss</th>
                   <th>Accounts</th>
-                  <th>Txns</th>
+                  <th>Transactions</th>
                   <th>ATM</th>
-                  <th>Crypto</th>
-                  <th>Pending</th>
+                  <th>Crypto Wallets</th>
+                  <th>Pending Replies</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr
                     key={r.caseId}
-                    className={highlightedCaseId === r.caseId ? "ncrp-case-highlight" : undefined}
+                    onClick={() => onOpenCase(r.caseId)}
+                    className={`cursor-pointer ${highlightedCaseId === r.caseId ? "ncrp-case-highlight" : ""}`}
                     data-testid={highlightedCaseId === r.caseId ? "highlighted-case-row" : undefined}
                   >
                     <td>
                       <div className="flex flex-col items-start gap-1">
-                        <Button size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenCase(r.caseId);
+                          }}
+                        >
                           Open Case
                         </Button>
                         <button
                           type="button"
-                          className="text-[11px] font-semibold text-[var(--info)]"
-                          onClick={() => onOpenWalletIntel(r.caseId)}
+                          className="text-[11px] font-semibold text-[var(--info)] hover:underline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenWalletIntel(r.caseId);
+                          }}
                         >
-                          Wallet Intel
+                          Crypto Wallets
                         </button>
                       </div>
                     </td>
@@ -228,8 +294,11 @@ export default function CaseDashboardView({
                       <button
                         type="button"
                         className="rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-2 py-1 font-semibold text-[var(--info)]"
-                        onClick={() => onOpenWalletIntel(r.caseId)}
-                        title="Open Crypto / Wallet Intel"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenWalletIntel(r.caseId);
+                        }}
+                        title="Open Crypto Wallets"
                       >
                         {r.cryptoWallets}
                       </button>
@@ -254,22 +323,22 @@ export default function CaseDashboardView({
             <div className="font-mono text-[11px] text-[var(--text-muted)]">NCRP {r.ncrpId}</div>
             <div className="mt-1 text-sm">{r.title}</div>
             <div lang="ta" className="font-ta text-xs text-[var(--text-muted)]">{r.titleTa}</div>
-            <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] text-[var(--text-secondary)]">
-              <span>{r.status}</span>
-              <span>{r.investigator}</span>
-              <span>{formatInr(r.reportedFraudInr)}</span>
-              <span>Accounts {r.linkedAccounts}</span>
-              <span>Txns {r.financialTxCount}</span>
-              <span>ATM {r.atmWithdrawals}</span>
-              <span>Crypto wallets {r.cryptoWallets}</span>
-              <span>Pending {r.pendingRequests}</span>
+            <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+              <span>Status: <strong className="text-[var(--text-primary)]">{r.status}</strong></span>
+              <span>Loss: <strong className="text-[var(--accent)]">{formatInr(r.reportedFraudInr)}</strong></span>
+              <span>Officer: {r.investigator}</span>
+              <span>Accounts: {r.linkedAccounts}</span>
+              <span>Transactions: {r.financialTxCount}</span>
+              <span>ATM Withdrawals: {r.atmWithdrawals}</span>
+              <span>Crypto Wallets: {r.cryptoWallets}</span>
+              <span>Pending Replies: {r.pendingRequests}</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" variant="primary" onClick={() => onOpenCase(r.caseId)}>
+              <Button size="sm" variant="primary" className="flex-1 sm:flex-none" onClick={() => onOpenCase(r.caseId)}>
                 Open Case
               </Button>
-              <Button size="sm" variant="outline" onClick={() => onOpenWalletIntel(r.caseId)}>
-                Wallet Intel · {r.cryptoWallets}
+              <Button size="sm" variant="outline" className="flex-1 sm:flex-none" onClick={() => onOpenWalletIntel(r.caseId)}>
+                Crypto Wallets ({r.cryptoWallets})
               </Button>
             </div>
           </div>
