@@ -1849,9 +1849,10 @@ export default function KavalInvestigatorApp() {
           <div className="k-topnav-brand">
             <button
               type="button"
-              className="rounded-md p-2 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
               onClick={() => setMobileNavOpen(true)}
-              aria-label="Open cases sidebar"
+              aria-label="Open cases list"
+              title="Open cases list"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -2072,6 +2073,24 @@ export default function KavalInvestigatorApp() {
                       </span>
                       <ThemeToggle />
                     </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {isTa ? "தானியங்கி பூட்டு" : "Auto-lock"}
+                      </span>
+                      <SearchableSelect
+                        size="sm"
+                        fullWidth={false}
+                        className="w-[96px]"
+                        value={inactivityMinutes}
+                        onChange={setInactivityMinutes}
+                        options={[
+                          { value: 5, label: "5 min" },
+                          { value: 15, label: "15 min" },
+                          { value: 30, label: "30 min" },
+                        ]}
+                        aria-label="Auto-lock timeout"
+                      />
+                    </div>
                   </div>
 
                   {/* Session Controls */}
@@ -2118,7 +2137,7 @@ export default function KavalInvestigatorApp() {
         {mobileNavOpen && (
           <button
             aria-label="Close cases drawer"
-            className="fixed inset-0 z-40 bg-[var(--overlay)] lg:hidden"
+            className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] lg:hidden"
             onClick={() => setMobileNavOpen(false)}
           />
         )}
@@ -2129,31 +2148,19 @@ export default function KavalInvestigatorApp() {
             mobileNavOpen ? "mobile-open" : ""
           } lg:sticky lg:top-[var(--topnav-h)] lg:h-[calc(100dvh-var(--topnav-h))]`}
         >
-          {/* Left Navbar Header: Cases */}
-          <div className="sidebar-head flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-3">
+          {/* Left Navbar Header: Cases Only (Single-Line, Never Wraps) */}
+          <div className="sidebar-head flex items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-3">
             <div className="brand-copy flex min-w-0 items-center gap-2">
-              <Briefcase className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
+              <Briefcase className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+              <span className="truncate text-xs font-bold tracking-[0.06em] uppercase text-[var(--text-primary)]">
                 {isTa ? "வழக்குகள்" : "Cases"}
               </span>
-              <span className="k-badge font-mono !px-1.5 !py-0 !text-[10px]">
+              <span className="k-badge font-mono !px-1.5 !py-0 !text-[10.5px]">
                 {cases.length}
               </span>
             </div>
 
-            <div className="flex items-center gap-1">
-              {user.role === "IO" && !sidebarCollapsed && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileNavOpen(false);
-                    setShowNewCaseModal(true);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-2 py-1 text-[10.5px] font-semibold text-[var(--accent)] transition hover:opacity-85"
-                >
-                  <Plus className="h-3 w-3" /> {isTa ? "புதிய வழக்கு" : "New Case"}
-                </button>
-              )}
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 className="hidden rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:inline-flex"
@@ -2169,7 +2176,7 @@ export default function KavalInvestigatorApp() {
               </button>
               <button
                 type="button"
-                className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] lg:hidden"
                 onClick={() => setMobileNavOpen(false)}
                 aria-label="Close cases sidebar"
               >
@@ -2178,37 +2185,9 @@ export default function KavalInvestigatorApp() {
             </div>
           </div>
 
-          {/* Cases List (Expanded vs Collapsed) */}
+          {/* Cases List (Expanded vs Collapsed) — Zero Duplicated Items */}
           {sidebarCollapsed ? (
             <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">
-              <button
-                type="button"
-                data-tip="All Cases Overview"
-                aria-current={isMultiCaseDashboard ? "page" : undefined}
-                onClick={() => {
-                  navigateToTab("DASHBOARD");
-                  setMobileNavOpen(false);
-                }}
-                className={`nav-item !h-10 !w-10 !justify-center !p-0 ${
-                  isMultiCaseDashboard ? "active" : ""
-                }`}
-                aria-label="All Cases Overview"
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                data-tip="Find Phone / Account / Wallet"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  setShowEntityFinder(true);
-                }}
-                className="nav-item !h-10 !w-10 !justify-center !p-0"
-                aria-label="Find Phone, Account, or Wallet"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <span className="h-px w-7 bg-[var(--border)]" />
               {cases.map((c) => {
                 const isAct = sidebarSelectedCaseId === c.id;
                 const shortNo = c.crimeNumber.replace(/Cr\.\s*No\.\s*/i, "").split("/")[0] || "C";
@@ -2230,7 +2209,7 @@ export default function KavalInvestigatorApp() {
               {user.role === "IO" && (
                 <button
                   type="button"
-                  data-tip="New Case"
+                  data-tip={isTa ? "புதிய வழக்கு" : "New Case"}
                   onClick={() => {
                     setMobileNavOpen(false);
                     setShowNewCaseModal(true);
@@ -2243,42 +2222,20 @@ export default function KavalInvestigatorApp() {
               )}
             </div>
           ) : (
-            <div className="case-copy flex-1 space-y-1.5 overflow-y-auto p-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  setShowEntityFinder(true);
-                }}
-                className="mb-1.5 flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-left text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-              >
-                <span className="inline-flex items-center gap-2 truncate">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[var(--info)]" />
-                  <span className="truncate">{isTa ? "எண் / கணக்கு தேடு..." : "Find Phone / Account..."}</span>
-                </span>
-                <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface-inset)] px-1 font-mono text-[9.5px] text-[var(--text-muted)] lg:inline">
-                  Ctrl+K
-                </kbd>
-              </button>
-              <button
-                type="button"
-                aria-current={isMultiCaseDashboard ? "page" : undefined}
-                onClick={() => {
-                  navigateToTab("DASHBOARD");
-                  setMobileNavOpen(false);
-                }}
-                className={`mb-2 flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
-                  isMultiCaseDashboard
-                    ? "border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "border-[var(--border)] bg-[var(--surface-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                  {isTa ? "அனைத்து வழக்குகள்" : "All Cases Overview"}
-                </span>
-                <span className="font-mono text-[10px] opacity-80">{cases.length}</span>
-              </button>
+            <div className="case-copy flex-1 space-y-2 overflow-y-auto p-3">
+              {user.role === "IO" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setShowNewCaseModal(true);
+                  }}
+                  className="mb-1 flex min-h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--accent)] transition hover:opacity-85"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0" />
+                  <span>{isTa ? "புதிய வழக்கு சேர்" : "New Case"}</span>
+                </button>
+              )}
               {cases.map((c) => {
                 const isAct = sidebarSelectedCaseId === c.id;
                 return (
@@ -2287,83 +2244,32 @@ export default function KavalInvestigatorApp() {
                     type="button"
                     aria-current={isAct ? "true" : undefined}
                     onClick={() => handleSidebarCaseClick(c)}
-                    className={`w-full rounded-lg border p-2.5 text-left transition ${
+                    className={`w-full rounded-xl border p-3 text-left transition ${
                       isAct
-                        ? "border-[var(--accent)]/60 bg-[var(--accent-soft)]"
+                        ? "border-[var(--accent)]/65 bg-[var(--accent-soft)] shadow-[var(--shadow)]"
                         : "border-[var(--border)] bg-[var(--surface-inset)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-1.5">
                       <span className="font-mono text-[11px] font-bold text-[var(--accent)]">
                         {c.crimeNumber}
                       </span>
-                      <span className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[9.5px] font-medium text-[var(--text-secondary)]">
+                      <span className="rounded-md bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
                         {c.district}
                       </span>
                     </div>
-                    <div className="mt-1 line-clamp-2 text-xs font-semibold leading-snug text-[var(--text-primary)]">
-                      {c.title}
+                    <div className={`mt-1 line-clamp-2 text-xs font-semibold leading-snug text-[var(--text-primary)] ${isTa && c.titleTa ? "font-ta" : ""}`}>
+                      {isTa && c.titleTa ? c.titleTa : c.title}
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                    <div className="mt-2 flex items-center justify-between font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
                       <span>{formatInr(c.totalLossInr)}</span>
-                      <span>{c.files.length} files</span>
+                      <span>{c.files.length} {isTa ? "கோப்புகள்" : "files"}</span>
                     </div>
                   </button>
                 );
               })}
             </div>
           )}
-
-          {/* Sidebar Footer: Active Officer + Auto-lock */}
-          <div className="mt-auto space-y-2.5 border-t border-[var(--border)] p-3 text-[11px] text-[var(--text-secondary)]">
-            <div className="footer-copy flex items-center gap-2.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[10.5px] font-bold text-[var(--accent)]">
-                {user.displayName
-                  .split(" ")
-                  .map((p) => p[0])
-                  .slice(0, 2)
-                  .join("")}
-              </div>
-              <div className="min-w-0 flex-1 leading-tight">
-                <div className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
-                  {user.displayName}
-                </div>
-                <div className="truncate font-mono text-[9.5px] text-[var(--text-muted)]">
-                  {user.badgeId} · {user.role === "IO" ? "Investigating Officer" : "System Admin"}
-                </div>
-              </div>
-            </div>
-
-            <div className="footer-copy flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
-              <span className="text-[10.5px] text-[var(--text-muted)]">Auto-lock</span>
-              <SearchableSelect
-                size="sm"
-                fullWidth={false}
-                className="w-[92px]"
-                value={inactivityMinutes}
-                onChange={setInactivityMinutes}
-                options={[
-                  { value: 5, label: "5 min" },
-                  { value: 15, label: "15 min" },
-                  { value: 30, label: "30 min" },
-                ]}
-                aria-label="Auto-lock timeout"
-              />
-            </div>
-
-            <div className="footer-copy md:hidden">
-              <SegmentedControl
-                ariaLabel="Active user role"
-                size="sm"
-                value={user.role}
-                onChange={handleRoleSwitch}
-                options={[
-                  { value: "IO", label: "Officer" },
-                  { value: "ADMIN", label: "Admin" },
-                ]}
-              />
-            </div>
-          </div>
         </aside>
 
         {/* Main Workspace */}

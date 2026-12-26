@@ -178,7 +178,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How do I lock my screen when stepping away from my desk?",
-    a: "Open the Officer menu in the top-right corner and click Lock Screen. The app also auto-locks automatically based on the Auto-lock timer in the bottom-left sidebar.",
+    a: "Open the Officer menu in the top-right corner and click Lock Screen. You can also set the Auto-lock timer (5, 15, or 30 minutes) inside the same top-right menu.",
   },
 ];
 
