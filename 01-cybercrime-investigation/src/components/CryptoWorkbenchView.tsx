@@ -1,15 +1,20 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Copy, Download, Search, Wallet } from "lucide-react";
+import { ChevronDown, Copy, Download, Filter, Search, Wallet } from "lucide-react";
 import { formatInr } from "@/lib/crypto";
 import {
   buildCryptoIntel,
   buildWalletIntel,
   downloadHolderMasterSheet,
+  EMPTY_HOLDER_FILTERS,
   filterHolderRows,
   findWalletAddress,
   formatTokenAndInr,
+  holderFilterActiveCount,
+  HolderFilters,
+  HolderWalletRow,
+  networkShortLabel,
   shortAddress,
 } from "@/lib/cryptoIntel";
 import {
@@ -82,16 +87,8 @@ export default function CryptoWorkbenchView({
   const [traceAddress, setTraceAddress] = useState<string | null>(null);
   const [graphFocus, setGraphFocus] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [filters, setFilters] = useState({
-    address: "",
-    entity: "",
-    value: "",
-    share: "",
-    citation: "",
-    category: "",
-    network: "",
-    token: "",
-  });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState<HolderFilters>(EMPTY_HOLDER_FILTERS);
 
   const intel = inspectAddress
     ? buildWalletIntel(activeCase, inspectAddress, entityLabels)
@@ -101,6 +98,29 @@ export default function CryptoWorkbenchView({
     : null;
   const filteredHolders = filterHolderRows(intelModel.holders, filters);
   const filteredKeys = new Set(filteredHolders.map((h) => h.key));
+  const activeFilterCount = holderFilterActiveCount(filters);
+  const categoryOptions = intelModel.hierarchy.map((category) => ({
+    id: category.id,
+    label: category.label,
+  }));
+  const networkOptions = [...new Set(intelModel.holders.map((h) => h.network))].map((network) => ({
+    id: network,
+    label: intelModel.holders.find((h) => h.network === network)?.networkLabel || network,
+  }));
+  const tokenOptions = [...new Set(intelModel.holders.map((h) => h.token))];
+  const setFilter = (key: keyof HolderFilters, value: string) =>
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  const resetFilters = () => {
+    setFilters(EMPTY_HOLDER_FILTERS);
+    setFiltersOpen(false);
+  };
+  const exportHolders = (format: "csv" | "xlsx") => {
+    downloadHolderMasterSheet(filteredHolders, format, activeCase.crimeNumber);
+    onWalletAction(
+      "WALLET_EXPORT",
+      `Exported filtered wallet holders master sheet as ${format.toUpperCase()} (${filteredHolders.length} rows).`
+    );
+  };
   const caseAlerts = alerts.filter((a) => a.caseId === activeCase.id && a.active);
   const visibleTx = tracedIntel
     ? model.rows.filter((r) => tracedIntel.connectedTxHashes.includes(r.txHash))
@@ -313,52 +333,223 @@ export default function CryptoWorkbenchView({
       )}
 
       <div className="k-panel overflow-hidden">
-        <div className="k-panel-head">
-          <div>
-            <span className="k-section-eyebrow">
-              Top Holders / Wallet Explorer
-              <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+        <div className="k-panel-head holder-explorer-head">
+          <div className="min-w-0">
+            <div className="holder-explorer-title">
+              <span className="k-section-eyebrow">Top Holders / Wallet Explorer</span>
+              <span lang="ta" className="holder-explorer-ta font-ta normal-case tracking-normal">
                 முதன்மை வைத்திருப்பவர்கள்
               </span>
-            </span>
+            </div>
             <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
               Grouped from evidence roles and hop position. Values are traced case amounts, not live balances.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="holder-export-row holder-export-desktop">
             <Button
               size="sm"
               variant="outline"
-              onClick={() => {
-                downloadHolderMasterSheet(filteredHolders, "csv", activeCase.crimeNumber);
-                onWalletAction("WALLET_EXPORT", `Exported filtered wallet holders master sheet as CSV (${filteredHolders.length} rows).`);
-              }}
+              icon={<Download className="h-3.5 w-3.5" />}
+              onClick={() => exportHolders("csv")}
             >
               Download Master Sheet (.csv)
             </Button>
             <Button
               size="sm"
               variant="outline"
-              onClick={() => {
-                downloadHolderMasterSheet(filteredHolders, "xlsx", activeCase.crimeNumber);
-                onWalletAction("WALLET_EXPORT", `Exported filtered wallet holders master sheet as XLSX (${filteredHolders.length} rows).`);
-              }}
+              icon={<Download className="h-3.5 w-3.5" />}
+              onClick={() => exportHolders("xlsx")}
             >
               Download Master Sheet (.xlsx)
             </Button>
           </div>
+          <div className="holder-export-row holder-export-mobile">
+            <Button
+              size="sm"
+              variant="outline"
+              icon={<Download className="h-3.5 w-3.5" />}
+              aria-label="Download Master Sheet (.csv)"
+              title="Download Master Sheet (.csv)"
+              onClick={() => exportHolders("csv")}
+            >
+              CSV
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              icon={<Download className="h-3.5 w-3.5" />}
+              aria-label="Download Master Sheet (.xlsx)"
+              title="Download Master Sheet (.xlsx)"
+              onClick={() => exportHolders("xlsx")}
+            >
+              XLSX
+            </Button>
+          </div>
         </div>
-        <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Input fieldSize="sm" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })} placeholder="Filter category / role" aria-label="Filter category" />
-          <Input fieldSize="sm" value={filters.network} onChange={(e) => setFilters({ ...filters, network: e.target.value })} placeholder="Filter network" aria-label="Filter network" />
-          <Input fieldSize="sm" value={filters.token} onChange={(e) => setFilters({ ...filters, token: e.target.value })} placeholder="Filter token" aria-label="Filter token" />
-          <Input fieldSize="sm" value={filters.address} onChange={(e) => setFilters({ ...filters, address: e.target.value })} placeholder="Filter wallet address" aria-label="Filter wallet address" />
-          <Input fieldSize="sm" value={filters.entity} onChange={(e) => setFilters({ ...filters, entity: e.target.value })} placeholder="Filter entity / title" aria-label="Filter entity" />
-          <Input fieldSize="sm" value={filters.value} onChange={(e) => setFilters({ ...filters, value: e.target.value })} placeholder="Filter value" aria-label="Filter value" />
-          <Input fieldSize="sm" value={filters.share} onChange={(e) => setFilters({ ...filters, share: e.target.value })} placeholder="Filter share %" aria-label="Filter share" />
-          <Input fieldSize="sm" value={filters.citation} onChange={(e) => setFilters({ ...filters, citation: e.target.value })} placeholder="Filter citation" aria-label="Filter citation" />
+        <div className="holder-mobile-toolbar">
+          <div className="holder-mobile-search-row">
+            <SearchInput
+              value={filters.query}
+              onChange={(value) => setFilter("query", value)}
+              placeholder="Search wallets…"
+              aria-label="Search wallets"
+            />
+            <Button
+              size="sm"
+              variant={filtersOpen || activeFilterCount > 0 ? "primary" : "outline"}
+              className="holder-filter-toggle"
+              icon={<Filter className="h-3.5 w-3.5" />}
+              aria-expanded={filtersOpen}
+              aria-controls="holder-mobile-filters"
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : "Filters"}
+            </Button>
+            {activeFilterCount > 0 && (
+              <Button size="sm" variant="ghost" onClick={resetFilters}>
+                Reset
+              </Button>
+            )}
+          </div>
+          {filtersOpen && (
+            <div id="holder-mobile-filters" className="holder-filter-panel">
+              <label>
+                Role
+                <select
+                  className="ui-input ui-input-sm"
+                  value={filters.category}
+                  aria-label="Filter role"
+                  onChange={(e) => setFilter("category", e.target.value)}
+                >
+                  <option value="">All roles</option>
+                  {categoryOptions.map((option) => (
+                    <option key={option.id} value={option.id}>{option.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Network
+                <select
+                  className="ui-input ui-input-sm"
+                  value={filters.network}
+                  aria-label="Filter network"
+                  onChange={(e) => setFilter("network", e.target.value)}
+                >
+                  <option value="">All networks</option>
+                  {networkOptions.map((option) => (
+                    <option key={option.id} value={option.id}>{option.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Token
+                <select
+                  className="ui-input ui-input-sm"
+                  value={filters.token}
+                  aria-label="Filter token"
+                  onChange={(e) => setFilter("token", e.target.value)}
+                >
+                  <option value="">All tokens</option>
+                  {tokenOptions.map((token) => (
+                    <option key={token} value={token}>{token}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Min value
+                <Input
+                  fieldSize="sm"
+                  inputMode="decimal"
+                  value={filters.minValue}
+                  onChange={(e) => setFilter("minValue", e.target.value)}
+                  placeholder="e.g. 1000"
+                  aria-label="Minimum traced value"
+                />
+              </label>
+              <label>
+                Min share %
+                <Input
+                  fieldSize="sm"
+                  inputMode="decimal"
+                  value={filters.minShare}
+                  onChange={(e) => setFilter("minShare", e.target.value)}
+                  placeholder="e.g. 10"
+                  aria-label="Minimum share percent"
+                />
+              </label>
+              <label>
+                Entity
+                <Input
+                  fieldSize="sm"
+                  value={filters.entity}
+                  onChange={(e) => setFilter("entity", e.target.value)}
+                  placeholder="Entity / title"
+                  aria-label="Filter entity"
+                />
+              </label>
+              <label className="col-span-2">
+                Citation
+                <Input
+                  fieldSize="sm"
+                  value={filters.citation}
+                  onChange={(e) => setFilter("citation", e.target.value)}
+                  placeholder="File, sheet, or row"
+                  aria-label="Filter citation"
+                />
+              </label>
+            </div>
+          )}
         </div>
-        <div className="space-y-2 p-3 pt-0">
+        <div className="holder-desktop-filters grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Input fieldSize="sm" value={filters.category} onChange={(e) => setFilter("category", e.target.value)} placeholder="Filter category / role" aria-label="Filter category" />
+          <Input fieldSize="sm" value={filters.network} onChange={(e) => setFilter("network", e.target.value)} placeholder="Filter network" aria-label="Filter network" />
+          <Input fieldSize="sm" value={filters.token} onChange={(e) => setFilter("token", e.target.value)} placeholder="Filter token" aria-label="Filter token" />
+          <Input fieldSize="sm" value={filters.address} onChange={(e) => setFilter("address", e.target.value)} placeholder="Filter wallet address" aria-label="Filter wallet address" />
+          <Input fieldSize="sm" value={filters.entity} onChange={(e) => setFilter("entity", e.target.value)} placeholder="Filter entity / title" aria-label="Filter entity" />
+          <Input fieldSize="sm" value={filters.value} onChange={(e) => setFilter("value", e.target.value)} placeholder="Filter value" aria-label="Filter value" />
+          <Input fieldSize="sm" value={filters.share} onChange={(e) => setFilter("share", e.target.value)} placeholder="Filter share %" aria-label="Filter share" />
+          <Input fieldSize="sm" value={filters.citation} onChange={(e) => setFilter("citation", e.target.value)} placeholder="Filter citation" aria-label="Filter citation" />
+        </div>
+        <div className="holder-mobile-groups space-y-2 p-3 pt-0">
+          {intelModel.hierarchy.map((category) => {
+            const catWallets = category.networks
+              .flatMap((n) => n.tokens.flatMap((t) => t.wallets))
+              .filter((w) => filteredKeys.has(w.key));
+            if (!catWallets.length) return null;
+            const catOpen = expanded[`mcat:${category.id}`] ?? true;
+            return (
+              <div key={`mobile-${category.id}`} className="holder-group">
+                <button
+                  type="button"
+                  className="holder-group-toggle"
+                  aria-expanded={catOpen}
+                  onClick={() => setExpanded((prev) => ({ ...prev, [`mcat:${category.id}`]: !catOpen }))}
+                >
+                  <span className="holder-group-title">{category.label}</span>
+                  <span className="k-badge">{catWallets.length}</span>
+                  <ChevronDown className={`holder-group-chevron h-4 w-4 ${catOpen ? "is-open" : ""}`} />
+                </button>
+                {catOpen && (
+                  <div className="space-y-2 border-t border-[var(--border)] p-2.5">
+                    {catWallets.map((wallet) => (
+                      <HolderWalletCard
+                        key={wallet.key}
+                        wallet={wallet}
+                        onCopy={copyText}
+                        onInspect={openIntel}
+                        onSelectCitation={onSelectCitation}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {filteredHolders.length === 0 && (
+            <p className="px-1 py-3 text-xs text-[var(--text-secondary)]">No wallets match the current filters.</p>
+          )}
+        </div>
+        <div className="holder-desktop-table space-y-2 p-3 pt-0">
           {intelModel.hierarchy.map((category) => {
             const catWallets = category.networks.flatMap((n) => n.tokens.flatMap((t) => t.wallets)).filter((w) => filteredKeys.has(w.key));
             if (!catWallets.length) return null;
@@ -407,86 +598,51 @@ export default function CryptoWorkbenchView({
                               <span className="text-[11px] text-[var(--text-muted)]">{tokenWallets.length} · {tokOpen ? "Hide" : "Expand"}</span>
                             </button>
                             {tokOpen && (
-                              <>
-                                <div className="space-y-2 px-3 pb-3 lg:hidden">
-                                  {tokenWallets.map((wallet) => (
-                                    <div key={wallet.key} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
-                                      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-                                        <div className="min-w-0">
-                                          <div className="break-all font-mono text-[11px]">{wallet.address}</div>
-                                          <div className="mt-1 text-[11px]">{wallet.entityTitle}</div>
-                                        </div>
-                                        <div className="flex flex-wrap gap-1">
-                                          <button type="button" aria-label="Copy wallet" onClick={() => copyText(wallet.address)}>
-                                            <Copy className="h-3.5 w-3.5" />
-                                          </button>
-                                          <Button size="sm" variant="outline" onClick={() => openIntel(wallet.address)}>
+                              <div className="table-scroll px-3 pb-3">
+                                <table className="k-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Wallet Address</th>
+                                      <th>Entity / Title</th>
+                                      <th>Value (Latest / Traced)</th>
+                                      <th>Share / Ownership %</th>
+                                      <th>Source Citation</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {tokenWallets.map((wallet) => (
+                                      <tr key={wallet.key}>
+                                        <td>
+                                          <div className="flex items-start gap-1">
+                                            <span className="break-all font-mono text-[11px]">{wallet.address}</span>
+                                            <button type="button" aria-label="Copy wallet" onClick={() => copyText(wallet.address)}>
+                                              <Copy className="h-3.5 w-3.5" />
+                                            </button>
+                                          </div>
+                                          <Button className="mt-1" size="sm" variant="outline" onClick={() => openIntel(wallet.address)}>
                                             Inspect in Intel
                                           </Button>
-                                        </div>
-                                      </div>
-                                      <div className="mt-2 grid gap-1 text-[11px] text-[var(--text-secondary)]">
-                                        <span>Value (Latest / Traced): {formatTokenAndInr(wallet.tracedValue, wallet.token, wallet.amountInr)}</span>
-                                        <span>Share / Ownership: {wallet.sharePct.toFixed(2)}% of traced case crypto value</span>
-                                        <span>Net held (evidence): {wallet.netHeld} {wallet.token}</span>
-                                        <span>{wallet.evidenceKindLabel}</span>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        className="mt-2 font-mono text-[10px] text-[var(--info)]"
-                                        onClick={() => onSelectCitation(wallet.citation)}
-                                      >
-                                        {wallet.citationLabel}
-                                      </button>
-                                    </div>
-                                  ))}
-                                </div>
-                                <div className="table-scroll hidden px-3 pb-3 lg:block">
-                                  <table className="k-table">
-                                    <thead>
-                                      <tr>
-                                        <th>Wallet Address</th>
-                                        <th>Entity / Title</th>
-                                        <th>Value (Latest / Traced)</th>
-                                        <th>Share / Ownership %</th>
-                                        <th>Source Citation</th>
+                                        </td>
+                                        <td>
+                                          <div>{wallet.entityTitle}</div>
+                                          <div className="text-[10px] text-[var(--text-muted)]">{wallet.evidenceKindLabel}</div>
+                                        </td>
+                                        <td>{formatTokenAndInr(wallet.tracedValue, wallet.token, wallet.amountInr)}</td>
+                                        <td>{wallet.sharePct.toFixed(2)}%</td>
+                                        <td>
+                                          <button
+                                            type="button"
+                                            className="font-mono text-[10px] text-[var(--info)]"
+                                            onClick={() => onSelectCitation(wallet.citation)}
+                                          >
+                                            {wallet.citationLabel}
+                                          </button>
+                                        </td>
                                       </tr>
-                                    </thead>
-                                    <tbody>
-                                      {tokenWallets.map((wallet) => (
-                                        <tr key={wallet.key}>
-                                          <td>
-                                            <div className="flex items-start gap-1">
-                                              <span className="break-all font-mono text-[11px]">{wallet.address}</span>
-                                              <button type="button" aria-label="Copy wallet" onClick={() => copyText(wallet.address)}>
-                                                <Copy className="h-3.5 w-3.5" />
-                                              </button>
-                                            </div>
-                                            <Button className="mt-1" size="sm" variant="outline" onClick={() => openIntel(wallet.address)}>
-                                              Inspect in Intel
-                                            </Button>
-                                          </td>
-                                          <td>
-                                            <div>{wallet.entityTitle}</div>
-                                            <div className="text-[10px] text-[var(--text-muted)]">{wallet.evidenceKindLabel}</div>
-                                          </td>
-                                          <td>{formatTokenAndInr(wallet.tracedValue, wallet.token, wallet.amountInr)}</td>
-                                          <td>{wallet.sharePct.toFixed(2)}%</td>
-                                          <td>
-                                            <button
-                                              type="button"
-                                              className="font-mono text-[10px] text-[var(--info)]"
-                                              onClick={() => onSelectCitation(wallet.citation)}
-                                            >
-                                              {wallet.citationLabel}
-                                            </button>
-                                          </td>
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                </div>
-                              </>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             )}
                           </div>
                         );
@@ -561,20 +717,38 @@ export default function CryptoWorkbenchView({
 
       <div className="k-panel overflow-hidden">
         <div className="k-panel-head"><span className="k-section-eyebrow">Wallet & Exchange Table</span></div>
-        <div className="space-y-2 p-3 lg:hidden">
+        <div className="crypto-mobile-list space-y-2 p-3">
           {model.wallets.map((w) => (
-            <button
-              key={w.address}
-              type="button"
-              className="block w-full rounded-lg border border-[var(--border)] p-3 text-left"
-              onClick={() => openIntel(w.address)}
-            >
-              <div className="break-all font-mono text-[11px]">{w.address}</div>
-              <div className="mt-1 text-[11px]">{networkLabel(w.network)} · {roleLabel(w.role)} · {entityLabels[w.address] || w.exchange || "Unattributed"}</div>
-            </button>
+            <div key={w.address} className="crypto-mobile-card">
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <span className="k-badge">{entityLabels[w.address] || w.exchange || "Unattributed"}</span>
+                <span className="k-badge k-badge-info">{networkShortLabel(w.network)} · {w.token}</span>
+              </div>
+              <div className="mt-2 text-[11px] text-[var(--text-secondary)]">
+                {roleLabel(w.role)} · recv {w.totalReceived} · sent {w.totalSent} · {w.txCount} tx
+              </div>
+              <div className="holder-wallet-address-row">
+                <span className="holder-wallet-address" title={w.address}>{shortAddress(w.address)}</span>
+                <button type="button" aria-label="Copy wallet" onClick={() => copyText(w.address)}>
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="holder-wallet-card-bottom">
+                <button
+                  type="button"
+                  className="holder-citation-pill"
+                  onClick={() => onSelectCitation(w.citation)}
+                >
+                  [{w.citation.fileName}, Row {w.citation.rowNumber}]
+                </button>
+                <Button size="sm" variant="outline" onClick={() => openIntel(w.address)}>
+                  Inspect
+                </Button>
+              </div>
+            </div>
           ))}
         </div>
-        <div className="table-scroll hidden lg:block">
+        <div className="table-scroll crypto-desktop-table">
           <table className="k-table">
             <thead>
               <tr>
@@ -624,23 +798,34 @@ export default function CryptoWorkbenchView({
             <span className="text-[11px] text-[var(--text-muted)]">Filtered to traced path · {visibleTx.length} tx</span>
           )}
         </div>
-        <div className="space-y-2 p-3 lg:hidden">
+        <div className="crypto-mobile-list space-y-2 p-3">
           {visibleTx.map((r) => {
             const cit = cryptoCitation(activeCase, r);
             return (
-              <div key={r.txHash} className="rounded-lg border border-[var(--border)] p-3 text-[11px]">
-                <div className="break-all font-mono text-[10px]">{r.txHash}</div>
-                <div className="mt-1">{r.timestamp} · {networkLabel(r.network)}</div>
-                <div className="mt-1 break-all font-mono text-[10px]">{r.fromWallet} → {r.toWallet}</div>
-                <div className="mt-1">{r.amount} {r.token} · fee {r.networkFee} {r.feeToken}</div>
-                <button type="button" className="mt-1 font-mono text-[10px] text-[var(--info)]" onClick={() => onSelectCitation(cit)}>
-                  [{r.fileName}, {r.sheetName}, Row {r.rowNumber}]
+              <div key={r.txHash} className="crypto-mobile-card text-[11px]">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <span className="k-badge k-badge-info">{networkShortLabel(r.network)} · {r.token}</span>
+                  <span className="font-semibold">{r.amount} {r.token}</span>
+                </div>
+                <div className="mt-2 text-[var(--text-secondary)]">{r.timestamp}</div>
+                <div className="holder-wallet-address-row">
+                  <span className="holder-wallet-address" title={r.txHash}>{shortAddress(r.txHash)}</span>
+                  <button type="button" aria-label="Copy tx hash" onClick={() => copyText(r.txHash)}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="mt-1 min-w-0 font-mono text-[10px] text-[var(--text-secondary)]">
+                  {shortAddress(r.fromWallet)} → {shortAddress(r.toWallet)}
+                </div>
+                <div className="mt-1 text-[var(--text-secondary)]">fee {r.networkFee} {r.feeToken}</div>
+                <button type="button" className="holder-citation-pill mt-2" onClick={() => onSelectCitation(cit)}>
+                  [{r.fileName}, Row {r.rowNumber}]
                 </button>
               </div>
             );
           })}
         </div>
-        <div className="table-scroll hidden lg:block">
+        <div className="table-scroll crypto-desktop-table">
           <table className="k-table">
             <thead>
               <tr>
@@ -684,5 +869,55 @@ export default function CryptoWorkbenchView({
         </div>
       </div>
     </div>
+  );
+}
+
+function HolderWalletCard({
+  wallet,
+  onCopy,
+  onInspect,
+  onSelectCitation,
+}: {
+  wallet: HolderWalletRow;
+  onCopy: (value: string) => void;
+  onInspect: (address: string) => void;
+  onSelectCitation: (citation: HolderWalletRow["citation"]) => void;
+}) {
+  return (
+    <article className="holder-wallet-card">
+      <div className="holder-wallet-card-top">
+        <span className="k-badge k-badge-accent">{wallet.entityTitle}</span>
+        <span className="k-badge k-badge-info">
+          {networkShortLabel(wallet.network)} · {wallet.token}
+        </span>
+      </div>
+      <div className="holder-wallet-value">
+        <strong>
+          {wallet.tracedValue.toLocaleString()} {wallet.token}
+        </strong>
+        <span className="holder-wallet-share">{wallet.sharePct.toFixed(1)}%</span>
+      </div>
+      <div className="holder-wallet-address-row">
+        <span className="holder-wallet-address" title={wallet.address}>
+          {shortAddress(wallet.address)}
+        </span>
+        <button type="button" aria-label="Copy wallet address" onClick={() => onCopy(wallet.address)}>
+          <Copy className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <div className="holder-wallet-card-bottom">
+        <button
+          type="button"
+          className="holder-citation-pill"
+          title={wallet.citationLabel}
+          onClick={() => onSelectCitation(wallet.citation)}
+        >
+          {wallet.citationLabel}
+        </button>
+        <Button size="sm" variant="outline" onClick={() => onInspect(wallet.address)}>
+          Inspect
+        </Button>
+      </div>
+    </article>
   );
 }
