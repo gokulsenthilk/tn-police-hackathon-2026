@@ -332,6 +332,27 @@ export default function KavalInvestigatorApp() {
   }, [activeTab, activeCaseId]);
 
   const sidebarCollapsed = navCollapsed && isDesktopNav;
+  const isMultiCaseDashboard = activeTab === "DASHBOARD";
+  const sidebarSelectedCaseId = isMultiCaseDashboard ? null : activeCase.id;
+
+  const openCaseWorkspace = (caseId: string, tab: NavTab = "CHAT") => {
+    setActiveCaseId(caseId);
+    setActiveTab(tab);
+    setMobileNavOpen(false);
+  };
+
+  const handleSidebarCaseClick = (c: InvestigationCase) => {
+    setActiveCaseId(c.id);
+    setMobileNavOpen(false);
+    if (activeTab === "DASHBOARD") {
+      setActiveTab("CHAT");
+    }
+    appendAudit({
+      action: "CASE_ACCESS",
+      caseId: c.id,
+      details: `Opened case ${c.crimeNumber} (${c.title}).`,
+    });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1671,21 +1692,15 @@ export default function KavalInvestigatorApp() {
           {sidebarCollapsed ? (
             <div className="flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">
               {cases.map((c) => {
-                const isAct = c.id === activeCase.id;
+                const isAct = sidebarSelectedCaseId === c.id;
                 const shortNo = c.crimeNumber.replace(/Cr\.\s*No\.\s*/i, "").split("/")[0] || "C";
                 return (
                   <button
                     key={c.id}
                     type="button"
                     data-tip={`${c.crimeNumber} — ${c.title}`}
-                    onClick={() => {
-                      setActiveCaseId(c.id);
-                      appendAudit({
-                        action: "CASE_ACCESS",
-                        caseId: c.id,
-                        details: `Opened case ${c.crimeNumber} (${c.title}).`,
-                      });
-                    }}
+                    aria-current={isAct ? "true" : undefined}
+                    onClick={() => handleSidebarCaseClick(c)}
                     className={`nav-item !h-10 !w-10 !justify-center !p-0 font-mono text-[11px] font-bold ${
                       isAct ? "active" : ""
                     }`}
@@ -1709,20 +1724,13 @@ export default function KavalInvestigatorApp() {
           ) : (
             <div className="case-copy flex-1 space-y-1.5 overflow-y-auto p-2.5">
               {cases.map((c) => {
-                const isAct = c.id === activeCase.id;
+                const isAct = sidebarSelectedCaseId === c.id;
                 return (
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => {
-                      setActiveCaseId(c.id);
-                      setMobileNavOpen(false);
-                      appendAudit({
-                        action: "CASE_ACCESS",
-                        caseId: c.id,
-                        details: `Opened case ${c.crimeNumber} (${c.title}).`,
-                      });
-                    }}
+                    aria-current={isAct ? "true" : undefined}
+                    onClick={() => handleSidebarCaseClick(c)}
                     className={`w-full rounded-lg border p-2.5 text-left transition ${
                       isAct
                         ? "border-[var(--accent)]/60 bg-[var(--accent-soft)]"
@@ -1804,106 +1812,108 @@ export default function KavalInvestigatorApp() {
 
         {/* Main Workspace */}
         <main className="workspace-main">
-          {/* Unified Compact Case Dossier Bar */}
-          <header className="case-header">
-            {/* Left: Accent rail + Case Identity */}
-            <div className="case-identity">
-              <span className="hidden h-9 w-[3px] shrink-0 rounded-full bg-[var(--accent)] sm:block" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="case-crime-tag">{activeCase.crimeNumber}</span>
-                  <h1 className="case-title truncate">
-                    {activeCase.title}
-                  </h1>
-                  <span className="k-badge k-badge-info !py-0.5 !text-[9.5px] uppercase tracking-wider">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--info)]" />
-                    {activeCase.status}
+          {/* Single-case dossier bar — hidden on the all-cases dashboard */}
+          {!isMultiCaseDashboard && (
+            <header className="case-header">
+              {/* Left: Accent rail + Case Identity */}
+              <div className="case-identity">
+                <span className="hidden h-9 w-[3px] shrink-0 rounded-full bg-[var(--accent)] sm:block" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="case-crime-tag">{activeCase.crimeNumber}</span>
+                    <h1 className="case-title truncate">
+                      {activeCase.title}
+                    </h1>
+                    <span className="k-badge k-badge-info !py-0.5 !text-[9.5px] uppercase tracking-wider">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--info)]" />
+                      {activeCase.status}
+                    </span>
+                  </div>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--text-secondary)]">
+                    {activeCase.titleTa && (
+                      <>
+                        <span lang="ta" className="case-title-ta font-ta truncate">
+                          {activeCase.titleTa}
+                        </span>
+                        <span className="hidden text-[var(--border-strong)] md:inline">·</span>
+                      </>
+                    )}
+                    <span className="inline-flex min-w-0 items-center gap-1 text-[var(--text-muted)]">
+                      <Building2 className="h-3 w-3 shrink-0" />
+                      <span className="min-w-0 break-words">{activeCase.station}</span>
+                    </span>
+                    <span className="text-[var(--border-strong)]">·</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-muted)]">
+                      <Calendar className="h-3 w-3 shrink-0" />
+                      {activeCase.incidentDate}
+                    </span>
+                    <span className="hidden text-[var(--border-strong)] xl:inline">·</span>
+                    <span className="hidden items-center gap-1 text-[var(--text-muted)] xl:inline-flex">
+                      <User className="h-3 w-3" />
+                      {activeCase.complainantName}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Telemetry Stat + Interactive Cross-Case Links */}
+              <div className="case-stat-group shrink-0">
+                <div className="case-stat">
+                  <span className="case-stat-label">Reported Loss</span>
+                  <span className="case-stat-value text-[var(--accent)]">
+                    {formatInr(activeCase.totalLossInr)}
                   </span>
                 </div>
 
-                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--text-secondary)]">
-                  {activeCase.titleTa && (
-                    <>
-                      <span lang="ta" className="case-title-ta font-ta truncate">
-                        {activeCase.titleTa}
-                      </span>
-                      <span className="hidden text-[var(--border-strong)] md:inline">·</span>
-                    </>
-                  )}
-                  <span className="inline-flex min-w-0 items-center gap-1 text-[var(--text-muted)]">
-                    <Building2 className="h-3 w-3 shrink-0" />
-                    <span className="min-w-0 break-words">{activeCase.station}</span>
-                  </span>
-                  <span className="text-[var(--border-strong)]">·</span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-muted)]">
-                    <Calendar className="h-3 w-3 shrink-0" />
-                    {activeCase.incidentDate}
-                  </span>
-                  <span className="hidden text-[var(--border-strong)] xl:inline">·</span>
-                  <span className="hidden items-center gap-1 text-[var(--text-muted)] xl:inline-flex">
-                    <User className="h-3 w-3" />
-                    {activeCase.complainantName}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: Telemetry Stat + Interactive Cross-Case Links */}
-            <div className="case-stat-group shrink-0">
-              <div className="case-stat">
-                <span className="case-stat-label">Reported Loss</span>
-                <span className="case-stat-value text-[var(--accent)]">
-                  {formatInr(activeCase.totalLossInr)}
-                </span>
-              </div>
-
-              {crossCaseMatches.length > 0 && (
-                <>
-                  <span className="h-7 w-px bg-[var(--border)]" />
-                  <div className="cross-link-wrap relative">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("ANALYTICS")}
-                      className="cross-link-trigger"
-                    >
-                      <Link2 className="h-3.5 w-3.5" />
-                      <span>
-                        {crossCaseMatches.length} Cross-Case Link{crossCaseMatches.length > 1 ? "s" : ""}
-                      </span>
-                      <ChevronRight className="h-3.5 w-3.5 opacity-75" />
-                    </button>
-
-                    {/* Hover Peek Popover */}
-                    <div className="cross-link-popover">
-                      <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                          Shared Entities Detected
+                {crossCaseMatches.length > 0 && (
+                  <>
+                    <span className="h-7 w-px bg-[var(--border)]" />
+                    <div className="cross-link-wrap relative">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("ANALYTICS")}
+                        className="cross-link-trigger"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        <span>
+                          {crossCaseMatches.length} Cross-Case Link{crossCaseMatches.length > 1 ? "s" : ""}
                         </span>
-                        <span className="font-mono text-[10px] font-semibold text-[var(--accent)]">
-                          Click to open Graph
-                        </span>
-                      </div>
-                      <div className="mt-2 space-y-1.5">
-                        {crossCaseMatches.slice(0, 5).map((m, idx) => (
-                          <div
-                            key={`${m.entityType}-${m.entityValue}-${idx}`}
-                            className="flex items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-[11px]"
-                          >
-                            <span className="font-mono text-[9.5px] font-bold uppercase text-[var(--text-muted)]">
-                              {m.entityType.replace("_", " ")}
-                            </span>
-                            <span className="truncate font-mono font-semibold text-[var(--text-primary)]">
-                              {m.entityValue}
-                            </span>
-                          </div>
-                        ))}
+                        <ChevronRight className="h-3.5 w-3.5 opacity-75" />
+                      </button>
+
+                      {/* Hover Peek Popover */}
+                      <div className="cross-link-popover">
+                        <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                            Shared Entities Detected
+                          </span>
+                          <span className="font-mono text-[10px] font-semibold text-[var(--accent)]">
+                            Click to open Graph
+                          </span>
+                        </div>
+                        <div className="mt-2 space-y-1.5">
+                          {crossCaseMatches.slice(0, 5).map((m, idx) => (
+                            <div
+                              key={`${m.entityType}-${m.entityValue}-${idx}`}
+                              className="flex items-center justify-between gap-2 rounded-md border border-[var(--border)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-[11px]"
+                            >
+                              <span className="font-mono text-[9.5px] font-bold uppercase text-[var(--text-muted)]">
+                                {m.entityType.replace("_", " ")}
+                              </span>
+                              <span className="truncate font-mono font-semibold text-[var(--text-primary)]">
+                                {m.entityValue}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </header>
+                  </>
+                )}
+              </div>
+            </header>
+          )}
 
           {/* Active View */}
           <div
@@ -1924,15 +1934,9 @@ export default function KavalInvestigatorApp() {
                 onCloseUpload={() => setShowNcrpUploadModal(false)}
                 onLoadNcrp={handleLoadNcrpToDashboard}
                 onDismissLoadResult={() => setNcrpLoadResult(null)}
-                onOpenCase={(caseId) => {
-                  setActiveCaseId(caseId);
-                  setActiveTab("CHAT");
-                  setMobileNavOpen(false);
-                }}
+                onOpenCase={(caseId) => openCaseWorkspace(caseId, "CHAT")}
                 onOpenWalletIntel={(caseId) => {
-                  setActiveCaseId(caseId);
-                  setActiveTab("CRYPTO");
-                  setMobileNavOpen(false);
+                  openCaseWorkspace(caseId, "CRYPTO");
                   appendAudit({
                     action: "CASE_ACCESS",
                     caseId,
