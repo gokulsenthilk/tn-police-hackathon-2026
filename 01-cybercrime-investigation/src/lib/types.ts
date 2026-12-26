@@ -16,6 +16,7 @@ export type EvidenceRecordType =
   | "CAF"
   | "BANK"
   | "NCRP_TRAIL"
+  | "CRYPTO"
   | "FIR_NOTES"
   | "SCANNED_PDF"
   | "UNSUPPORTED";
@@ -222,6 +223,34 @@ export interface BankRow {
   referenceNo: string;
 }
 
+export type CryptoNetwork = "TRON_TRC20" | "ETH_ERC20" | "BTC" | "OTHER";
+export type WalletRole =
+  | "ORIGIN"
+  | "INTERMEDIATE_HOP"
+  | "EXCHANGE_DEPOSIT"
+  | "UNKNOWN";
+
+export interface CryptoTxRow {
+  caseId: string;
+  fileId: string;
+  fileName: string;
+  sheetName: string;
+  rowNumber: number;
+  txHash: string;
+  timestamp: string;
+  network: CryptoNetwork;
+  fromWallet: string;
+  toWallet: string;
+  token: string;
+  amount: number;
+  amountInr: number | null;
+  networkFee: number;
+  feeToken: string;
+  fromRole: WalletRole;
+  toRole: WalletRole;
+  exchange: string;
+}
+
 export interface NoteRow {
   caseId: string;
   fileId: string;
@@ -239,6 +268,7 @@ export interface ParsedCaseData {
   bank: BankRow[];
   notes: NoteRow[];
   ncrp: NcrpTrailRow[];
+  crypto: CryptoTxRow[];
 }
 
 export interface Citation {
@@ -384,6 +414,8 @@ export interface AuditLogEntry {
 export interface InvestigationCase {
   id: string;
   crimeNumber: string;
+  ncrpId: string;
+  investigator: string;
   title: string;
   titleTa: string;
   incidentDate: string;

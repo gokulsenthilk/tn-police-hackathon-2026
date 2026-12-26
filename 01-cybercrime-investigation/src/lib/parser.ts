@@ -4,11 +4,13 @@ import {
   CafRow,
   CdrRow,
   EvidenceRecordType,
+  CryptoTxRow,
   IpdrRow,
   NcrpTrailRow,
   NoteRow,
   RejectedRow,
 } from "./types";
+import { parseCryptoCsvContent } from "./cryptoWorkbench";
 
 function parseCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -66,6 +68,15 @@ export function detectRecordType(
     return "NCRP_TRAIL";
   }
   if (
+    sample.includes("tx_hash") ||
+    sample.includes("from_wallet") ||
+    sample.includes("to_wallet") ||
+    lower.includes("crypto") ||
+    lower.includes("usdt")
+  ) {
+    return "CRYPTO";
+  }
+  if (
     sample.includes("calling_number") ||
     sample.includes("callingnumber") ||
     sample.includes("called_number") ||
@@ -119,6 +130,7 @@ export interface ParseResult {
   bank: BankRow[];
   notes: NoteRow[];
   ncrp: NcrpTrailRow[];
+  crypto: CryptoTxRow[];
   rowsRead: number;
   rowsRejected: RejectedRow[];
   warnings: string[];
@@ -138,11 +150,12 @@ export function parseEvidenceContent(params: {
   const bank: BankRow[] = [];
   const notes: NoteRow[] = [];
   const ncrp: NcrpTrailRow[] = [];
+  const crypto: CryptoTxRow[] = [];
   const rowsRejected: RejectedRow[] = [];
   const warnings: string[] = [];
 
   if (recordType === "UNSUPPORTED" || recordType === "SCANNED_PDF") {
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: 0, rowsRejected, warnings };
   }
 
   // Handle JSON upload gracefully
@@ -166,6 +179,7 @@ export function parseEvidenceContent(params: {
         bank,
         notes,
         ncrp,
+        crypto,
         rowsRead: arr.length,
         rowsRejected,
         warnings,
@@ -176,7 +190,7 @@ export function parseEvidenceContent(params: {
         reason: "Invalid JSON syntax",
         rawSnippet: rawContent.slice(0, 80),
       });
-      return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
+      return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: 0, rowsRejected, warnings };
     }
   }
 
@@ -199,7 +213,7 @@ export function parseEvidenceContent(params: {
         });
       }
     });
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: readCount, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: readCount, rowsRejected, warnings };
   }
 
   if (recordType === "NCRP_TRAIL") {
@@ -216,6 +230,7 @@ export function parseEvidenceContent(params: {
       bank,
       notes,
       ncrp: parsed.rows,
+      crypto,
       rowsRead: parsed.rows.length,
       rowsRejected: parsed.rejected,
       warnings: parsed.warnings,
@@ -282,7 +297,7 @@ export function parseEvidenceContent(params: {
         towerLocation: cols[iTower >= 0 ? iTower : 8] || "Tamil Nadu Circle",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: cdr.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: cdr.length, rowsRejected, warnings };
   }
 
   if (recordType === "IPDR") {
@@ -333,7 +348,7 @@ export function parseEvidenceContent(params: {
         protocol: cols[iProto >= 0 ? iProto : 9] || "TCP",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: ipdr.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: ipdr.length, rowsRejected, warnings };
   }
 
   if (recordType === "CAF") {
@@ -369,7 +384,7 @@ export function parseEvidenceContent(params: {
         circle: cols[11] || "Tamil Nadu",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: caf.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: caf.length, rowsRejected, warnings };
   }
 
   if (recordType === "BANK") {
@@ -413,8 +428,29 @@ export function parseEvidenceContent(params: {
         referenceNo: cols[10] || "",
       });
     }
-    return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: bank.length, rowsRejected, warnings };
+    return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: bank.length, rowsRejected, warnings };
   }
 
-  return { cdr, ipdr, caf, bank, notes, ncrp, rowsRead: 0, rowsRejected, warnings };
+  if (recordType === "CRYPTO") {
+    const parsed = parseCryptoCsvContent({
+      caseId,
+      fileId,
+      fileName,
+      rawContent,
+    });
+    return {
+      cdr,
+      ipdr,
+      caf,
+      bank,
+      notes,
+      ncrp,
+      crypto: parsed.rows,
+      rowsRead: parsed.rows.length,
+      rowsRejected: parsed.rejected,
+      warnings: parsed.warnings,
+    };
+  }
+
+  return { cdr, ipdr, caf, bank, notes, ncrp, crypto, rowsRead: 0, rowsRejected, warnings };
 }

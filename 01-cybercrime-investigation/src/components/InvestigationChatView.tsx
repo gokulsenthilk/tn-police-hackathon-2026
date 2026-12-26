@@ -34,6 +34,10 @@ interface Props {
 const QUICK_PROMPTS = [
   {
     lang: "EN",
+    label: "Show the crypto USDT wallet trail",
+  },
+  {
+    lang: "EN",
     label: "Where did the money go?",
   },
   {

@@ -7,6 +7,7 @@ import {
   findCrossCaseLinks,
 } from "./analytics";
 import { formatInr } from "./crypto";
+import { buildCryptoWorkbench, networkLabel } from "./cryptoWorkbench";
 import { buildFinancialWorkbench, holdBadgeLabel } from "./financialWorkbench";
 import {
   BankInfoRequest,
@@ -423,6 +424,53 @@ export function runDeterministicInvestigationQuery(params: {
       content: isTamil
         ? `💸 **அடுக்கு வாரியான பணப் பாதை — ${activeCase.crimeNumber}:**\n\nகண்டறியப்பட்ட வரவு: ${formatInr(model.kpis.totalTracedInflow)} · முதல் அடுக்கு மேல்நோக்கி பரிமாற்றம்: ${formatInr(model.kpis.totalOnwardTransfers)} · ATM/Cash: ${formatInr(model.kpis.totalAtmCashWithdrawals)} · நிறுத்தம்: ${formatInr(model.kpis.amountHeldFrozen)}\n\n${layerLines.join("\n\n")}\n\n*ஒரே பணம் பல அடுக்குகளில் இரட்டிப்பாகக் கணக்கிடப்படவில்லை.*`
         : `💸 **Where the money went — ${activeCase.crimeNumber}:**\n\nTraced inflow ${formatInr(model.kpis.totalTracedInflow)} · Layer-1 onward transfers ${formatInr(model.kpis.totalOnwardTransfers)} · ATM/Cash ${formatInr(model.kpis.totalAtmCashWithdrawals)} · Held/Frozen ${formatInr(model.kpis.amountHeldFrozen)} · Unresolved gap ${formatInr(model.kpis.unresolvedGap)}.\n\n${layerLines.join("\n\n")}\n\n*Onward-transfer totals count the first dispersion hop once so the same rupees are not added again at every later layer.*`,
+    };
+  }
+
+  const wantsCrypto =
+    q.includes("crypto") ||
+    q.includes("usdt") ||
+    q.includes("wallet") ||
+    q.includes("trc-20") ||
+    q.includes("trc20") ||
+    q.includes("erc-20") ||
+    q.includes("exchange") ||
+    q.includes("கிரிப்டோ") ||
+    q.includes("யுஎஸ்டிடி");
+  if (wantsCrypto) {
+    const crypto = buildCryptoWorkbench(activeCase);
+    if (crypto.rows.length === 0) {
+      return {
+        language: lang,
+        citations: [],
+        content: isTamil
+          ? `${activeCase.crimeNumber} வழக்கில் கிரிப்டோ ஆதாரம் பதிவேற்றப்படவில்லை. Not Available / Pending.`
+          : `No crypto evidence uploaded yet for ${activeCase.crimeNumber}. Not Available / Pending.`,
+      };
+    }
+    crypto.rows.forEach((r) =>
+      pushCit({
+        id: `cit-crypto-${r.fileId}-${r.rowNumber}`,
+        caseId: activeCase.id,
+        crimeNumber: activeCase.crimeNumber,
+        fileName: r.fileName,
+        rowNumber: r.rowNumber,
+        recordType: "CRYPTO",
+        sheetName: r.sheetName,
+        excerpt: `${r.txHash} ${r.amount} ${r.token}`,
+        fileSha256: getFileHash(activeCase, r.fileName),
+      })
+    );
+    const lines = crypto.rows.map(
+      (r) =>
+        `• ${r.timestamp}: ${r.fromWallet} → ${r.toWallet} · ${r.amount} ${r.token} · fee ${r.networkFee} ${r.feeToken || ""} · ${networkLabel(r.network)} · ${r.exchange || "Unattributed"} · hash ${r.txHash} [File: ${r.fileName}, Sheet: ${r.sheetName}, Row ${r.rowNumber}]`
+    );
+    return {
+      language: lang,
+      citations,
+      content: isTamil
+        ? `🪙 **கிரிப்டோ / USDT பாதை — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}\n\nமொத்த USDT: ${crypto.kpis.totalUsdt}. INR: ${crypto.kpis.totalInr ?? "Not Available / Pending"}. பரிமாற்றகங்கள்: ${crypto.kpis.exchanges.join(", ") || "Unattributed"}.`
+        : `🪙 **Crypto / USDT trail — ${activeCase.crimeNumber}:**\n\n${lines.join("\n")}\n\nTotal USDT traced: ${crypto.kpis.totalUsdt}. INR equivalent: ${crypto.kpis.totalInr ?? "Not Available / Pending"}. Attributed exchanges: ${crypto.kpis.exchanges.join(", ") || "Unattributed"}. Fees total: ${crypto.kpis.totalFees}.`,
     };
   }
 
