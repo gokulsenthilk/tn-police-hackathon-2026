@@ -60,6 +60,8 @@ npm run start
     │   ├── NcrpUploadModal.tsx     # Dashboard NCRP picker, mapping, new/existing case load
     │   ├── EvidenceIntakeView.tsx  # Read-only intake, SHA-256 hashing, parse gate, OCR, Excel mapping
     │   ├── FinancialWorkbenchView.tsx # Layer trail, KPIs, account drill-down, bank/telecom tracker
+    │   ├── CryptoWorkbenchView.tsx # Crypto / USDT trail, Top Holders explorer, Wallet Intel
+    │   ├── CryptoWalletIntelPanel.tsx # Evidence-grounded wallet intelligence inspector
     │   ├── ExcelMappingPanel.tsx   # Interactive NCRP column mapping before Confirm & Parse
     │   ├── InvestigationChatView.tsx# Bilingual EN/TA chat, quick prompts, clickable citations
     │   ├── AnalyticsView.tsx       # Entity Graph, Correlated Timeline, Financial & Mule Flow

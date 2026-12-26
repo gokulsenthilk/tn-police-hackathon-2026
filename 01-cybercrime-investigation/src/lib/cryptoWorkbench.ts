@@ -89,6 +89,9 @@ function normalizeRole(raw: string): WalletRole {
   if (v.includes("ORIGIN") || v.includes("ON-RAMP") || v.includes("ONRAMP") || v.includes("VICTIM")) {
     return "ORIGIN";
   }
+  if (v.includes("MULE") || v.includes("LAYER 1") || v.includes("LAYER1") || v.includes("LAYER-1")) {
+    return "MULE";
+  }
   if (v.includes("EXCHANGE") || v.includes("DEPOSIT")) return "EXCHANGE_DEPOSIT";
   if (v.includes("HOP") || v.includes("INTERMEDIATE")) return "INTERMEDIATE_HOP";
   return "UNKNOWN";
@@ -103,6 +106,7 @@ export function networkLabel(network: CryptoNetwork): string {
 
 export function roleLabel(role: WalletRole): string {
   if (role === "ORIGIN") return "Origin";
+  if (role === "MULE") return "Layer 1 / Mule";
   if (role === "INTERMEDIATE_HOP") return "Intermediate Hop";
   if (role === "EXCHANGE_DEPOSIT") return "Exchange Deposit";
   return "Unknown";
@@ -231,6 +235,7 @@ export function buildCryptoWorkbench(c: InvestigationCase): CryptoWorkbenchModel
   const wallets = [...walletMap.values()];
   const hops = [
     { role: "Victim / On-Ramp", wallets: wallets.filter((w) => w.role === "ORIGIN") },
+    { role: "Layer 1 / Mule", wallets: wallets.filter((w) => w.role === "MULE") },
     { role: "Hop 1 / Intermediate", wallets: wallets.filter((w) => w.role === "INTERMEDIATE_HOP") },
     { role: "Exchange Deposit", wallets: wallets.filter((w) => w.role === "EXCHANGE_DEPOSIT") },
     { role: "Unknown", wallets: wallets.filter((w) => w.role === "UNKNOWN") },

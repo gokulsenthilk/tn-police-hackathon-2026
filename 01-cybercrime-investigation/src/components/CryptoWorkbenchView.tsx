@@ -1,25 +1,43 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { Copy, Download, Wallet } from "lucide-react";
+import { Copy, Download, Search, Wallet } from "lucide-react";
 import { formatInr } from "@/lib/crypto";
+import {
+  buildCryptoIntel,
+  buildWalletIntel,
+  downloadHolderMasterSheet,
+  filterHolderRows,
+  findWalletAddress,
+  formatTokenAndInr,
+  shortAddress,
+} from "@/lib/cryptoIntel";
 import {
   buildCryptoWorkbench,
   cryptoCitation,
   networkLabel,
   roleLabel,
   SAMPLE_CRYPTO_CSV,
-  CryptoWalletSummary,
 } from "@/lib/cryptoWorkbench";
-import { Citation, InvestigationCase, UserRole } from "@/lib/types";
-import { Button } from "@/components/ui";
+import { Citation, InvestigationCase, UserRole, WalletAlertKind, WalletWatchAlert } from "@/lib/types";
+import { Button, Input, SearchInput } from "@/components/ui";
+import CryptoWalletIntelPanel from "./CryptoWalletIntelPanel";
 
 interface Props {
   activeCase: InvestigationCase;
   role: UserRole;
+  entityLabels: Record<string, string>;
+  alerts: WalletWatchAlert[];
   onUploadFile: (file: File) => Promise<void>;
   onSelectCitation: (citation: Citation) => void;
+  onEditEntity: (address: string, label: string) => void;
+  onCreateAlert: (params: {
+    address: string;
+    kind: WalletAlertKind;
+    thresholdAmount: number | null;
+    note: string;
+  }) => void;
+  onWalletAction: (action: "WALLET_INSPECT" | "WALLET_TRACE" | "WALLET_VISUALIZE" | "WALLET_EXPORT", details: string, sourceRef?: string) => void;
 }
 
 function copyText(value: string) {
@@ -39,15 +57,83 @@ function downloadSampleCrypto() {
 export default function CryptoWorkbenchView({
   activeCase,
   role,
+  entityLabels,
+  alerts,
   onUploadFile,
   onSelectCitation,
+  onEditEntity,
+  onCreateAlert,
+  onWalletAction,
 }: Props) {
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const graphRef = React.useRef<HTMLDivElement>(null);
+  const intelRef = React.useRef<HTMLDivElement>(null);
+  const alertsRef = React.useRef<HTMLDivElement>(null);
+  const alertNoticeRef = React.useRef<HTMLDivElement>(null);
+  const [alertNotice, setAlertNotice] = useState<string | null>(null);
   const model = useMemo(() => buildCryptoWorkbench(activeCase), [activeCase]);
-  const [selected, setSelected] = useState<CryptoWalletSummary | null>(null);
-  const walletTx = selected
-    ? model.rows.filter((r) => r.fromWallet === selected.address || r.toWallet === selected.address)
-    : [];
+  const intelModel = useMemo(
+    () => buildCryptoIntel(activeCase, entityLabels),
+    [activeCase, entityLabels]
+  );
+  const [lookup, setLookup] = useState("");
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [inspectAddress, setInspectAddress] = useState<string | null>(null);
+  const [traceAddress, setTraceAddress] = useState<string | null>(null);
+  const [graphFocus, setGraphFocus] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [filters, setFilters] = useState({
+    address: "",
+    entity: "",
+    value: "",
+    share: "",
+    citation: "",
+    category: "",
+    network: "",
+    token: "",
+  });
+
+  const intel = inspectAddress
+    ? buildWalletIntel(activeCase, inspectAddress, entityLabels)
+    : null;
+  const tracedIntel = traceAddress
+    ? buildWalletIntel(activeCase, traceAddress, entityLabels)
+    : null;
+  const filteredHolders = filterHolderRows(intelModel.holders, filters);
+  const filteredKeys = new Set(filteredHolders.map((h) => h.key));
+  const caseAlerts = alerts.filter((a) => a.caseId === activeCase.id && a.active);
+  const visibleTx = tracedIntel
+    ? model.rows.filter((r) => tracedIntel.connectedTxHashes.includes(r.txHash))
+    : model.rows;
+
+  React.useEffect(() => {
+    if (!inspectAddress) return;
+    intelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [inspectAddress]);
+
+  React.useEffect(() => {
+    if (!alertNotice) return;
+    (alertNoticeRef.current || alertsRef.current)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [alertNotice, caseAlerts.length]);
+
+  const openIntel = (address: string) => {
+    const found = findWalletAddress(activeCase, address) || address;
+    setInspectAddress(found);
+    setLookup(found);
+    setLookupError(null);
+    onWalletAction("WALLET_INSPECT", `Opened wallet intelligence for ${found}.`, found);
+  };
+
+  const runLookup = () => {
+    const found = findWalletAddress(activeCase, lookup);
+    if (!found) {
+      setInspectAddress(lookup.trim());
+      setLookupError("No evidence on record for this address. Not Available / Pending.");
+      onWalletAction("WALLET_INSPECT", `Lookup found no evidence for ${lookup.trim()}.`, lookup.trim());
+      return;
+    }
+    openIntel(found);
+  };
 
   if (model.rows.length === 0) {
     return (
@@ -86,7 +172,31 @@ export default function CryptoWorkbenchView({
   }
 
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="crypto-intel-root min-w-0 space-y-4">
+      <div className="k-panel overflow-hidden p-4">
+        <div className="k-section-eyebrow">
+          <Search className="h-3.5 w-3.5" />
+          Address Lookup
+          <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+            முகவரி தேடல்
+          </span>
+        </div>
+        <p className="mt-2 text-xs text-[var(--text-secondary)]">
+          Paste a wallet from the holders table or hop graph. Inspection uses parsed case evidence only.
+        </p>
+        <div className="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row">
+          <SearchInput
+            value={lookup}
+            onChange={setLookup}
+            placeholder="Paste or type a wallet address"
+            aria-label="Wallet address lookup"
+            className="min-w-0 flex-1"
+          />
+          <Button variant="primary" onClick={runLookup}>Inspect in Intel</Button>
+        </div>
+        {lookupError && <p className="mt-2 text-xs text-[var(--warn)]">{lookupError}</p>}
+      </div>
+
       <div className="k-panel overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-4">
           <div>
@@ -99,6 +209,7 @@ export default function CryptoWorkbenchView({
             </div>
             <p className="mt-2 text-xs text-[var(--text-secondary)]">
               Demo / evidence trail only. Exchange names appear only when present in the source file.
+              No live chain API calls are made.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -135,33 +246,313 @@ export default function CryptoWorkbenchView({
         </div>
       </div>
 
+      {alertNotice && (
+        <div ref={alertNoticeRef} className="k-callout k-callout-info">
+          <span>{alertNotice}</span>
+        </div>
+      )}
+
+      {caseAlerts.length > 0 && (
+        <div ref={alertsRef} className="k-panel overflow-hidden p-4">
+          <div className="k-section-eyebrow">
+            Active Watchlist Alerts
+            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+              கண்காணிப்பு எச்சரிக்கைகள்
+            </span>
+          </div>
+          <div className="mt-3 space-y-2">
+            {caseAlerts.map((alert) => (
+              <button
+                key={alert.id}
+                type="button"
+                className="block w-full rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] p-3 text-left text-xs"
+                onClick={() => openIntel(alert.address)}
+              >
+                <div className="font-semibold">{alert.kind === "OUTBOUND" ? "Outbound movement watch" : "Threshold watch"}</div>
+                <div className="mt-1 break-all font-mono text-[10px]">{alert.address}</div>
+                <div className="mt-1 text-[var(--text-secondary)]">
+                  {alert.note}
+                  {alert.thresholdAmount != null ? ` · threshold ${alert.thresholdAmount}` : ""}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {intel && (
+        <div ref={intelRef} id="wallet-intel-anchor">
+        <CryptoWalletIntelPanel
+          intel={intel}
+          role={role}
+          onClose={() => {
+            setInspectAddress(null);
+          }}
+          onCopy={copyText}
+          onSelectCitation={onSelectCitation}
+          onInspectAddress={openIntel}
+          onEditEntity={onEditEntity}
+          onCreateAlert={(params) => {
+            onCreateAlert(params);
+            setAlertNotice(`Watchlist alert saved for ${params.address}.`);
+          }}
+          onTraceAddress={(address) => {
+            setTraceAddress(address);
+            setGraphFocus(address);
+            onWalletAction("WALLET_TRACE", `Traced upstream/downstream evidence path for ${address}.`, address);
+            graphRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          onVisualize={(address) => {
+            setGraphFocus(address);
+            setTraceAddress(address);
+            onWalletAction("WALLET_VISUALIZE", `Visualized wallet-to-wallet flow centered on ${address}.`, address);
+            graphRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+        </div>
+      )}
+
       <div className="k-panel overflow-hidden">
         <div className="k-panel-head">
-          <span className="k-section-eyebrow">Wallet-to-Wallet Flow</span>
+          <div>
+            <span className="k-section-eyebrow">
+              Top Holders / Wallet Explorer
+              <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+                முதன்மை வைத்திருப்பவர்கள்
+              </span>
+            </span>
+            <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+              Grouped from evidence roles and hop position. Values are traced case amounts, not live balances.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                downloadHolderMasterSheet(filteredHolders, "csv", activeCase.crimeNumber);
+                onWalletAction("WALLET_EXPORT", `Exported filtered wallet holders master sheet as CSV (${filteredHolders.length} rows).`);
+              }}
+            >
+              Download Master Sheet (.csv)
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                downloadHolderMasterSheet(filteredHolders, "xlsx", activeCase.crimeNumber);
+                onWalletAction("WALLET_EXPORT", `Exported filtered wallet holders master sheet as XLSX (${filteredHolders.length} rows).`);
+              }}
+            >
+              Download Master Sheet (.xlsx)
+            </Button>
+          </div>
         </div>
-        <div className="table-scroll p-4">
-          <div className="flex min-w-max gap-3">
+        <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Input fieldSize="sm" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })} placeholder="Filter category / role" aria-label="Filter category" />
+          <Input fieldSize="sm" value={filters.network} onChange={(e) => setFilters({ ...filters, network: e.target.value })} placeholder="Filter network" aria-label="Filter network" />
+          <Input fieldSize="sm" value={filters.token} onChange={(e) => setFilters({ ...filters, token: e.target.value })} placeholder="Filter token" aria-label="Filter token" />
+          <Input fieldSize="sm" value={filters.address} onChange={(e) => setFilters({ ...filters, address: e.target.value })} placeholder="Filter wallet address" aria-label="Filter wallet address" />
+          <Input fieldSize="sm" value={filters.entity} onChange={(e) => setFilters({ ...filters, entity: e.target.value })} placeholder="Filter entity / title" aria-label="Filter entity" />
+          <Input fieldSize="sm" value={filters.value} onChange={(e) => setFilters({ ...filters, value: e.target.value })} placeholder="Filter value" aria-label="Filter value" />
+          <Input fieldSize="sm" value={filters.share} onChange={(e) => setFilters({ ...filters, share: e.target.value })} placeholder="Filter share %" aria-label="Filter share" />
+          <Input fieldSize="sm" value={filters.citation} onChange={(e) => setFilters({ ...filters, citation: e.target.value })} placeholder="Filter citation" aria-label="Filter citation" />
+        </div>
+        <div className="space-y-2 p-3 pt-0">
+          {intelModel.hierarchy.map((category) => {
+            const catWallets = category.networks.flatMap((n) => n.tokens.flatMap((t) => t.wallets)).filter((w) => filteredKeys.has(w.key));
+            if (!catWallets.length) return null;
+            const catOpen = expanded[`cat:${category.id}`] ?? true;
+            return (
+              <div key={category.id} className="rounded-lg border border-[var(--border)]">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+                  onClick={() => setExpanded((prev) => ({ ...prev, [`cat:${category.id}`]: !catOpen }))}
+                >
+                  <span className="text-xs font-bold">
+                    {category.label}
+                    <span lang="ta" className="ml-2 font-ta font-normal text-[var(--text-muted)]">{category.labelTa}</span>
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)]">{catWallets.length} wallets · {catOpen ? "Hide" : "Expand"}</span>
+                </button>
+                {catOpen && category.networks.map((network) => {
+                  const netWallets = network.tokens.flatMap((t) => t.wallets).filter((w) => filteredKeys.has(w.key));
+                  if (!netWallets.length) return null;
+                  const netKey = `net:${category.id}:${network.network}`;
+                  const netOpen = expanded[netKey] ?? true;
+                  return (
+                    <div key={netKey} className="border-t border-[var(--border)]">
+                      <button
+                        type="button"
+                        className="flex w-full items-center justify-between gap-2 bg-[var(--surface-inset)] px-3 py-2 text-left"
+                        onClick={() => setExpanded((prev) => ({ ...prev, [netKey]: !netOpen }))}
+                      >
+                        <span className="text-[11px] font-semibold">{network.networkLabel}</span>
+                        <span className="text-[11px] text-[var(--text-muted)]">{netWallets.length} · {netOpen ? "Hide" : "Expand"}</span>
+                      </button>
+                      {netOpen && network.tokens.map((tokenGroup) => {
+                        const tokenWallets = tokenGroup.wallets.filter((w) => filteredKeys.has(w.key));
+                        if (!tokenWallets.length) return null;
+                        const tokKey = `tok:${category.id}:${network.network}:${tokenGroup.token}`;
+                        const tokOpen = expanded[tokKey] ?? true;
+                        return (
+                          <div key={tokKey} className="border-t border-[var(--border)]">
+                            <button
+                              type="button"
+                              className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+                              onClick={() => setExpanded((prev) => ({ ...prev, [tokKey]: !tokOpen }))}
+                            >
+                              <span className="text-[11px] font-semibold">{tokenGroup.token}</span>
+                              <span className="text-[11px] text-[var(--text-muted)]">{tokenWallets.length} · {tokOpen ? "Hide" : "Expand"}</span>
+                            </button>
+                            {tokOpen && (
+                              <>
+                                <div className="space-y-2 px-3 pb-3 lg:hidden">
+                                  {tokenWallets.map((wallet) => (
+                                    <div key={wallet.key} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
+                                      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                          <div className="break-all font-mono text-[11px]">{wallet.address}</div>
+                                          <div className="mt-1 text-[11px]">{wallet.entityTitle}</div>
+                                        </div>
+                                        <div className="flex flex-wrap gap-1">
+                                          <button type="button" aria-label="Copy wallet" onClick={() => copyText(wallet.address)}>
+                                            <Copy className="h-3.5 w-3.5" />
+                                          </button>
+                                          <Button size="sm" variant="outline" onClick={() => openIntel(wallet.address)}>
+                                            Inspect in Intel
+                                          </Button>
+                                        </div>
+                                      </div>
+                                      <div className="mt-2 grid gap-1 text-[11px] text-[var(--text-secondary)]">
+                                        <span>Value (Latest / Traced): {formatTokenAndInr(wallet.tracedValue, wallet.token, wallet.amountInr)}</span>
+                                        <span>Share / Ownership: {wallet.sharePct.toFixed(2)}% of traced case crypto value</span>
+                                        <span>Net held (evidence): {wallet.netHeld} {wallet.token}</span>
+                                        <span>{wallet.evidenceKindLabel}</span>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        className="mt-2 font-mono text-[10px] text-[var(--info)]"
+                                        onClick={() => onSelectCitation(wallet.citation)}
+                                      >
+                                        {wallet.citationLabel}
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                                <div className="table-scroll hidden px-3 pb-3 lg:block">
+                                  <table className="k-table">
+                                    <thead>
+                                      <tr>
+                                        <th>Wallet Address</th>
+                                        <th>Entity / Title</th>
+                                        <th>Value (Latest / Traced)</th>
+                                        <th>Share / Ownership %</th>
+                                        <th>Source Citation</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {tokenWallets.map((wallet) => (
+                                        <tr key={wallet.key}>
+                                          <td>
+                                            <div className="flex items-start gap-1">
+                                              <span className="break-all font-mono text-[11px]">{wallet.address}</span>
+                                              <button type="button" aria-label="Copy wallet" onClick={() => copyText(wallet.address)}>
+                                                <Copy className="h-3.5 w-3.5" />
+                                              </button>
+                                            </div>
+                                            <Button className="mt-1" size="sm" variant="outline" onClick={() => openIntel(wallet.address)}>
+                                              Inspect in Intel
+                                            </Button>
+                                          </td>
+                                          <td>
+                                            <div>{wallet.entityTitle}</div>
+                                            <div className="text-[10px] text-[var(--text-muted)]">{wallet.evidenceKindLabel}</div>
+                                          </td>
+                                          <td>{formatTokenAndInr(wallet.tracedValue, wallet.token, wallet.amountInr)}</td>
+                                          <td>{wallet.sharePct.toFixed(2)}%</td>
+                                          <td>
+                                            <button
+                                              type="button"
+                                              className="font-mono text-[10px] text-[var(--info)]"
+                                              onClick={() => onSelectCitation(wallet.citation)}
+                                            >
+                                              {wallet.citationLabel}
+                                            </button>
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+          {filteredHolders.length === 0 && (
+            <p className="px-1 py-3 text-xs text-[var(--text-secondary)]">No wallets match the current column filters.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="k-panel overflow-hidden" id="wallet-flow-graph" ref={graphRef}>
+        <div className="k-panel-head">
+          <span className="k-section-eyebrow">
+            Wallet-to-Wallet Flow
+            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+              பணப்பை ஓட்ட வரைபடம்
+            </span>
+          </span>
+          {traceAddress && (
+            <Button size="sm" variant="ghost" onClick={() => { setTraceAddress(null); setGraphFocus(null); }}>
+              Clear trace
+            </Button>
+          )}
+        </div>
+        <div className="p-4">
+          <div className="crypto-hop-grid">
             {model.hops.map((hop, hopIdx) => (
               <React.Fragment key={hop.role}>
-              <div className="w-56 shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-3">
-                <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{hop.role}</div>
-                <div className="space-y-2">
-                  {hop.wallets.map((w) => (
-                    <button
-                      key={w.address}
-                      type="button"
-                      onClick={() => setSelected(w)}
-                      className="block w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-left"
-                    >
-                      <div className="break-all font-mono text-[10px]">{w.address}</div>
-                      <div className="mt-1 text-[11px]">{networkLabel(w.network)} · {w.exchange || "Unattributed"}</div>
-                    </button>
-                  ))}
+                <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-3">
+                  <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{hop.role}</div>
+                  <div className="space-y-2">
+                    {hop.wallets.map((w) => {
+                      const connected = tracedIntel?.connectedAddresses.includes(w.address.toLowerCase());
+                      const focused = graphFocus && w.address.toLowerCase() === graphFocus.toLowerCase();
+                      const dimmed = Boolean(tracedIntel) && !connected;
+                      return (
+                        <button
+                          key={w.address}
+                          type="button"
+                          onClick={() => openIntel(w.address)}
+                          className={`block w-full rounded-lg border p-2 text-left ${
+                            focused
+                              ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                              : connected
+                                ? "border-[var(--info)] bg-[var(--info-soft)]"
+                                : "border-[var(--border)] bg-[var(--surface)]"
+                          } ${dimmed ? "opacity-40" : ""}`}
+                        >
+                          <div className="break-all font-mono text-[10px]">{w.address}</div>
+                          <div className="mt-1 text-[11px]">
+                            {networkLabel(w.network)} · {entityLabels[w.address] || w.exchange || "Unattributed"}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-              {hopIdx < model.hops.length - 1 && (
-                <div className="flex shrink-0 items-center px-1 text-lg text-[var(--accent)]" aria-hidden="true">→</div>
-              )}
+                {hopIdx < model.hops.length - 1 && (
+                  <div className="crypto-hop-arrow text-lg text-[var(--accent)]" aria-hidden="true">→</div>
+                )}
               </React.Fragment>
             ))}
           </div>
@@ -170,7 +561,20 @@ export default function CryptoWorkbenchView({
 
       <div className="k-panel overflow-hidden">
         <div className="k-panel-head"><span className="k-section-eyebrow">Wallet & Exchange Table</span></div>
-        <div className="table-scroll">
+        <div className="space-y-2 p-3 lg:hidden">
+          {model.wallets.map((w) => (
+            <button
+              key={w.address}
+              type="button"
+              className="block w-full rounded-lg border border-[var(--border)] p-3 text-left"
+              onClick={() => openIntel(w.address)}
+            >
+              <div className="break-all font-mono text-[11px]">{w.address}</div>
+              <div className="mt-1 text-[11px]">{networkLabel(w.network)} · {roleLabel(w.role)} · {entityLabels[w.address] || w.exchange || "Unattributed"}</div>
+            </button>
+          ))}
+        </div>
+        <div className="table-scroll hidden lg:block">
           <table className="k-table">
             <thead>
               <tr>
@@ -186,10 +590,10 @@ export default function CryptoWorkbenchView({
             </thead>
             <tbody>
               {model.wallets.map((w) => (
-                <tr key={w.address} className="cursor-pointer" onClick={() => setSelected(w)}>
+                <tr key={w.address} className="cursor-pointer" onClick={() => openIntel(w.address)}>
                   <td>
                     <div className="flex items-start gap-1">
-                      <span className="font-mono text-[11px]" title={w.address}>{w.address.length > 18 ? `${w.address.slice(0, 10)}…${w.address.slice(-6)}` : w.address}</span>
+                      <span className="font-mono text-[11px]" title={w.address}>{shortAddress(w.address)}</span>
                       <button type="button" aria-label="Copy wallet" onClick={(e) => { e.stopPropagation(); copyText(w.address); }}>
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -197,7 +601,7 @@ export default function CryptoWorkbenchView({
                   </td>
                   <td>{networkLabel(w.network)}</td>
                   <td>{roleLabel(w.role)}</td>
-                  <td>{w.exchange || "Unattributed"}</td>
+                  <td>{entityLabels[w.address] || w.exchange || "Unattributed"}</td>
                   <td>{w.totalReceived}</td>
                   <td>{w.totalSent}</td>
                   <td>{w.txCount}</td>
@@ -214,8 +618,29 @@ export default function CryptoWorkbenchView({
       </div>
 
       <div className="k-panel overflow-hidden">
-        <div className="k-panel-head"><span className="k-section-eyebrow">Transaction Trail</span></div>
-        <div className="table-scroll">
+        <div className="k-panel-head">
+          <span className="k-section-eyebrow">Transaction Trail</span>
+          {tracedIntel && (
+            <span className="text-[11px] text-[var(--text-muted)]">Filtered to traced path · {visibleTx.length} tx</span>
+          )}
+        </div>
+        <div className="space-y-2 p-3 lg:hidden">
+          {visibleTx.map((r) => {
+            const cit = cryptoCitation(activeCase, r);
+            return (
+              <div key={r.txHash} className="rounded-lg border border-[var(--border)] p-3 text-[11px]">
+                <div className="break-all font-mono text-[10px]">{r.txHash}</div>
+                <div className="mt-1">{r.timestamp} · {networkLabel(r.network)}</div>
+                <div className="mt-1 break-all font-mono text-[10px]">{r.fromWallet} → {r.toWallet}</div>
+                <div className="mt-1">{r.amount} {r.token} · fee {r.networkFee} {r.feeToken}</div>
+                <button type="button" className="mt-1 font-mono text-[10px] text-[var(--info)]" onClick={() => onSelectCitation(cit)}>
+                  [{r.fileName}, {r.sheetName}, Row {r.rowNumber}]
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="table-scroll hidden lg:block">
           <table className="k-table">
             <thead>
               <tr>
@@ -229,7 +654,7 @@ export default function CryptoWorkbenchView({
               </tr>
             </thead>
             <tbody>
-              {model.rows.map((r) => {
+              {visibleTx.map((r) => {
                 const cit = cryptoCitation(activeCase, r);
                 return (
                   <tr key={r.txHash}>
@@ -258,33 +683,6 @@ export default function CryptoWorkbenchView({
           </table>
         </div>
       </div>
-
-      {selected && typeof document !== "undefined" && createPortal(
-        <div className="inspector-overlay" onClick={() => setSelected(null)}>
-          <div className="drawer-enter inspector-drawer" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5">
-              <div className="min-w-0">
-                <div className="text-sm font-bold">Wallet Drill-Down</div>
-                <div className="break-all font-mono text-xs text-[var(--info)]">{selected.address}</div>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setSelected(null)}>Close</Button>
-            </div>
-            <div className="space-y-3 overflow-y-auto p-4 text-xs">
-              <div>Network: {networkLabel(selected.network)}</div>
-              <div>Role: {roleLabel(selected.role)}</div>
-              <div>Exchange: {selected.exchange || "Unattributed"}</div>
-              <div>Received: {selected.totalReceived} {selected.token}</div>
-              <div>Sent: {selected.totalSent} {selected.token}</div>
-              {walletTx.map((tx) => (
-                <button key={tx.txHash} type="button" className="block w-full rounded-lg border border-[var(--border)] p-2 text-left" onClick={() => onSelectCitation(cryptoCitation(activeCase, tx))}>
-                  {tx.timestamp} · {tx.amount} {tx.token} · [{tx.fileName}, {tx.sheetName}, Row {tx.rowNumber}]
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </div>
   );
 }
