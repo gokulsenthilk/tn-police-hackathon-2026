@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, FileSpreadsheet, ShieldCheck, Upload, X } from "lucide-react";
 import { formatInr, sha256Hex, shortHash } from "@/lib/crypto";
 import {
@@ -197,20 +198,22 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
     !disabled &&
     !loading;
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay)] p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-4 sm:p-6 md:p-8"
       onClick={onClose}
     >
       <div
-        className="k-panel flex max-h-[94vh] w-full max-w-5xl min-w-0 flex-col overflow-hidden shadow-[var(--shadow-lg)] sm:max-h-[90vh]"
+        className="k-panel k-modal-dialog k-modal-dialog-lg flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl min-w-0 flex-col overflow-hidden rounded-2xl shadow-2xl sm:max-h-[calc(100dvh-4rem)] md:max-h-[calc(100dvh-5rem)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ncrp-upload-title"
         data-testid="ncrp-upload-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="k-panel-head">
+        <div className="k-panel-head shrink-0">
           <div className="min-w-0">
             <h3 id="ncrp-upload-title" className="text-sm font-bold text-[var(--text-primary)]">
               Upload NCRP file
@@ -229,7 +232,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             Load an NCRP / I4C CFCFRMS money-trail workbook into the Case Dashboard. Standard
             columns are auto-detected. Malformed rows are listed with reasons and are never
@@ -461,7 +464,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
           )}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--border)] px-4 py-3 sm:px-5">
+        <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-[var(--border)] px-5 py-4 sm:px-6 sm:py-5">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
@@ -493,6 +496,7 @@ export default function NcrpUploadModal({ cases, disabled, onClose, onLoad }: Pr
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
