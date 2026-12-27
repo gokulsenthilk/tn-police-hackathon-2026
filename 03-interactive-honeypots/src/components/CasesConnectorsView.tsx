@@ -49,15 +49,18 @@ export function CasesConnectorsView({
   };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="min-w-0">
-        <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
-          <Briefcase className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
-          Case Intake &amp; 6-Platform Connector Architecture
-        </h1>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          Create investigator-approved honeypot cases and inspect standardized connector status,
-          live webhook routes, and platform API limitations (Section B(c), B(n), D.10).
+    <div className="min-w-0 space-y-4">
+      <div className="k-panel px-4 py-4 sm:px-5">
+        <div className="k-section-eyebrow flex-wrap">
+          <Briefcase className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>Cases &amp; Platform Channels</span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+            வழக்குகள் &amp; தள இணைப்புகள்
+          </span>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Add new officer-approved honeypot cases and check connection status across all 6 supported messaging and storefront platforms.
         </p>
       </div>
 

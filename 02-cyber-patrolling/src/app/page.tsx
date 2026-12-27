@@ -1,94 +1,249 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { EmptyState, Panel, RiskBadge, ScoreMeter } from "@/components/AppShell";
+import {
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
+  Play,
+  Radar,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  X,
+} from "lucide-react";
+import { EmptyState, Panel, RiskBadge, ScoreMeter, usePatrolShell } from "@/components/AppShell";
+import { Button } from "@/components/ui";
 import { apiFetch, detailHref } from "@/lib/client-api";
 
-interface Summary { batch: { filename: string; acceptedCount: number; fileSha256: string } | null; indicatorCount: number; recordCount: number; pendingVerification: number; criticalCount: number; highCount: number; notices: number; alerts: number; patrolCompletedAt: string | null; }
-type Row = { id: string; domain: string; risk: { riskLevel: string; riskScore: number; fraudType: string }; review: { verification: string } };
-
-const STEPS = [
-  { n: "01", t: "Ingest NCRP export", d: "Load the synthetic TN batch or upload CSV / XLSX with SHA-256 integrity.", href: "/intake", cta: "Open intake" },
-  { n: "02", t: "Run agentic patrol", d: "Orchestrator delegates to six specialist agents — watch the live feed.", href: "/patrol", cta: "Run patrol" },
-  { n: "03", t: "Verify & draft notice", d: "Officer confirms flags, then the Section 79(3)(b) draft unlocks.", href: "/queue", cta: "Open queue" },
-];
+interface Summary {
+  batch: { filename: string; acceptedCount: number; fileSha256: string } | null;
+  indicatorCount: number;
+  recordCount: number;
+  pendingVerification: number;
+  criticalCount: number;
+  highCount: number;
+  notices: number;
+  alerts: number;
+  patrolCompletedAt: string | null;
+}
+type Row = {
+  id: string;
+  domain: string;
+  risk: { riskLevel: string; riskScore: number; fraudType: string };
+  review: { verification: string };
+};
 
 export default function CommandPage() {
+  const { uiLang, startTour } = usePatrolShell();
+  const isTa = uiLang === "ta";
   const [summary, setSummary] = useState<Summary | null>(null);
   const [records, setRecords] = useState<Row[]>([]);
-  useEffect(() => { void Promise.all([apiFetch("/api/state").then((r) => r.json()), apiFetch("/api/queue").then((r) => r.json())]).then(([s, q]) => { setSummary(s); setRecords(q.records.slice(0, 6)); }); }, []);
+  const [showQuickStart, setShowQuickStart] = useState(true);
+  const [showExtraKpis, setShowExtraKpis] = useState(false);
+
+  useEffect(() => {
+    void Promise.all([
+      apiFetch("/api/state").then((r) => r.json()),
+      apiFetch("/api/queue").then((r) => r.json()),
+    ]).then(([s, q]) => {
+      setSummary(s);
+      setRecords((q.records ?? []).slice(0, 6));
+    });
+  }, []);
+
   const started = (summary?.recordCount ?? 0) > 0 || !!summary?.batch;
-  const stats = [
-    { label: "Complaints in batch", value: summary?.batch?.acceptedCount ?? 0, sub: summary?.batch ? summary.batch.filename : "No batch loaded", accent: "var(--cyan)" },
-    { label: "Indicators extracted", value: summary?.indicatorCount ?? 0, sub: "URLs · UPI · handles · phones", accent: "var(--accent)" },
-    { label: "Websites scored", value: summary?.recordCount ?? 0, sub: summary?.patrolCompletedAt ? "Patrol complete" : "Awaiting patrol", accent: "var(--high)" },
-    { label: "Pending verification", value: summary?.pendingVerification ?? 0, sub: "Officer action required", accent: "var(--high)" },
-    { label: "Critical / High", value: `${summary?.criticalCount ?? 0} / ${summary?.highCount ?? 0}`, sub: "Prioritise these first", accent: "var(--crit)" },
-    { label: "Draft notices", value: summary?.notices ?? 0, sub: `${summary?.alerts ?? 0} monitoring alerts`, accent: "var(--ok)" },
-  ];
+
   return (
-    <div className="space-y-6">
-      {/* Hero */}
-      <section className="card relative overflow-hidden p-4 sm:p-8">
-        <div className="relative flex flex-wrap items-start justify-between gap-6">
-          <div className="min-w-0 max-w-2xl">
-            <p className="eyebrow">TN Police Hackathon 2026 · Track 2 · Cyber Crime Wing</p>
-            <h2 className="mt-3 text-[26px] font-semibold leading-[1.08] tracking-tight sm:text-[38px]">Cyber patrolling,<br /><span className="text-[var(--accent)]">run by agents. Decided by officers.</span></h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[var(--muted)]">Ingest the daily NCRP export, let specialist agents extract, correlate, inspect, enrich and score every suspect website — then keep each classification behind a mandatory officer verification gate.</p>
-            <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row min-[420px]:flex-wrap">
-              <Link href="/intake" className="btn-primary w-full justify-center min-[420px]:w-auto">Start with NCRP intake →</Link>
-              <Link href="/patrol" className="btn-ghost w-full justify-center min-[420px]:w-auto">◎ Watch live patrol</Link>
-              <Link href="/queue" className="btn-ghost w-full justify-center min-[420px]:w-auto">Triage queue</Link>
+    <div className="min-w-0 space-y-4">
+      {/* Main Command Overview Panel + Hairline KPI Strip (Matches 01-cybercrime-investigation) */}
+      <div className="k-panel overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-4 sm:px-5">
+          <div className="min-w-0 flex-1">
+            <div className="k-section-eyebrow flex-wrap">
+              <Radar className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>{isTa ? "சைபர் ரோந்து பலகை" : "Cyber Patrolling Dashboard"}</span>
+              <span className="text-[var(--border-strong)]">·</span>
+              <span lang={isTa ? "en" : "ta"} className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+                {isTa ? "Cyber Patrolling Dashboard" : "சைபர் ரோந்து பலகை"}
+              </span>
             </div>
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
+              Upload daily NCRP complaints, let 6 specialist AI agents safely inspect and score suspicious websites, and keep every takedown notice draft behind mandatory officer verification.
+            </p>
           </div>
-          <div className="grid w-full min-w-0 grid-cols-2 gap-2.5 sm:w-auto sm:shrink-0">
-            {[["6", "Specialist agents"], ["16", "Payment red flags"], ["79(3)(b)", "Draft notices"], ["100%", "Human-gated"]].map(([v, l]) => (
-              <div key={l} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] px-3 py-3.5 text-center sm:px-4"><p className="mono text-lg font-extrabold text-[var(--brass2)]">{v}</p><p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--faint)]">{l}</p></div>
-            ))}
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+            <Link href="/intake" className="btn-primary w-full sm:w-auto">
+              <Upload className="h-3.5 w-3.5" />
+              {isTa ? "NCRP பதிவேற்று" : "Upload NCRP Batch"}
+            </Link>
+            <Link href="/patrol" className="btn-ghost w-full sm:w-auto">
+              <Radar className="h-3.5 w-3.5" />
+              {isTa ? "ரோந்து இயக்கு" : "Run AI Patrol"}
+            </Link>
           </div>
         </div>
-      </section>
 
-      {/* Stats */}
-      <div className="stagger grid gap-3 min-[420px]:grid-cols-2 xl:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="card card-hover p-5">
-            <div className="flex items-center justify-between"><p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--faint)]">{s.label}</p><span className="h-2 w-2 rounded-full" style={{ background: s.accent, boxShadow: `0 0 10px ${s.accent}` }} /></div>
-            <p className="mono mt-3 text-[34px] font-extrabold leading-none">{s.value}</p>
-            <p className="mt-2 truncate text-xs text-[var(--muted)]">{s.sub}</p>
+        {/* 4 Headline KPIs */}
+        <div className="k-kpi-strip">
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "புகார்கள்" : "Complaints Loaded"}</div>
+            <div className="k-kpi-value text-[var(--info)]">{summary?.batch?.acceptedCount ?? 0}</div>
           </div>
-        ))}
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "ஆய்வு செய்த தளங்கள்" : "Websites Scored"}</div>
+            <div className="k-kpi-value">{summary?.recordCount ?? 0}</div>
+          </div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "அதிக ஆபத்து" : "Critical / High Risk"}</div>
+            <div className="k-kpi-value text-[var(--crit)]">
+              {summary?.criticalCount ?? 0} / {summary?.highCount ?? 0}
+            </div>
+          </div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "அதிகாரி சரிபார்ப்பு" : "Pending Officer Review"}</div>
+            <div className="k-kpi-value text-[var(--warn)]">{summary?.pendingVerification ?? 0}</div>
+          </div>
+        </div>
+
+        {/* Optional Detailed KPIs */}
+        {showExtraKpis && (
+          <div className="grid grid-cols-2 border-t border-[var(--border)] bg-[var(--surface)] sm:grid-cols-4">
+            <div className="border-b border-r border-[var(--border)] px-4 py-3 sm:border-b-0">
+              <div className="k-kpi-label">Extracted Leads</div>
+              <div className="mt-1 font-mono text-sm font-bold">{summary?.indicatorCount ?? 0}</div>
+            </div>
+            <div className="border-b border-r border-[var(--border)] px-4 py-3 sm:border-b-0">
+              <div className="k-kpi-label">Draft Notices</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[var(--ok)]">{summary?.notices ?? 0}</div>
+            </div>
+            <div className="border-r border-[var(--border)] px-4 py-3">
+              <div className="k-kpi-label">Monitoring Alerts</div>
+              <div className="mt-1 font-mono text-sm font-bold text-[var(--warn)]">{summary?.alerts ?? 0}</div>
+            </div>
+            <div className="px-4 py-3">
+              <div className="k-kpi-label">Active Batch</div>
+              <div className="mt-1 truncate font-mono text-xs font-semibold text-[var(--text-secondary)]">
+                {summary?.batch?.filename ?? "No batch loaded"}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="k-badge k-badge-ok">
+              <ShieldCheck className="h-3 w-3" /> Passive Sandbox Only
+            </span>
+            <span className="k-badge">100% Officer-Gated</span>
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={showExtraKpis ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            onClick={() => setShowExtraKpis((v) => !v)}
+          >
+            {showExtraKpis ? "Hide extra metrics" : "Show more metrics"}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.15fr_.85fr]">
-        <Panel title="Judge demo — three steps" subtitle="The full story in under three minutes.">
-          <ol className="space-y-3">
-            {STEPS.map((s, i) => (
-              <li key={s.n} className="flex flex-col gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-inset)] p-4 sm:flex-row sm:gap-4">
-                <span className={`mono grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-extrabold ${started && i === 0 ? "bg-[rgba(52,211,153,.15)] text-[var(--ok)]" : "bg-[var(--surface-hover)] text-[var(--brass2)]"}`}>{started && i === 0 ? "✓" : s.n}</span>
-                <div className="min-w-0 flex-1"><p className="font-bold">{s.t}</p><p className="mt-0.5 text-sm leading-relaxed text-[var(--muted)]">{s.d}</p></div>
-                <Link href={s.href} className="btn-ghost w-full justify-center self-center !px-3 !py-1.5 !text-xs sm:w-auto sm:shrink-0">{s.cta} →</Link>
+      {/* Dismissible 3-Step Quick Start Guide (Matches 01-cybercrime-investigation) */}
+      {showQuickStart && (
+        <div className="k-panel overflow-hidden">
+          <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <span>How cyber patrolling works in 3 simple steps</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="outline" icon={<Play className="h-3 w-3" />} onClick={startTour}>
+                Guided Tour
+              </Button>
+              <button
+                type="button"
+                onClick={() => setShowQuickStart(false)}
+                className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                aria-label="Hide guide"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="grid gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3 sm:grid-cols-3 sm:gap-3 sm:px-5 sm:py-3.5">
+            <Link href="/intake" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs transition hover:border-[var(--accent)]">
+              <div className="font-bold text-[var(--accent)]">
+                {started ? "✓ " : ""}1. Upload NCRP Batch
+              </div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Load the Tamil Nadu demo batch or upload your daily NCRP CSV/Excel file with automatic seal verification.
+              </p>
+            </Link>
+            <Link href="/patrol" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs transition hover:border-[var(--accent)]">
+              <div className="font-bold text-[var(--accent)]">2. Run AI Patrol Agents</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Watch 6 specialist agents extract links, check 16 payment red flags, and rank fraudulent websites.
+              </p>
+            </Link>
+            <Link href="/queue" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-xs transition hover:border-[var(--accent)]">
+              <div className="font-bold text-[var(--accent)]">3. Verify &amp; Draft Notices</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Review highest-risk sites first and confirm findings to unlock Section 79(3)(b) takedown drafts.
+              </p>
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Highest-Risk Review Queue */}
+      <Panel
+        title="Highest-Risk Websites Awaiting Review"
+        subtitle="Top scored websites sorted by risk score. Click any website to inspect evidence and confirm findings."
+        action={
+          <Link href="/queue" className="btn-ghost !min-h-8 !px-3 !py-1 !text-xs">
+            <ClipboardList className="h-3.5 w-3.5" /> View Full Queue
+          </Link>
+        }
+      >
+        {records.length === 0 ? (
+          <EmptyState
+            title="No websites scored yet"
+            text="Load the synthetic NCRP batch, then run the AI patrol to see high-risk fraudulent websites here."
+            action={
+              <Link href="/intake" className="btn-primary">
+                Load NCRP Batch
+              </Link>
+            }
+          />
+        ) : (
+          <ul className="divide-y divide-[var(--border)]">
+            {records.map((r, i) => (
+              <li key={r.id}>
+                <Link
+                  href={detailHref("queue", r.id)}
+                  className="group flex flex-wrap items-center gap-3 py-3 transition hover:bg-[var(--surface-hover)] sm:flex-nowrap sm:px-2"
+                >
+                  <span className="mono w-6 text-center text-xs font-bold text-[var(--text-muted)]">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-[var(--info)] group-hover:underline">
+                      {r.domain}
+                    </span>
+                    <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                      {r.risk.fraudType} · {r.review.verification}
+                    </span>
+                  </span>
+                  <span className="w-full min-w-0 sm:w-28 sm:shrink-0">
+                    <ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} />
+                  </span>
+                  <RiskBadge level={r.risk.riskLevel} />
+                </Link>
               </li>
             ))}
-          </ol>
-          <div className="mt-4 flex flex-wrap gap-2">{["Passive sandbox only", "SHA-256 evidence hashes", "Explainable weighted scoring", "Append-only audit chain"].map((t) => <span key={t} className="chip">✓ {t}</span>)}</div>
-        </Panel>
-
-        <Panel title="Highest-risk queue" subtitle="Top scored websites awaiting officer review." action={<Link href="/queue" className="btn-ghost !px-3 !py-1.5 !text-xs">View all →</Link>}>
-          {records.length === 0 ? <EmptyState title="No scored websites yet" text="Load the synthetic NCRP batch, then run the agentic patrol to populate this queue." action={<Link href="/intake" className="btn-primary !py-2">Load a batch</Link>} /> : (
-            <ul className="divide-y divide-[rgba(30,58,92,.6)]">
-              {records.map((r, i) => (
-                <li key={r.id}><Link href={detailHref("queue", r.id)} className="group flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
-                  <span className="mono w-6 text-center text-xs font-extrabold text-[var(--faint)]">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-[var(--cyan)] group-hover:underline">{r.domain}</span><span className="block truncate text-[11px] text-[var(--faint)]">{r.risk.fraudType} · {r.review.verification}</span></span>
-                  <span className="w-full min-w-0 sm:w-28 sm:shrink-0"><ScoreMeter score={r.risk.riskScore} level={r.risk.riskLevel} /></span>
-                  <RiskBadge level={r.risk.riskLevel} />
-                </Link></li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

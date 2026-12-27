@@ -24,7 +24,8 @@ export type NavTab =
   | "correlation"
   | "profiles"
   | "cases"
-  | "audit";
+  | "audit"
+  | "help";
 
 export const NAV_ITEMS: {
   id: NavTab;
@@ -54,6 +55,7 @@ function useNavBadges() {
     profiles: profiles.length,
     cases: undefined,
     audit: auditLog.length,
+    help: undefined,
   } satisfies Record<NavTab, string | number | undefined>;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -9,12 +10,24 @@ import {
   Globe,
   MessageSquare,
   Network,
+  Play,
   ShieldCheck,
+  Sparkles,
+  X,
 } from "lucide-react";
 import { useAppState } from "@/lib/store";
+import { Button } from "@/components/ui";
 import { NavTab } from "./Sidebar";
 
-export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => void }) {
+export function OverviewView({
+  onSelectTab,
+  onStartTour,
+  uiLang = "en",
+}: {
+  onSelectTab: (tab: NavTab) => void;
+  onStartTour?: () => void;
+  uiLang?: "en" | "ta";
+}) {
   const {
     connectors,
     conversations,
@@ -23,186 +36,272 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
     profiles,
     ecommerceRuns,
   } = useAppState();
+  const [showQuickStart, setShowQuickStart] = useState(true);
+  const isTa = uiLang === "ta";
+
+  const activeSessions = conversations.filter((c) => c.status === "Active").length;
+  const escalatedConvs = conversations.filter((c) => c.escalationAlert);
+  const pendingCorrs = correlations.filter((c) => c.verification === "Pending");
 
   const agents = [
     {
       num: "Agent 1",
-      name: "Persona & Conversation Agent",
-      role: "Non-entrapment victim personas adapting dynamically to unexpected scammer disclosures across Telegram, WhatsApp, IG, Messenger & X.",
-      metric: `${conversations.filter((c) => c.status === "Active").length} Active Sessions`,
-      status: "Active",
-      accent: "border-[var(--border)] bg-[var(--surface)]",
-      badgeColor: "text-cyan-300 bg-cyan-500/15 border-cyan-500/40",
+      name: "Live Honeypot Chat Persona",
+      role: "Safely engages scammers across Telegram, WhatsApp, Instagram, Messenger & X to gather UPI/bank/crypto leads with instant officer takeover.",
+      metric: `${activeSessions} active chats`,
+      badgeClass: "k-badge-info",
       tab: "conversations" as NavTab,
       icon: MessageSquare,
     },
     {
       num: "Agent 2",
-      name: "Adaptive E-Commerce Interaction Agent",
-      role: "Passively inspects differently structured test storefronts (/store-a & /store-b) to extract UPI, bank, QR & support widgets with zero payment.",
-      metric: `${ecommerceRuns.length} / 2 Stores Inspected`,
-      status: "Ready",
-      accent: "border-[var(--border)] bg-[var(--surface)]",
-      badgeColor: "text-emerald-300 bg-emerald-500/15 border-emerald-500/40",
+      name: "Fake Store Inspector",
+      role: "Passively inspects differently structured test storefronts (/store-a & /store-b) to extract UPI, bank, QR & support details with zero payments.",
+      metric: `${ecommerceRuns.length} / 2 stores checked`,
+      badgeClass: "k-badge-ok",
       tab: "ecommerce" as NavTab,
       icon: Globe,
     },
     {
       num: "Agent 3",
-      name: "Intelligence Extraction & Correlation",
-      role: "Extracts phones, UPI IDs, bank accounts, IFSC, crypto wallets, handles & URLs linked to source messages and correlates across platforms.",
-      metric: `${indicators.length} Indicators · ${correlations.length} Links`,
-      status: "Active",
-      accent: "border-[var(--border)] bg-[var(--surface)]",
-      badgeColor: "text-amber-300 bg-[var(--accent)]/15 border-amber-500/40",
+      name: "Cross-Platform Link Finder",
+      role: "Extracts phones, UPI IDs, bank accounts, IFSC, crypto wallets & URLs and detects when scammers reuse them across platforms.",
+      metric: `${indicators.length} leads · ${correlations.length} links`,
+      badgeClass: "k-badge-accent",
       tab: "correlation" as NavTab,
       icon: Network,
     },
     {
       num: "Agent 4",
-      name: "Suspect Profiling & Evidence Preservation",
-      role: "Builds unified Suspect Dossiers with confidence scores, TTP tags, contradictions, and SHA-256 hashed DRAFT evidence bundles.",
-      metric: `${profiles.length} Unified Dossiers`,
-      status: "Active",
-      accent: "border-[var(--border)] bg-[var(--surface)]",
-      badgeColor: "text-violet-300 bg-violet-500/15 border-violet-500/40",
+      name: "Suspect Profiles & Evidence Seal",
+      role: "Builds unified Suspect Profiles with confidence scores, contradictions, and SHA-256 tamper-proof DRAFT evidence exports.",
+      metric: `${profiles.length} dossiers`,
+      badgeClass: "k-badge-violet",
       tab: "profiles" as NavTab,
       icon: FileSearch,
     },
   ];
 
-  const escalatedConvs = conversations.filter((c) => c.escalationAlert);
-  const pendingCorrs = correlations.filter((c) => c.verification === "Pending");
-
   return (
-    <div className="stagger min-w-0 space-y-6">
-      {/* Hero Banner */}
-      <section className="relative min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 max-w-2xl space-y-2">
-            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-amber-500/40 bg-[var(--accent)]/15 px-3 py-1 text-[11px] font-semibold text-amber-300">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>TN POLICE HACKATHON 2026 · TRACK 3 COMMAND CENTER</span>
+    <div className="stagger min-w-0 space-y-4">
+      {/* Main Overview Panel + 4 Headline KPI Strip (Matches 01-cybercrime-investigation) */}
+      <div className="k-panel overflow-hidden">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-4 sm:px-5">
+          <div className="min-w-0 flex-1">
+            <div className="k-section-eyebrow flex-wrap">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>{isTa ? "ஹனிபாட் கண்காணிப்பு பலகை" : "Interactive Honeypot Dashboard"}</span>
+              <span className="text-[var(--border-strong)]">·</span>
+              <span lang={isTa ? "en" : "ta"} className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+                {isTa ? "Interactive Honeypot Dashboard" : "ஹனிபாட் கண்காணிப்பு பலகை"}
+              </span>
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-              Kaval AI Honeypot — Interactive Suspect Identification &amp; Profiling
-            </h1>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Four coordinated AI agents manage investigator-approved honeypot conversations across
-              messaging platforms and fraudulent e-commerce storefronts, extracting verifiable
-              payment &amp; identity leads while enforcing strict non-entrapment and human takeover controls.
+            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
+              Four coordinated AI helpers manage officer-approved decoy chats and passive fake-store checks to uncover verifiable payment and identity leads — with strict safety auto-pause and instant manual officer takeover.
             </p>
           </div>
-          <div className="grid w-full min-w-0 grid-cols-2 gap-3 text-center sm:w-auto sm:min-w-[230px]">
-            <div className="rounded-xl bg-[var(--surface-inset)] border border-[var(--border)] p-3">
-              <div className="text-2xl font-bold text-amber-400">{indicators.length}</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">Extracted Indicators</div>
-            </div>
-            <div className="rounded-xl bg-[var(--surface-inset)] border border-[var(--border)] p-3">
-              <div className="text-2xl font-bold text-emerald-400">{correlations.length}</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">Cross-Platform Links</div>
-            </div>
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+            <Button
+              variant="primary"
+              className="w-full sm:w-auto"
+              icon={<MessageSquare className="h-3.5 w-3.5" />}
+              onClick={() => onSelectTab("conversations")}
+            >
+              {isTa ? "நேரடி உரையாடல்கள்" : "Open Live Chats"}
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto"
+              icon={<Globe className="h-3.5 w-3.5" />}
+              onClick={() => onSelectTab("ecommerce")}
+            >
+              {isTa ? "போலி கடை ஆய்வு" : "Inspect Fake Stores"}
+            </Button>
           </div>
         </div>
-      </section>
 
-      {/* 4 Coordinated Honeypot Agents */}
-      <section className="space-y-3">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            <Bot className="h-4 w-4 shrink-0 text-amber-400" />
-            Four Coordinated Honeypot Agents
-          </h2>
-          <span className="text-xs text-[var(--text-secondary)]">
+        <div className="k-kpi-strip">
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "செயலில் உள்ள உரையாடல்கள்" : "Active Chats"}</div>
+            <div className="k-kpi-value text-[var(--info)]">{activeSessions}</div>
+          </div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "கண்டறியப்பட்ட ஆதாரங்கள்" : "Extracted Leads"}</div>
+            <div className="k-kpi-value text-[var(--accent)]">{indicators.length}</div>
+          </div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "தள தொடர்புகள்" : "Cross-Platform Links"}</div>
+            <div className="k-kpi-value text-[var(--ok)]">{correlations.length}</div>
+          </div>
+          <div className="k-kpi-cell">
+            <div className="k-kpi-label">{isTa ? "சந்தேக நபர் அறிக்கைகள்" : "Suspect Dossiers"}</div>
+            <div className="k-kpi-value">{profiles.length}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Dismissible 3-Step Quick Start Guide */}
+      {showQuickStart && (
+        <div className="k-panel overflow-hidden">
+          <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+              <span>How Kaval Honeypot works in 3 simple steps</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {onStartTour && (
+                <Button size="sm" variant="outline" icon={<Play className="h-3 w-3" />} onClick={onStartTour}>
+                  Guided Tour
+                </Button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowQuickStart(false)}
+                className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                aria-label="Hide quick start guide"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="grid gap-2 border-t border-[var(--border)] bg-[var(--surface-inset)] p-3 sm:grid-cols-3 sm:gap-3 sm:px-5 sm:py-3.5">
+            <button
+              type="button"
+              onClick={() => onSelectTab("conversations")}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-left text-xs transition hover:border-[var(--accent)]"
+            >
+              <div className="font-bold text-[var(--accent)]">1. Live Chat &amp; Safety Takeover</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Test scammer messages on Telegram/WhatsApp, watch Safety Auto-Pause on OTP, and try Officer Manual Takeover.
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab("ecommerce")}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-left text-xs transition hover:border-[var(--accent)]"
+            >
+              <div className="font-bold text-[var(--accent)]">2. Inspect Fake Stores (Zero Pay)</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Run passive inspection on built-in test stores (/store-a &amp; /store-b) to extract shared UPI &amp; bank accounts.
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab("profiles")}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-left text-xs transition hover:border-[var(--accent)]"
+            >
+              <div className="font-bold text-[var(--accent)]">3. Verify Links &amp; Export Dossier</div>
+              <p className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                Approve cross-platform links and download tamper-proof SHA-256 HTML, JSON, or CSV suspect dossiers.
+              </p>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4 Coordinated Agents */}
+      <div className="k-panel overflow-hidden">
+        <div className="k-panel-head">
+          <span className="k-section-eyebrow">
+            <Bot className="h-3.5 w-3.5 text-[var(--accent)]" />
+            Four Coordinated AI Helpers
+          </span>
+          <span className="text-[11px] text-[var(--text-muted)]">
             Autonomous within approved scope · Full officer override
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
           {agents.map((ag) => {
             const Icon = ag.icon;
             return (
               <div
                 key={ag.num}
-                className={`flex min-w-0 flex-col justify-between gap-4 rounded-xl border p-4 sm:p-5 ${ag.accent}`}
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] p-4"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ag.badgeColor}`}
-                    >
-                      <Icon className="h-3.5 w-3.5" /> {ag.num}
+                    <span className={`k-badge ${ag.badgeClass}`}>
+                      <Icon className="h-3 w-3" /> {ag.num}
                     </span>
-                    <span className="font-mono-code text-xs text-[var(--text-secondary)]">{ag.metric}</span>
+                    <span className="font-mono-code text-[11px] font-semibold text-[var(--text-secondary)]">
+                      {ag.metric}
+                    </span>
                   </div>
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">{ag.name}</h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{ag.role}</p>
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">{ag.name}</h3>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{ag.role}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => onSelectTab(ag.tab)}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start text-xs font-semibold text-amber-300 hover:text-amber-200 sm:min-h-0"
+                  className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[var(--accent)] hover:underline"
                 >
-                  Open {ag.num} Workspace <ArrowRight className="h-3.5 w-3.5" />
+                  Open {ag.num} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             );
           })}
         </div>
-      </section>
+      </div>
 
-      {/* 3-Step Judge Demo Flow */}
-      <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-amber-400">
-          3-Minute Hackathon Judge Demo Flow
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <button
-            onClick={() => onSelectTab("conversations")}
-            className="text-left rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] hover:border-cyan-500/50 p-4 space-y-1.5 transition"
-          >
-            <div className="font-bold text-cyan-300">1. Live Scammer Chat &amp; Takeover</div>
-            <p className="text-[var(--text-secondary)]">
-              Play the scammer on Telegram/WhatsApp, watch Agent 1 adapt to unexpected crypto/bank
-              disclosures, test Auto-Pause on OTP, and perform Officer Manual Takeover.
-            </p>
-          </button>
-          <button
-            onClick={() => onSelectTab("ecommerce")}
-            className="text-left rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] hover:border-emerald-500/50 p-4 space-y-1.5 transition"
-          >
-            <div className="font-bold text-emerald-300">2. Run Adaptive E-Commerce Agent 2</div>
-            <p className="text-[var(--text-secondary)]">
-              Inspect both built-in differently structured test stores (/store-a &amp; /store-b)
-              passively and watch shared UPI/bank indicators feed into the Correlation Graph.
-            </p>
-          </button>
-          <button
-            onClick={() => onSelectTab("profiles")}
-            className="text-left rounded-lg border border-[var(--border)] bg-[var(--surface-inset)] hover:border-amber-500/50 p-4 space-y-1.5 transition"
-          >
-            <div className="font-bold text-amber-300">3. Verify Graph &amp; Export SHA-256 Dossier</div>
-            <p className="text-[var(--text-secondary)]">
-              Approve/reject cross-platform links and download the SHA-256 hashed JSON, CSV, and
-              watermarked DRAFT HTML Suspect Dossier.
-            </p>
-          </button>
-        </div>
-      </section>
-
-      {/* Platform Connectors & Pending Approvals */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              6-Platform Integration Status
-            </h2>
-            <button
-              onClick={() => onSelectTab("cases")}
-              className="min-h-11 text-xs text-amber-300 hover:underline sm:min-h-0"
-            >
-              Manage Connectors
-            </button>
+      {/* Alerts & Platform Connectors */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="k-panel overflow-hidden">
+          <div className="k-panel-head">
+            <span className="k-section-eyebrow">Officer Alerts &amp; Pending Reviews</span>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2.5 p-4 text-xs">
+            {escalatedConvs.map((c) => (
+              <div key={c.id} className="k-callout k-callout-crit">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--crit)]" />
+                <div className="min-w-0 space-y-1">
+                  <div className="break-anywhere font-semibold text-[var(--text-primary)]">
+                    Safety Auto-Pause: {c.platform} ({c.suspectHandle})
+                  </div>
+                  <div className="text-[var(--text-secondary)]">{c.escalationAlert}</div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab("conversations")}
+                    className="font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    Inspect &amp; Take Over →
+                  </button>
+                </div>
+              </div>
+            ))}
+            {pendingCorrs.slice(0, 2).map((corr) => (
+              <div key={corr.id} className="k-callout k-callout-warn">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warn)]" />
+                <div className="min-w-0 space-y-1">
+                  <div className="break-anywhere font-semibold text-[var(--text-primary)]">
+                    Pending Link Review ({corr.sharedIndicatorValue})
+                  </div>
+                  <div className="text-[var(--text-secondary)]">
+                    {corr.sourcePlatform} ({corr.sourceAccount}) ↔ {corr.targetPlatform} ({corr.targetAccount})
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab("correlation")}
+                    className="font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    Approve / Reject Link →
+                  </button>
+                </div>
+              </div>
+            ))}
+            {escalatedConvs.length === 0 && pendingCorrs.length === 0 && (
+              <p className="text-xs text-[var(--text-secondary)]">No urgent alerts right now.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="k-panel overflow-hidden">
+          <div className="k-panel-head">
+            <span className="k-section-eyebrow">6-Platform Channel Status</span>
+            <Button size="sm" variant="ghost" onClick={() => onSelectTab("cases")}>
+              Manage Channels
+            </Button>
+          </div>
+          <div className="space-y-2 p-4">
             {connectors.map((conn) => (
               <div
                 key={conn.id}
@@ -213,14 +312,14 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
                   <div className="break-anywhere text-[11px] text-[var(--text-secondary)]">{conn.accountHandle}</div>
                 </div>
                 <span
-                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+                  className={`k-badge ${
                     conn.status === "Live Connected"
-                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                      ? "k-badge-ok"
                       : conn.status === "Connected (Test Harness)"
-                        ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
+                        ? "k-badge-info"
                         : conn.status === "Pending Approval"
-                          ? "bg-[var(--accent)]/15 text-amber-300 border-amber-500/40"
-                          : "bg-rose-500/15 text-rose-300 border-rose-500/40"
+                          ? "k-badge-warn"
+                          : "k-badge-crit"
                   }`}
                 >
                   {conn.status}
@@ -228,58 +327,7 @@ export function OverviewView({ onSelectTab }: { onSelectTab: (tab: NavTab) => vo
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="min-w-0 space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Investigator Alerts &amp; Pending Reviews
-          </h2>
-          <div className="space-y-2.5 text-xs">
-            {escalatedConvs.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-950/20 p-3"
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                <div className="min-w-0 space-y-1">
-                  <div className="break-anywhere font-semibold text-rose-200">
-                    Safety Auto-Pause: {c.platform} ({c.suspectHandle})
-                  </div>
-                  <div className="text-[var(--text-secondary)]">{c.escalationAlert}</div>
-                  <button
-                    onClick={() => onSelectTab("conversations")}
-                    className="text-amber-300 font-semibold hover:underline"
-                  >
-                    Inspect &amp; Override →
-                  </button>
-                </div>
-              </div>
-            ))}
-            {pendingCorrs.slice(0, 2).map((corr) => (
-              <div
-                key={corr.id}
-                className="flex items-start gap-2.5 rounded-lg border border-amber-500/35 bg-amber-950/15 p-3"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <div className="min-w-0 space-y-1">
-                  <div className="break-anywhere font-semibold text-amber-200">
-                    Pending Association Review ({corr.sharedIndicatorValue})
-                  </div>
-                  <div className="text-[var(--text-secondary)]">
-                    {corr.sourcePlatform} ({corr.sourceAccount}) ↔ {corr.targetPlatform} (
-                    {corr.targetAccount})
-                  </div>
-                  <button
-                    onClick={() => onSelectTab("correlation")}
-                    className="text-amber-300 font-semibold hover:underline"
-                  >
-                    Approve / Reject Link →
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        </div>
       </div>
     </div>
   );

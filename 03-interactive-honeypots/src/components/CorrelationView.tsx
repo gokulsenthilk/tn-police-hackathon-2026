@@ -53,16 +53,18 @@ export function CorrelationView() {
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="min-w-0">
-        <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
-          <Network className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
-          Agent 3 — Cross-Platform Correlation Graph &amp; Association Review
-        </h1>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          Links accounts across Telegram, WhatsApp, Instagram, and authorised E-Commerce test
-          storefronts via shared UPI IDs, phones, bank accounts, and domains. Shared indicators are
-          investigative leads only until verified by an officer.
+    <div className="min-w-0 space-y-4">
+      <div className="k-panel px-4 py-4 sm:px-5">
+        <div className="k-section-eyebrow flex-wrap">
+          <Network className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>Cross-Platform Shared Links</span>
+          <span className="text-[var(--border-strong)]">·</span>
+          <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+            தளங்களுக்கு இடையேயான தொடர்புகள்
+          </span>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Shows accounts across Telegram, WhatsApp, Instagram, and fake storefronts that reuse the same UPI ID, phone number, bank account, or domain. Shared indicators remain investigative leads until approved by an officer.
         </p>
       </div>
 

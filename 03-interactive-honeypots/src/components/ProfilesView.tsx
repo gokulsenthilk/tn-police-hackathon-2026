@@ -37,22 +37,25 @@ export function ProfilesView() {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
-            <FileText className="mt-0.5 h-5 w-5 shrink-0 text-amber-400 sm:mt-0" />
-            Agent 4 — Suspect Dossiers &amp; SHA-256 Evidence Preservation
-          </h1>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Unified evidence-linked intelligence dossiers. Treated as investigative intelligence only
-            — not conclusive identification without statutory KYC/CDR verification.
+    <div className="min-w-0 space-y-4">
+      <div className="k-panel flex flex-col gap-4 px-4 py-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between sm:px-5">
+        <div className="min-w-0 flex-1">
+          <div className="k-section-eyebrow flex-wrap">
+            <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>Suspect Profiles &amp; Tamper-Proof Exports</span>
+            <span className="text-[var(--border-strong)]">·</span>
+            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+              சந்தேக நபர் அறிக்கை
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            Unified evidence-linked suspect dossiers marked DRAFT and sealed with SHA-256. Treated as investigative intelligence only until verified with official KYC/CDR records.
           </p>
         </div>
 
         <ButtonGroup className="w-full lg:w-auto">
           <Button variant="primary" icon={<Download className="w-3.5 h-3.5" />} onClick={() => handleExport("html")}>
-            Export DRAFT HTML Dossier
+            Download DRAFT HTML
           </Button>
           <Button variant="ghost" icon={<FileCode2 className="w-3.5 h-3.5" />} onClick={() => handleExport("json")}>
             JSON Bundle

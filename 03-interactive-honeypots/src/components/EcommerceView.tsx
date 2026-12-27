@@ -37,17 +37,19 @@ export function EcommerceView() {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex items-start gap-2 text-lg font-bold text-[var(--text-primary)] sm:items-center sm:text-xl">
-            <Globe className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400 sm:mt-0" />
-            Agent 2 — Adaptive E-Commerce Interaction Runner
-          </h1>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Dynamically inspects two differently structured authorised test storefronts to extract
-            payment rails, QR payloads, and off-platform support handles without making payments or
-            submitting real PII.
+    <div className="min-w-0 space-y-4">
+      <div className="k-panel flex flex-col gap-4 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
+        <div className="min-w-0 flex-1">
+          <div className="k-section-eyebrow flex-wrap">
+            <Globe className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>Fake Store Inspector (Zero Payment)</span>
+            <span className="text-[var(--border-strong)]">·</span>
+            <span lang="ta" className="font-ta normal-case tracking-normal text-[var(--text-muted)]">
+              போலி இணைய கடை ஆய்வு
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            Safely inspects two differently structured test storefronts to extract UPI IDs, bank accounts, QR codes, and WhatsApp/Telegram handles without making any payments or submitting personal data.
           </p>
         </div>
         <Button
@@ -58,7 +60,7 @@ export function EcommerceView() {
           icon={<Play className="w-4 h-4" />}
           onClick={() => handleRun("both")}
         >
-          Run Adaptive Agent 2 on Both Test Stores
+          Inspect Both Test Stores
         </Button>
       </div>
 
